@@ -73,7 +73,12 @@ h4{font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0
 .util-lang b{font-weight:800}
 
 /* Header: flat white bar with a hairline, sticky on scroll. */
-.site-header-bar{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1440px,calc(100% - 32px));z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px rgba(11,30,58,.12);overflow:hidden}
+.site-header-bar{position:absolute;top:0;left:50%;transform:translateX(-50%);width:calc(100% - 32px);z-index:50;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px rgba(11,30,58,.12);overflow:hidden}
+@media(min-width:640px){.site-header-bar{width:min(1392px,calc(100% - 48px))}}
+@media(min-width:1024px){.site-header-bar{width:min(1360px,calc(100% - 80px))}}
+@media(min-width:1280px){.site-header-bar{width:min(1296px,calc(100% - 144px))}}
+.site-header-bar .container-x{padding-inline:16px}
+@media(min-width:640px){.site-header-bar .container-x{padding-inline:24px}}
 .site-header-bar.stuck{position:fixed;box-shadow:0 12px 36px rgba(11,30,58,.16)}
 .header-spacer{background:var(--bg);height:116px}
 @media(min-width:640px){.header-spacer{height:132px}}
