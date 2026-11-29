@@ -57,6 +57,7 @@ export function Header({ topBarH = 40 }) {
   const u = t(null, lang)
   const [mobile, setMobile] = useState(false)
   const [stuck, setStuck] = useState(false)
+  const [openMenu, setOpenMenu] = useState(null)
   useEffect(() => {
     const onScroll = () => setStuck(window.scrollY > Math.max(10, topBarH))
     onScroll()
@@ -66,25 +67,86 @@ export function Header({ topBarH = 40 }) {
   const path = currentPath()
   const link = (to, label) => <a key={to} href={hrefFor(to)} className={path === to ? 'active' : ''}>{label}</a>
   const en = lang !== 'bn'
-  const progItems = [['/programmes', en ? 'All Programmes' : 'সব কর্মসূচি'], ['/programmes/health-camps', en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'], ['/programmes/education', en ? 'Education' : 'শিক্ষা'], ['/programmes/food-relief', en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'], ['/programmes/livelihoods', en ? 'Livelihoods' : 'জীবিকা'], ['/programmes/climate-environment', en ? 'Climate & Environment' : 'জলবায়ু ও পরিবেশ'], ['/programmes/disaster-response', en ? 'Disaster Response' : 'দুর্যোগ সাড়া'], ['/programmes/social-awareness', en ? 'Social Awareness' : 'সামাজিক সচেতনতা'], ['/campaigns', u.campaigns]]
-  const drop = (to, label, items) => {
-    const active = path === to || items.some(([it]) => path === it || path.startsWith(it + '/'))
-    return <div key={to} className="nav-drop">
+  const ml = (to, icon, title, desc) => ({ to, icon, title, desc })
+  const MENUS = {
+    about: {
+      label: en ? 'About' : 'আমাদের সম্পর্কে',
+      desc: en ? 'Volunteer-led since 2012, BBDC works with communities across Barishal and Bangladesh.' : '২০১২ সাল থেকে স্বেচ্ছাসেবী সংগঠন বিবিডিসি বরিশাল ও বাংলাদেশজুড়ে কাজ করে।',
+      overview: '/about', kind: 'cols',
+      cols: [
+        [ml('/about', 'users', en ? 'About BBDC' : 'বিবিডিসি সম্পর্কে', en ? 'Who we are and what we stand for' : 'আমরা কে এবং কীসে বিশ্বাস করি'), ml('/how-we-work', 'arrow', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে', en ? 'Our method, from first visit to follow-up' : 'প্রথম সাক্ষাৎ থেকে ফলোআপ পর্যন্ত'), ml('/where-we-work', 'pin', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে', en ? 'Barishal and the districts we reach' : 'বরিশাল ও আশেপাশের জেলাসমূহ')],
+        [ml('/impact', 'heart', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি', en ? 'Results, reach and how funds are used' : 'ফলাফল ও তহবিলের ব্যবহার'), ml('/transparency', 'shield', u.transparency, en ? 'How we stay accountable' : 'আমরা কীভাবে জবাবদিহি করি'), ml('/reports', 'book', en ? 'Our Reports' : 'আমাদের প্রতিবেদন', en ? 'Annual reports and financial summaries' : 'বার্ষিক প্রতিবেদন ও আর্থিক সারাংশ')],
+        [ml('/volunteer', 'hand', u.volunteer, en ? 'Give your time with BBDC' : 'বিবিডিসির সঙ্গে সময় দিন'), ml('/contact', 'mail', u.contact, en ? 'Reach us with a question' : 'প্রশ্ন নিয়ে যোগাযোগ করুন')],
+      ],
+    },
+    programmes: {
+      label: en ? 'What we do' : 'আমরা যা করি',
+      desc: en ? 'Seven focus areas, from health camps to climate action, all run by local volunteers.' : 'সাতটি ক্ষেত্র, স্বাস্থ্য ক্যাম্প থেকে জলবায়ু কর্মকাণ্ড, সবই স্থানীয় স্বেচ্ছাসেবকদের দ্বারা।',
+      overview: '/programmes', kind: 'focus',
+      focus: [
+        ml('/programmes/health-camps', 'heart', en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প', en ? 'Free checkups and medicine in villages' : 'গ্রামে বিনামূল্যে চিকিৎসা ও ওষুধ'),
+        ml('/programmes/education', 'book', en ? 'Education' : 'শিক্ষা', en ? 'School kits, tutoring and scholarships' : 'স্কুল কিট, টিউশন ও বৃত্তি'),
+        ml('/programmes/food-relief', 'food', en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ', en ? 'Food packs and emergency relief' : 'খাদ্যপ্যাক ও জরুরি ত্রাণ'),
+        ml('/programmes/livelihoods', 'hand', en ? 'Livelihoods' : 'জীবিকা', en ? 'Skills and small business support' : 'দক্ষতা ও ক্ষুদ্র ব্যবসায় সহায়তা'),
+        ml('/programmes/climate-environment', 'leaf', en ? 'Climate & Environment' : 'জলবায়ু ও পরিবেশ', en ? 'Tree planting and clean water' : 'বৃক্ষরোপণ ও বিশুদ্ধ পানি'),
+        ml('/programmes/disaster-response', 'shield', en ? 'Disaster Response' : 'দুর্যোগ সাড়া', en ? 'Rapid help when floods hit' : 'বন্যায় দ্রুত সাহায্য'),
+        ml('/programmes/social-awareness', 'share', en ? 'Social Awareness' : 'সামাজিক সচেতনতা', en ? 'Health, rights and community talks' : 'স্বাস্থ্য, অধিকার ও সচেতনতা'),
+      ],
+      explore: [
+        ml('/campaigns', 'heart', u.campaigns, ''),
+        ml('/sdgs', 'sun', en ? 'BBDC and the Global Goals' : 'বিবিডিসি ও বৈশ্বিক লক্ষ্য', ''),
+      ],
+    },
+    involved: {
+      label: en ? 'Get Involved' : 'যুক্ত হোন',
+      desc: en ? 'Give money, time, skills or a voice. Every way to help starts here.' : 'অর্থ, সময়, দক্ষতা বা কণ্ঠ দিন। সাহায্যের সব উপায় এখান থেকে শুরু।',
+      overview: '/get-involved', kind: 'cols',
+      cols: [
+        [ml('/donate', 'heart', u.donate, en ? 'Give once or every month' : 'একবার বা প্রতি মাসে দিন'), ml('/volunteer', 'hand', u.volunteer, en ? 'Give your time in Barishal' : 'বরিশালে সময় দিন'), ml('/celebrate', 'sun', u.celebrate, en ? 'Turn a special day into a gift' : 'বিশেষ দিনকে উপহারে রূপ দিন')],
+        [ml('/zakat', 'book', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর', en ? 'Work out your Zakat in minutes' : 'মিনিটেই যাকাত হিসাব করুন'), ml('/leave-a-review', 'quote', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন', en ? 'Leave a review for BBDC' : 'বিবিডিসির জন্য মতামত দিন'), ml('/find-blood', 'drop', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন', en ? 'Search donors by blood group' : 'রক্তের গ্রুপ অনুযায়ী দাতা খুঁজুন')],
+        [ml('/get-involved', 'users', en ? 'Ways to Help' : 'সাহায্যের উপায়', en ? 'Every way to support BBDC' : 'বিবিডিসিকে সাহায্যের সব উপায়'), ml('/contact', 'share', en ? 'Partner with us' : 'অংশীদার হোন', en ? 'Companies and organisations' : 'কোম্পানি ও সংগঠন'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Join an event near you' : 'কাছের ইভেন্টে যোগ দিন')],
+      ],
+    },
+    media: {
+      label: en ? 'Media' : 'মিডিয়া',
+      desc: en ? 'Stories, photos and videos from BBDC’s work in Barishal.' : 'বরিশালে বিবিডিসির কাজের গল্প, ছবি ও ভিডিও।',
+      overview: '/media', kind: 'cols',
+      cols: [
+        [ml('/blog', 'book', u.blog, en ? 'Stories and updates from the field' : 'মাঠের গল্প ও আপডেট'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Upcoming and past events' : 'আসন্ন ও অতীত ইভেন্ট'), ml('/media', 'share', en ? 'Photos and Videos' : 'ছবি ও ভিডিও', en ? 'See BBDC at work' : 'বিবিডিসির কাজ দেখুন')],
+      ],
+    },
+  }
+  const menuLinks = (m) => m.kind === 'focus' ? [...m.focus, ...m.explore] : m.cols.flat()
+  const topItem = (key, to, label) => {
+    const m = MENUS[key]
+    const active = openMenu === key || path === to || menuLinks(m).some(l => path === l.to || path.startsWith(l.to + '/'))
+    return <div key={key} className={`nav-top ${openMenu === key ? 'open' : ''}`} onMouseEnter={() => setOpenMenu(key)}>
       <a href={hrefFor(to)} className={active ? 'active' : ''}>{label}<Icon name="chev" size={14} /></a>
-      <div className="drop-menu">{items.map(([it, l]) => <a key={it} href={hrefFor(it)} className={path === it || path.startsWith(it + '/') ? 'active' : ''}>{l}</a>)}</div>
     </div>
   }
+  const megaLinkEl = (l) => <a key={l.to} href={hrefFor(l.to)} className={`mega-link ${path === l.to || path.startsWith(l.to + '/') ? 'active' : ''}`}><span className="mega-ic"><Icon name={l.icon} size={18} /></span><span><b>{l.title}</b>{l.desc ? <i>{l.desc}</i> : null}</span></a>
+  const renderMega = () => {
+    if (!openMenu) return null
+    const m = MENUS[openMenu]
+    return <div className="mega-wrap"><div className="mega-panel">
+      <div className="mega-intro"><span className="mega-label">- {m.label}</span><p>{m.desc}</p><a href={hrefFor(m.overview)} className="mega-overview">{en ? 'Overview' : 'সংক্ষেপে'} <Icon name="arrow" size={16} /></a></div>
+      {m.kind === 'focus' ? <>
+        <div className="mega-focus"><span className="mega-head">{en ? 'FOCUS AREAS' : 'কর্মক্ষেত্র'}</span><div className="mega-grid2">{m.focus.map(megaLinkEl)}</div></div>
+        <div className="mega-explore"><span className="mega-head">{en ? 'EXPLORE' : 'আরও দেখুন'}</span><div className="mega-list">{m.explore.map(megaLinkEl)}</div></div>
+      </> : <div className="mega-cols">{m.cols.map((col, i) => <div key={i} className="mega-col">{col.map(megaLinkEl)}</div>)}</div>}
+    </div></div>
+  }
   return (
-    <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 12 : topBarH + 12 }}>
+    <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 12 : topBarH + 12 }} onMouseLeave={() => setOpenMenu(null)}>
       <div className="container-x"><header className="nav-card">
         <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
         <nav className="main" aria-label="Main">
           <div className="nav-pill">
-            {drop('/about', u.about, [['/about', en ? 'About BBDC' : 'বিবিডিসি সম্পর্কে'], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/transparency', u.transparency], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন']])}
-            {drop('/programmes', en ? 'What we do' : 'আমরা যা করি', progItems)}
-            {drop('/find-blood', en ? 'Find Blood' : 'রক্ত খুঁজুন', [['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/volunteer', en ? 'Become a Donor' : 'দাতা হোন']])}
-            {drop('/get-involved', en ? 'Get Involved' : 'যুক্ত হোন', [['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন']])}
-            {drop('/media', en ? 'Media' : 'মিডিয়া', [['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/media', en ? 'Photos and Videos' : 'ছবি ও ভিডিও']])}
+            {topItem('about', '/about', u.about)}
+            {topItem('programmes', '/programmes', en ? 'What we do' : 'আমরা যা করি')}
+            {link('/find-blood', en ? 'Find Blood' : 'রক্ত খুঁজুন')}
+            {topItem('involved', '/get-involved', en ? 'Get Involved' : 'যুক্ত হোন')}
+            {topItem('media', '/media', en ? 'Media' : 'মিডিয়া')}
             {link('/contact', u.contact)}
           </div>
         </nav>
@@ -101,9 +163,11 @@ export function Header({ topBarH = 40 }) {
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #e3e8f2', fontSize: 13, color: '#5b6478', textAlign: 'center' }}><div className="social-row" style={{ justifyContent: 'center' }}>{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div><p style={{ marginTop: 12 }}>{REGISTRATION}</p></div>
       </div>
       </div>
+      {renderMega()}
     </div>
   )
 }
+
 export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   return <footer className="site"><div className="wrap footgrid">
@@ -121,8 +185,8 @@ export function Progress({ raised, goal }) {
     <div className="progress"><i style={{ width: pct + '%' }} /></div>
   </div>
 }
-export function Faq({ q, a }) {
-  const [o, setO] = useState(false)
+export function Faq({ q, a, defaultOpen }) {
+  const [o, setO] = useState(!!defaultOpen)
   return <div className="faq"><button onClick={() => setO(!o)}>{q}<span>{o ? '−' : '+'}</span></button>{o && <div>{a}</div>}</div>
 }
 /* Donation type ids stay language-neutral; labels are rendered per language. */
