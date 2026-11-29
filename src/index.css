@@ -94,6 +94,20 @@ nav.main{display:flex;align-items:center}
 nav.main a{font-size:15px;line-height:22px;letter-spacing:0;font-weight:500;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 nav.main a:hover{color:var(--red)}
 nav.main a.active{color:var(--red);font-weight:700}
+.nav-drop{position:relative;display:flex;align-items:center}
+.nav-drop>a svg{transition:transform .2s ease}
+.nav-drop:hover>a svg,.nav-drop:focus-within>a svg{transform:rotate(180deg)}
+.drop-menu{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(6px);min-width:240px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(11,30,58,.16);padding:8px;display:none;flex-direction:column;z-index:60}
+.nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu{display:flex;transform:translateX(-50%) translateY(0)}
+.drop-menu a{display:flex;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;white-space:normal}
+.drop-menu a:hover{background:#f4f6fb;color:var(--red)}
+.drop-menu a.active{color:var(--red);font-weight:700;background:#f4f6fb}
+.sdg-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:#fff;font-weight:800;font-size:18px;margin-bottom:12px}
+.blood-group{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:56px;padding:0 14px;border-radius:10px;background:#fde8e4;color:#b42318;font-weight:800;font-size:24px;margin-bottom:12px}
+.stars{display:flex;gap:4px;margin:4px 0 14px}
+.star{background:none;border:0;padding:0;font-size:30px;line-height:1;color:#d5dae6;cursor:pointer}
+.star.on{color:#f5a623}
+.star:hover{color:#f5a623}
 header.site{z-index:60}
 .header-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .actions{display:flex;align-items:center;gap:8px;flex:none}
