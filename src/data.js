@@ -80,7 +80,7 @@ export const TESTIMONIALS = [
   { quote_en: 'My daughter received a school kit before the new term. It made the first day of school easier for our whole family.', quote_bn: 'নতুন শিক্ষাবর্ষের আগে আমার মেয়ে একটি স্কুল কিট পেয়েছে। এটি আমাদের পুরো পরিবারের জন্য স্কুলের প্রথম দিনটি সহজ করে দিয়েছে।', who_en: 'A parent, Barishal', who_bn: 'একজন অভিভাবক, বরিশাল', sample: true },
 ]
 export const NEWS = [
-  { kind: 'Print', kind_bn: 'মুদ্রণ', title_en: 'Winter blanket drive reaches families across Barishal', title_bn: 'শীতের কম্বল অভিযান বরিশালজুড়ে পরিবারের কাছে পৌঁছেছে', outlet_en: 'A Barishal daily', outlet_bn: 'বরিশালের একটি দৈনিক', sample: true },
-  { kind: 'Online', kind_bn: 'অনলাইন', title_en: 'Back to School: kits for children returning to class', title_bn: 'স্কুলে ফেরা: ক্লাসে ফেরা শিশুদের জন্য কিট', outlet_en: 'Online media', outlet_bn: 'অনলাইন মিডিয়া', sample: true },
-  { kind: 'TV', kind_bn: 'টিভি', title_en: 'Volunteers in Barishal, a day with BBDC', title_bn: 'বরিশালের স্বেচ্ছাসেবকরা, বিবিডিসির সঙ্গে একটি দিন', outlet_en: 'Local television', outlet_bn: 'স্থানীয় টেলিভিশন', sample: true },
+  { kind: 'Print', kind_bn: 'মুদ্রণ', img: IMG.story, title_en: 'Winter blanket drive reaches families across Barishal', title_bn: 'শীতের কম্বল অভিযান বরিশালজুড়ে পরিবারের কাছে পৌঁছেছে', outlet_en: 'A Barishal daily', outlet_bn: 'বরিশালের একটি দৈনিক', sample: true },
+  { kind: 'Online', kind_bn: 'অনলাইন', img: IMG.school, title_en: 'Back to School: kits for children returning to class', title_bn: 'স্কুলে ফেরা: ক্লাসে ফেরা শিশুদের জন্য কিট', outlet_en: 'Online media', outlet_bn: 'অনলাইন মিডিয়া', sample: true },
+  { kind: 'TV', kind_bn: 'টিভি', img: IMG.awareness, title_en: 'Volunteers in Barishal, a day with BBDC', title_bn: 'বরিশালের স্বেচ্ছাসেবকরা, বিবিডিসির সঙ্গে একটি দিন', outlet_en: 'Local television', outlet_bn: 'স্থানীয় টেলিভিশন', sample: true },
 ]
