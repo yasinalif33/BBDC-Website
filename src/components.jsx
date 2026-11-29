@@ -66,18 +66,25 @@ export function Header({ topBarH = 40 }) {
   const path = currentPath()
   const link = (to, label) => <a key={to} href={hrefFor(to)} className={path === to ? 'active' : ''}>{label}</a>
   const en = lang !== 'bn'
+  const progItems = [['/programmes', en ? 'All Programmes' : 'সব কর্মসূচি'], ['/programmes/health-camps', en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'], ['/programmes/education', en ? 'Education' : 'শিক্ষা'], ['/programmes/food-relief', en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'], ['/programmes/livelihoods', en ? 'Livelihoods' : 'জীবিকা'], ['/programmes/climate-environment', en ? 'Climate & Environment' : 'জলবায়ু ও পরিবেশ'], ['/programmes/disaster-response', en ? 'Disaster Response' : 'দুর্যোগ সাড়া'], ['/programmes/social-awareness', en ? 'Social Awareness' : 'সামাজিক সচেতনতা'], ['/campaigns', u.campaigns]]
+  const drop = (to, label, items) => {
+    const active = path === to || items.some(([it]) => path === it || path.startsWith(it + '/'))
+    return <div key={to} className="nav-drop">
+      <a href={hrefFor(to)} className={active ? 'active' : ''}>{label}<Icon name="chev" size={14} /></a>
+      <div className="drop-menu">{items.map(([it, l]) => <a key={it} href={hrefFor(it)} className={path === it || path.startsWith(it + '/') ? 'active' : ''}>{l}</a>)}</div>
+    </div>
+  }
   return (
     <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 12 : topBarH + 12 }}>
       <div className="container-x"><header className="nav-card">
         <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
         <nav className="main" aria-label="Main">
           <div className="nav-pill">
-            {link('/about', u.about)}
-            {link('/programmes', en ? 'What we do' : 'আমরা যা করি')}
-            {link('/campaigns', u.campaigns)}
-            {link('/media', en ? 'Media' : 'মিডিয়া')}
-            {link('/blog', u.blog)}
-            <a href={hrefFor('/') + '#partners'}>{en ? 'Partners' : 'অংশীদার'}</a>
+            {drop('/about', u.about, [['/about', en ? 'About BBDC' : 'বিবিডিসি সম্পর্কে'], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/transparency', u.transparency], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন']])}
+            {drop('/programmes', en ? 'What we do' : 'আমরা যা করি', progItems)}
+            {drop('/find-blood', en ? 'Find Blood' : 'রক্ত খুঁজুন', [['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/volunteer', en ? 'Become a Donor' : 'দাতা হোন']])}
+            {drop('/get-involved', en ? 'Get Involved' : 'যুক্ত হোন', [['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন']])}
+            {drop('/media', en ? 'Media' : 'মিডিয়া', [['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/media', en ? 'Photos and Videos' : 'ছবি ও ভিডিও']])}
             {link('/contact', u.contact)}
           </div>
         </nav>
@@ -90,7 +97,7 @@ export function Header({ topBarH = 40 }) {
       <div className={`mobile-menu ${mobile ? 'open' : ''}`}>
         <div style={{ display: 'flex', gap: 10 }}><a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a></div>
         <div style={{ marginTop: 10 }}><button onClick={() => { setLang(lang === 'en' ? 'bn' : 'en') }}>{lang === 'en' ? 'বাংলা' : 'English'}</button></div>
-        {[['/', u.home], ['/about', u.about], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/media', en ? 'Media' : 'মিডিয়া'], ['/blog', u.blog], ['/volunteer', u.volunteer], ['/celebrate', u.celebrate], ['/transparency', u.transparency], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
+        {[['/', u.home], ['/about', u.about], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/media', en ? 'Media' : 'মিডিয়া'], ['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/sdgs', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন'], ['/transparency', u.transparency], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #e3e8f2', fontSize: 13, color: '#5b6478', textAlign: 'center' }}><div className="social-row" style={{ justifyContent: 'center' }}>{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div><p style={{ marginTop: 12 }}>{REGISTRATION}</p></div>
       </div>
       </div>
@@ -101,11 +108,11 @@ export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   return <footer className="site"><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-dark btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
-    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/media')}>{en ? 'Media' : 'মিডিয়া'}</a><a href={hrefFor('/blog')}>{u.blog}</a></div>
-    <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
-    <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a></div>
+    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/media')}>{en ? 'Media' : 'মিডিয়া'}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
+    <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
+    <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
     <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
-  </div><div className="foot-bottom"><div className="wrap"><span>© BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span></div></div></footer>
+  </div><div className="foot-bottom"><div className="wrap"><span>© BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div></footer>
 }
 export function Progress({ raised, goal }) {
   const pct = Math.min(100, Math.round(raised / goal * 100))
