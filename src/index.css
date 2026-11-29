@@ -543,7 +543,7 @@ html.js .reveal.in-view{opacity:1;transform:none}
   .footgrid>div:first-child{grid-column:1/-1}
   footer.site{padding:48px 0 0}
   .btn{padding-inline:22px}
-  .hero-cta .btn{flex:1 1 100%}
+  .hero-cta .btn{flex:1 1 0;min-width:0;padding-inline:14px;font-size:15px}
   .donate-panel{padding:20px}
   .newsletter-strip{padding:28px 20px}
   .newsletter-form{flex-direction:column;width:100%}
