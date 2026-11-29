@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { PROGRAMMES, CAMPAIGNS, STORIES } from './src/data.js'
+import { PROGRAMMES, CAMPAIGNS, STORIES, EVENTS } from './src/data.js'
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
@@ -23,10 +23,24 @@ function routes() {
     { path: '/volunteer', title: 'Volunteer - BBDC' },
     { path: '/transparency', title: 'Transparency - BBDC' },
     { path: '/contact', title: 'Contact - BBDC' },
+    { path: '/where-we-work', title: 'Where BBDC Works - BBDC' },
+    { path: '/how-we-work', title: 'How BBDC Works - BBDC' },
+    { path: '/impact', title: 'The Change We Make - BBDC' },
+    { path: '/events', title: 'BBDC Events - BBDC' },
+    { path: '/get-involved', title: 'Ways to Help - BBDC' },
+    { path: '/sdgs', title: 'BBDC and the Global Goals - BBDC' },
+    { path: '/zakat', title: 'Zakat Calculator - BBDC' },
+    { path: '/reports', title: 'Our Reports - BBDC' },
+    { path: '/find-blood', title: 'Find a Blood Donor - BBDC' },
+    { path: '/leave-a-review', title: 'Share Your Experience - BBDC' },
+    { path: '/privacy-policy', title: 'Privacy Policy - BBDC' },
+    { path: '/terms-and-conditions', title: 'Terms and Conditions - BBDC' },
+    { path: '/refund-policy', title: 'Refund Policy - BBDC' },
   ]
   for (const p of PROGRAMMES) list.push({ path: `/programmes/${p.slug}`, title: `${p.en} - BBDC` })
   for (const c of CAMPAIGNS) list.push({ path: `/campaigns/${c.slug}`, title: `${c.en} - BBDC` })
   for (const s of STORIES) list.push({ path: `/blog/${s.slug}`, title: `${s.en} - BBDC` })
+  for (const e of EVENTS) list.push({ path: `/events/${e.slug}`, title: `${e.en} - BBDC` })
   return list
 }
 
