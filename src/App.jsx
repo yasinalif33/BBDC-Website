@@ -4,6 +4,7 @@ import { Header, Footer, UtilityBar, BackToTop } from './components.jsx'
 import { Home } from './pagesHome.jsx'
 import { About, ProgrammesIndex, ProgrammeDetail, CampaignsIndex, CampaignDetail, DonatePage, BlogIndex, PostDetail, CelebratePage } from './pages1.jsx'
 import { MediaPage, VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
+import { WhereWeWorkPage, HowWeWorkPage, ImpactPage, EventsIndex, EventDetail, GetInvolvedPage, SdgsPage, ZakatPage, ReportsPage, FindBloodPage, LeaveReviewPage, PrivacyPage, TermsPage, RefundPage } from './pages3.jsx'
 import { currentPath, matchRoute } from './site.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
@@ -26,6 +27,20 @@ function Page() {
     case 'volunteer': return <VolunteerPage />
     case 'transparency': return <TransparencyPage />
     case 'contact': return <ContactPage />
+    case 'where-we-work': return <WhereWeWorkPage />
+    case 'how-we-work': return <HowWeWorkPage />
+    case 'impact': return <ImpactPage />
+    case 'events': return <EventsIndex />
+    case 'event': return <EventDetail slug={route.slug} />
+    case 'get-involved': return <GetInvolvedPage />
+    case 'sdgs': return <SdgsPage />
+    case 'zakat': return <ZakatPage />
+    case 'reports': return <ReportsPage />
+    case 'find-blood': return <FindBloodPage />
+    case 'leave-a-review': return <LeaveReviewPage />
+    case 'privacy-policy': return <PrivacyPage />
+    case 'terms-and-conditions': return <TermsPage />
+    case 'refund-policy': return <RefundPage />
     default: return <Home />
   }
 }
