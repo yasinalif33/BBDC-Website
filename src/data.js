@@ -84,3 +84,58 @@ export const NEWS = [
   { kind: 'Online', kind_bn: 'অনলাইন', img: IMG.school, title_en: 'Back to School: kits for children returning to class', title_bn: 'স্কুলে ফেরা: ক্লাসে ফেরা শিশুদের জন্য কিট', outlet_en: 'Online media', outlet_bn: 'অনলাইন মিডিয়া', sample: true },
   { kind: 'TV', kind_bn: 'টিভি', img: IMG.awareness, title_en: 'Volunteers in Barishal, a day with BBDC', title_bn: 'বরিশালের স্বেচ্ছাসেবকরা, বিবিডিসির সঙ্গে একটি দিন', outlet_en: 'Local television', outlet_bn: 'স্থানীয় টেলিভিশন', sample: true },
 ]
+
+/* Events: BBDC Day 2024 is real (the 12-year celebration, with the video).
+   The other events are placeholders, marked sample, to be replaced with
+   BBDC's real upcoming events. */
+export const EVENTS = [
+  { slug: 'bbdc-day-2026', en: 'BBDC Day 2026', bn: 'বিবিডিসি ডে ২০২৬', img: IMG.mehendi, date_en: 'Date to be announced', date_bn: 'তারিখ ঘোষণা করা হবে', venue_en: 'Barishal', venue_bn: 'বরিশাল', cat_en: 'Celebration', cat_bn: 'উদযাপন', sample: true, ex_en: 'BBDC’s annual day, a celebration of volunteers, donors and the neighbourhoods BBDC serves.', ex_bn: 'বিবিডিসির বার্ষিক দিন, স্বেচ্ছাসেবক, দাতা ও বিবিডিসি যে মহল্লায় কাজ করে, তাদের উদযাপন।', body_en: ['BBDC Day is the organisation’s annual celebration, bringing volunteers, donors and neighbours together to look back at the year and plan the next one.', 'This listing is a placeholder. The real date, venue and programme will be announced here.'] },
+  { slug: 'winter-blanket-drive-2026', en: 'Winter Blanket Drive', bn: 'শীতের কম্বল অভিযান', img: IMG.story, date_en: 'Winter 2026, date to be announced', date_bn: 'শীত ২০২৬, তারিখ ঘোষণা করা হবে', venue_en: 'Barishal', venue_bn: 'বরিশাল', cat_en: 'Relief', cat_bn: 'ত্রাণ', sample: true, ex_en: 'Warm blankets for families facing the cold in Barishal.', ex_bn: 'বরিশালে শীতে কষ্ট পাওয়া পরিবারের জন্য উষ্ণ কম্বল।', body_en: ['The Winter Blanket Drive collects and distributes warm blankets to families in Barishal during the cold season.', 'This listing is a placeholder. The real date and distribution points will be announced here.'] },
+  { slug: 'back-to-school-distribution-2026', en: 'Back to School Distribution', bn: 'স্কুলে ফেরার বিতরণ', img: IMG.school, date_en: 'Date to be announced', date_bn: 'তারিখ ঘোষণা করা হবে', venue_en: 'Barishal', venue_bn: 'বরিশাল', cat_en: 'Education', cat_bn: 'শিক্ষা', sample: true, ex_en: 'School kits for children returning to class after the break.', ex_bn: 'ছুটির পর ক্লাসে ফেরা শিশুদের জন্য স্কুল কিট।', body_en: ['The Back to School Distribution hands school kits to children returning to class, linked to the Back to School campaign.', 'This listing is a placeholder. The real date and venues will be announced here.'] },
+  { slug: 'bbdc-day-2024', en: 'BBDC Day 2024', bn: 'বিবিডিসি ডে ২০২৪', img: IMG.mehendi, date_en: '2024', date_bn: '২০২৪', venue_en: 'Barishal', venue_bn: 'বরিশাল', cat_en: 'Celebration', cat_bn: 'উদযাপন', sample: false, past: true, ex_en: 'BBDC’s 12-year celebration in Barishal.', ex_bn: 'বরিশালে বিবিডিসির ১২ বছর পূর্তি অনুষ্ঠান।', body_en: ['BBDC Day 2024 marked 12 years of BBDC in Barishal, with volunteers, donors and neighbours together for the day.', 'Watch the film from the day on the Media page.'] },
+]
+
+/* Reports: placeholders, to be replaced with BBDC's real published reports
+   and their download links. */
+export const REPORTS = [
+  { slug: 'annual-report-2024', en: 'Annual Report 2024', bn: 'বার্ষিক প্রতিবেদন ২০২৪', year: '2024', kind_en: 'Annual report', kind_bn: 'বার্ষিক প্রতিবেদন', sample: true, desc_en: 'A summary of BBDC’s work, finances and plans for the year.', desc_bn: 'বছরের বিবিডিসির কাজ, অর্থ ও পরিকল্পনার সারাংশ।' },
+  { slug: 'annual-report-2023', en: 'Annual Report 2023', bn: 'বার্ষিক প্রতিবেদন ২০২৩', year: '2023', kind_en: 'Annual report', kind_bn: 'বার্ষিক প্রতিবেদন', sample: true, desc_en: 'A summary of BBDC’s work, finances and plans for the year.', desc_bn: 'বছরের বিবিডিসির কাজ, অর্থ ও পরিকল্পনার সারাংশ।' },
+  { slug: 'financial-summary-2024', en: 'Financial Summary 2024', bn: 'আর্থিক সারাংশ ২০২৪', year: '2024', kind_en: 'Financial summary', kind_bn: 'আর্থিক সারাংশ', sample: true, desc_en: 'How BBDC’s funds were received and used in the year.', desc_bn: 'বছরে বিবিডিসির তহবিল কীভাবে গৃহীত ও ব্যবহৃত হয়েছে।' },
+]
+
+/* The 17 UN Sustainable Development Goals. BBDC contributes directly to the
+   goals marked with a programme link; the rest are shown for context. */
+export const SDGS = [
+  { n: 1, en: 'No Poverty', bn: 'দারিদ্র্য দূরীকরণ', color: '#e5243b', prog: 'livelihoods', prog_en: 'Livelihoods' },
+  { n: 2, en: 'Zero Hunger', bn: 'ক্ষুধামুক্তি', color: '#dda63a', prog: 'food-relief', prog_en: 'Food & Relief' },
+  { n: 3, en: 'Good Health and Well-being', bn: 'সুস্বাস্থ্য ও কল্যাণ', color: '#4c9f38', prog: 'health-camps', prog_en: 'Health Camps' },
+  { n: 4, en: 'Quality Education', bn: 'মানসম্মত শিক্ষা', color: '#c5192d', prog: 'education', prog_en: 'Education' },
+  { n: 5, en: 'Gender Equality', bn: 'লিঙ্গ সমতা', color: '#ff3a21', prog: 'social-awareness', prog_en: 'Social Awareness' },
+  { n: 6, en: 'Clean Water and Sanitation', bn: 'পরিচ্ছন্ন পানি ও স্যানিটেশন', color: '#26bde2', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 7, en: 'Affordable and Clean Energy', bn: 'সাশ্রয়ী ও পরিচ্ছন্ন জ্বালানি', color: '#fcc30a', prog: null, prog_en: null },
+  { n: 8, en: 'Decent Work and Economic Growth', bn: 'শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি', color: '#a21942', prog: 'livelihoods', prog_en: 'Livelihoods' },
+  { n: 9, en: 'Industry, Innovation and Infrastructure', bn: 'শিল্প, উদ্ভাবন ও অবকাঠামো', color: '#fd6925', prog: null, prog_en: null },
+  { n: 10, en: 'Reduced Inequalities', bn: 'বৈষম্য হ্রাস', color: '#dd1367', prog: 'social-awareness', prog_en: 'Social Awareness' },
+  { n: 11, en: 'Sustainable Cities and Communities', bn: 'টেকসই শহর ও সম্প্রদায়', color: '#fd9d24', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 12, en: 'Responsible Consumption and Production', bn: 'দায়িত্বশীল ভোগ ও উৎপাদন', color: '#bf8b2e', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 13, en: 'Climate Action', bn: 'জলবায়ু কার্যক্রম', color: '#3f7e44', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 14, en: 'Life Below Water', bn: 'পানির নিচের জীবন', color: '#0a97d9', prog: null, prog_en: null },
+  { n: 15, en: 'Life on Land', bn: 'স্থলের জীবন', color: '#56c02b', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 16, en: 'Peace, Justice and Strong Institutions', bn: 'শান্তি, ন্যায়বিচার ও শক্তিশালী প্রতিষ্ঠান', color: '#00689d', prog: 'social-awareness', prog_en: 'Social Awareness' },
+  { n: 17, en: 'Partnerships for the Goals', bn: 'লক্ষ্য অর্জনে অংশীদারিত্ব', color: '#19486a', prog: null, prog_en: null },
+]
+
+/* Find a Blood Donor: sample donor listings, clearly marked. No real names
+   or phone numbers are shown. Real donor listings will replace these.
+   Contact goes through BBDC, not directly to a donor. */
+export const DONORS = [
+  { group: 'A+', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'A-', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'B+', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'B-', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'O+', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'O-', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'AB+', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+  { group: 'AB-', area_en: 'Barishal', area_bn: 'বরিশাল', sample: true },
+]
+export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
