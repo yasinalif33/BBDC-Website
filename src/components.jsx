@@ -94,7 +94,7 @@ export function Header({ topBarH = 40 }) {
       ],
       explore: [
         ml('/campaigns', 'heart', u.campaigns, ''),
-        ml('/sdgs', 'sun', en ? 'BBDC and the Global Goals' : 'বিবিডিসি ও বৈশ্বিক লক্ষ্য', ''),
+        ml('/sdgs', 'sun', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য', ''),
       ],
     },
     involved: {
