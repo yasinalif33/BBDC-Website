@@ -5,6 +5,7 @@
    Legacy variable names are kept (they map to the new palette) so every
    component re-skins: --red is now the coral orange, --teal is now navy,
    --yellow is now the soft pink highlighter, --teal-mid is now blue. */
+/* BBDC: SNDC-style photo hero, 10px radius, #FAFAFA background, 1440px widths */
 :root{
   --red:#ff5a3c; --red-700:#e64a2e; --red-50:#ffede8;
   --orange:#ff5a3c; --orange-700:#e64a2e;
