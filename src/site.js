@@ -26,6 +26,9 @@ export function currentFund() {
 const STATIC_PAGES = new Set([
   '/', '/about', '/programmes', '/campaigns', '/donate', '/celebrate',
   '/blog', '/media', '/volunteer', '/transparency', '/contact',
+  '/where-we-work', '/how-we-work', '/impact', '/events', '/get-involved',
+  '/sdgs', '/zakat', '/reports', '/find-blood', '/leave-a-review',
+  '/privacy-policy', '/terms-and-conditions', '/refund-policy',
 ])
 
 export function matchRoute(path) {
@@ -34,5 +37,6 @@ export function matchRoute(path) {
   if (parts.length === 2 && parts[0] === 'programmes') return { page: 'programme', slug: parts[1] }
   if (parts.length === 2 && parts[0] === 'campaigns') return { page: 'campaign', slug: parts[1] }
   if (parts.length === 2 && parts[0] === 'blog') return { page: 'post', slug: parts[1] }
+  if (parts.length === 2 && parts[0] === 'events') return { page: 'event', slug: parts[1] }
   return { page: 'home' }
 }
