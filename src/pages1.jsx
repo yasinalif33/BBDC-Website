@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, STORIES, IMG, REGISTRATION } from './data.js'
-import { SmartImage, Progress, Faq, DonateWidget, ZakatCard, ProgCard, CampaignCard, t } from './components.jsx'
+import { SmartImage, Progress, Faq, DonateWidget, ZakatCard, ProgCard, CampaignCard, Icon, t } from './components.jsx'
 import { hrefFor, currentFund } from './site.js'
 
 export function About() {
@@ -36,11 +36,27 @@ export function CampaignDetail({ slug }) { const { lang } = useSite(); const u =
   return <div className="section gsap-item"><a href={hrefFor('/campaigns')}>← {u.campaigns}</a><h1>{pick(lang, c.en, c.bn)}</h1><SmartImage src={c.img} alt={pick(lang, c.en, c.bn)} style={{ height: 340, borderRadius: 18 }} /><p className="caption">{lang === 'bn' ? 'প্রতিনিধিত্বমূলক ছবি।' : 'Representative photo.'}</p><div className="split"><div><p className="lead">{pick(lang, c.desc_en, c.desc_bn)}</p><p>{pick(lang, c.unit_en, c.unit_bn)}</p><p className="muted">{u.illustrative}</p><Faq q={lang === 'bn' ? 'আমার দান কীভাবে ব্যবহৃত হবে?' : 'How will my donation be used?'} a={lang === 'bn' ? 'আপনি যে তহবিল বেছে নেবেন, সেই তহবিলেই দান যাবে। আসল পরিসংখ্যান ব্যাকএন্ড পর্যায়ে নিশ্চিত করা হবে।' : 'Your donation goes to the fund you choose. Real figures will be confirmed in the backend phase.'} /></div><aside className="sidebar"><div className="card"><div className="card-body"><h3>{pick(lang, c.en, c.bn)}</h3><Progress raised={c.raised} goal={c.goal} /><p className="muted">{u.illustrative}</p><a className="btn btn-primary" href={hrefFor('/donate', { fund: c.fund })}>{u.donateNow}</a><p className="muted" style={{ marginTop: 12 }}>{u.paymentNote}</p></div></div></aside></div></div>
 }
 export function DonatePage() {
-  const { lang, setDonateFund } = useSite(); const u = t(null, lang)
+  const { lang, setDonateFund } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const fundFromState = currentFund()
   useEffect(() => { if (fundFromState) setDonateFund(fundFromState) }, [fundFromState])
-  return <div className="section gsap-item"><h1>{u.donate}</h1><p className="lead">{lang === 'bn' ? 'একবার বা প্রতি মাসে দিন, আপনার পছন্দের তহবিলে।' : 'Give once or every month, to the fund you choose.'}</p><div className="split"><div><div className="card"><div className="card-body"><DonateWidget initialFund={fundFromState} /></div></div><ZakatCard /></div><aside className="sidebar"><div className="card"><div className="card-body"><h2>{u.beforeGive}</h2><ol><li>{lang === 'bn' ? 'একটি তহবিল বেছে নিন' : 'Choose a fund'}</li><li>{lang === 'bn' ? 'নিরাপদ চেকআউট (ব্যাকএন্ড পর্যায়ে)' : 'Secure checkout (in the backend phase)'}</li><li>{lang === 'bn' ? 'রসিদ পান' : 'Receive a receipt'}</li><li>{lang === 'bn' ? 'মাঠের আপডেট পান' : 'Get a field update'}</li></ol><p className="muted">{u.paymentNote}</p><p className="muted">{lang === 'bn' ? 'প্রশ্ন আছে? যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে জিজ্ঞাসা করুন।' : 'Questions? Ask via the Contact page or Facebook before giving.'}</p></div></div></aside></div></div>
+  const faqs = en ? [
+    ['Is my payment secure?', 'Online payment is not live yet in this frontend. In the backend phase, payments are planned through SSLCommerz, bKash, Nagad and Rocket, with receipts issued.'],
+    ['How are donations used?', 'Donations go to the fund you choose. BBDC publishes campaign updates on this site, so you can see the work your gift supports.'],
+    ['Can I give every month?', 'Yes. Choose monthly giving in the form above, and BBDC will keep you updated on the work your gift supports.'],
+    ['Do I get a receipt?', 'Receipts are planned in the backend phase. For now, BBDC confirms gifts through the Contact page or Facebook.'],
+  ] : [
+    ['আমার পেমেন্ট কি নিরাপদ?', 'এই ফ্রন্টএন্ডে অনলাইন পেমেন্ট এখনো চালু নয়। ব্যাকএন্ড পর্যায়ে SSLCommerz, বিকাশ, নগদ ও রকেটের মাধ্যমে পেমেন্টের পরিকল্পনা রয়েছে, রসিদসহ।'],
+    ['অনুদান কীভাবে ব্যবহৃত হয়?', 'অনুদান আপনার নির্বাচিত তহবিলে যায়। বিবিডিসি এই সাইটে প্রচারণার আপডেট প্রকাশ করে, যাতে আপনি দেখতে পারেন আপনার উপহার কোন কাজে লাগছে।'],
+    ['আমি কি প্রতি মাসে দিতে পারি?', 'হ্যাঁ। উপরের ফর্মে মাসিক অনুদান বেছে নিন, এবং বিবিডিসি আপনার উপহারের কাজ সম্পর্কে আপডেট দেবে।'],
+    ['আমি কি রসিদ পাব?', 'ব্যাকএন্ড পর্যায়ে রসিদের পরিকল্পনা রয়েছে। আপাতত বিবিডিসি যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে উপহার নিশ্চিত করে।'],
+  ]
+  return <div className="section gsap-item"><h1>{u.donate}</h1><p className="lead">{lang === 'bn' ? 'একবার বা প্রতি মাসে দিন, আপনার পছন্দের তহবিলে।' : 'Give once or every month, to the fund you choose.'}</p>
+  <div className="trust-row"><span className="trust-badge"><Icon name="shield" size={16} /> {en ? 'Secure payment (backend phase)' : 'নিরাপদ পেমেন্ট (ব্যাকএন্ড পর্যায়ে)'}</span><span className="trust-badge"><Icon name="mail" size={16} /> {en ? 'Receipt planned for every gift' : 'প্রতিটি উপহারের জন্য রসিদের পরিকল্পনা'}</span><span className="trust-badge"><Icon name="heart" size={16} /> {en ? 'Choose your fund' : 'আপনার তহবিল বেছে নিন'}</span></div>
+  <div className="split" style={{ marginTop: 24 }}><div><div className="card"><div className="card-body"><DonateWidget initialFund={fundFromState} /></div></div><ZakatCard /></div><aside className="sidebar"><div className="card"><div className="card-body"><h2>{u.beforeGive}</h2><ol><li>{lang === 'bn' ? 'একটি তহবিল বেছে নিন' : 'Choose a fund'}</li><li>{lang === 'bn' ? 'নিরাপদ চেকআউট (ব্যাকএন্ড পর্যায়ে)' : 'Secure checkout (in the backend phase)'}</li><li>{lang === 'bn' ? 'রসিদ পান' : 'Receive a receipt'}</li><li>{lang === 'bn' ? 'মাঠের আপডেট পান' : 'Get a field update'}</li></ol><p className="muted">{u.paymentNote}</p><p className="muted">{lang === 'bn' ? 'প্রশ্ন আছে? যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে জিজ্ঞাসা করুন।' : 'Questions? Ask via the Contact page or Facebook before giving.'}</p></div></div></aside></div>
+  <div className="faq-sec"><span className="eyebrow">{en ? 'FAQ' : 'সাধারণ প্রশ্ন'}</span><h2 style={{ textAlign: 'center' }}>{en ? 'Questions about giving' : 'অনুদান নিয়ে প্রশ্ন'}</h2><div className="faq-list">{faqs.map(([q, a], i) => <Faq key={q} q={q} a={a} defaultOpen={i === 0} />)}</div></div>
+  </div>
 }
+
 export function BlogIndex() {
   const { lang } = useSite(); const u = t(null, lang)
   return <div className="section gsap-item"><h1>{u.blog}</h1><div className="grid3" style={{ marginTop: 20 }}>{STORIES.map(s => <a key={s.slug} className="card" href={hrefFor(`/blog/${s.slug}`)}><div className="card-img"><SmartImage src={s.img} alt={pick(lang, s.en, s.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, s.meta_en, s.meta_bn)}</span><h3>{pick(lang, s.en, s.bn)}</h3><p className="muted">{pick(lang, s.ex_en, s.ex_bn)}</p></div></a>)}</div></div>
