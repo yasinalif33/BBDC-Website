@@ -94,14 +94,57 @@ nav.main{display:flex;align-items:center}
 nav.main a{font-size:15px;line-height:22px;letter-spacing:0;font-weight:500;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 nav.main a:hover{color:var(--red)}
 nav.main a.active{color:var(--red);font-weight:700}
-.nav-drop{position:relative;display:flex;align-items:center}
-.nav-drop>a svg{transition:transform .2s ease}
-.nav-drop:hover>a svg,.nav-drop:focus-within>a svg{transform:rotate(180deg)}
-.drop-menu{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(6px);min-width:240px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 40px rgba(11,30,58,.16);padding:8px;display:none;flex-direction:column;z-index:60}
-.nav-drop:hover .drop-menu,.nav-drop:focus-within .drop-menu{display:flex;transform:translateX(-50%) translateY(0)}
-.drop-menu a{display:flex;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;white-space:normal}
-.drop-menu a:hover{background:#f4f6fb;color:var(--red)}
-.drop-menu a.active{color:var(--red);font-weight:700;background:#f4f6fb}
+.nav-top{position:relative;display:flex;align-items:center}
+.nav-top>a svg{transition:transform .2s ease}
+.nav-top.open>a svg{transform:rotate(180deg)}
+.nav-top.open>a{color:var(--red)}
+.nav-top>a.active{box-shadow:inset 0 -2px 0 var(--blue)}
+.mega-wrap{position:absolute;top:100%;left:0;right:0;padding-top:12px;z-index:60}
+.mega-panel{display:grid;grid-template-columns:250px 1fr;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 24px 60px rgba(11,30,58,.18);overflow:hidden;min-height:280px}
+.mega-intro{background:#eef4fb;padding:28px 24px;display:flex;flex-direction:column;gap:12px}
+.mega-label{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--blue)}
+.mega-intro p{font-size:15px;line-height:1.55;color:#33415c;margin:0}
+.mega-overview{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--blue);font-size:15px}
+.mega-overview:hover{color:var(--red)}
+.mega-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 20px;padding:22px 24px;align-content:start}
+.mega-col{display:flex;flex-direction:column;gap:2px}
+.mega-focus{padding:22px 24px 22px 28px;border-right:1px solid var(--line)}
+.mega-explore{padding:22px 24px}
+.mega-head{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#5b6478;margin-bottom:14px}
+.mega-grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}
+.mega-list{display:flex;flex-direction:column;gap:2px}
+.mega-panel .mega-focus,.mega-panel .mega-explore{padding-top:22px}
+.mega-panel:has(.mega-focus){grid-template-columns:250px 1fr 190px}
+.mega-link{display:flex;gap:12px;padding:10px 12px;border-radius:10px;color:var(--ink);align-items:flex-start}
+.mega-link:hover{background:#f4f6fb}
+.mega-link.active{background:#f4f6fb}
+.mega-link.active b{color:var(--red)}
+.mega-ic{flex:none;width:38px;height:38px;border-radius:10px;background:#eef4fb;color:var(--blue);display:inline-flex;align-items:center;justify-content:center}
+.mega-link:hover .mega-ic{background:#dce8fb}
+.mega-link b{display:block;font-size:15px;line-height:1.35;font-weight:700}
+.mega-link i{display:block;font-style:normal;font-size:13px;line-height:1.45;color:#5b6478;margin-top:2px}
+.crumb{font-size:14px;color:#5b6478;margin-bottom:8px}
+.crumb a{color:var(--blue);font-weight:600}
+.crumb span{margin:0 6px}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:32px;align-items:start;margin-top:28px}
+.info-cards{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.info-card{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;color:var(--ink)}
+.info-card:hover{border-color:var(--blue)}
+.info-card b{display:block;font-size:15px;font-weight:700}
+.info-card i{display:block;font-style:normal;font-size:14px;color:#5b6478;margin-top:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.faq-sec{margin-top:56px}
+.faq-list{max-width:760px;margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
+.vol-cta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.vol-cta-img{position:relative;min-height:320px}
+.vol-cta-img img,.vol-cta-img .img-fallback{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.vol-badge{position:absolute;left:20px;bottom:20px;background:#fff;border-radius:10px;padding:10px 16px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(11,30,58,.2)}
+.vol-cta-body{background:#eef4fb;padding:36px 32px}
+.tick-list{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:10px}
+.tick-list li{padding-left:28px;position:relative;font-size:15px;line-height:1.5}
+.tick-list li::before{content:'✓';position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.trust-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.trust-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
 .sdg-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:#fff;font-weight:800;font-size:18px;margin-bottom:12px}
 .blood-group{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:56px;padding:0 14px;border-radius:10px;background:#fde8e4;color:#b42318;font-weight:800;font-size:24px;margin-bottom:12px}
 .stars{display:flex;gap:4px;margin:4px 0 14px}
@@ -572,3 +615,10 @@ html.js .reveal.in-view{opacity:1;transform:none}
   .actions .langbtn{display:none}
 }
 @media(min-width:1101px){.mobile-menu{display:none!important}}
+@media(max-width:1100px){.mega-wrap{display:none!important}}
+@media(max-width:760px){
+  .contact-grid{grid-template-columns:1fr}
+  .vol-cta{grid-template-columns:1fr}
+  .vol-cta-img{min-height:220px}
+  .form-row{grid-template-columns:1fr}
+}
