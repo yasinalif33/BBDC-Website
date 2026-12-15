@@ -45,3 +45,7 @@ export function getPublishedPosts() {
 export function getPublishedPost(slug) {
   return request(`/public/content/post/${encodeURIComponent(slug)}`)
 }
+
+export function getPublishedEvents() {
+  return request('/public/content/event')
+}
