@@ -357,7 +357,7 @@ export function VideoSection() {
           <h3 style={{ color: '#fff', fontSize: 24, margin: 0 }}>{pick(lang, active.title, active.title_bn)}</h3>
           <p>{pick(lang, active.desc_en, active.desc_bn)}</p>
           <span className="sample-badge">{en ? 'Sample' : 'নমুনা'}</span>
-        </div> : <iframe src={`https://www.youtube.com/embed/${VIDEO_ID}`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
+        </div> : <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${VIDEO_ID}`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
       </div>
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
