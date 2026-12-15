@@ -37,3 +37,11 @@ export function searchDonors(bloodGroup, area = '') {
 export function initiateDonation(payload) {
   return request('/public/donations/initiate', { method: 'POST', body: JSON.stringify(payload) })
 }
+
+export function getPublishedPosts() {
+  return request('/public/content/post')
+}
+
+export function getPublishedPost(slug) {
+  return request(`/public/content/post/${encodeURIComponent(slug)}`)
+}
