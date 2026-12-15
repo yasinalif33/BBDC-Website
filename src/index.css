@@ -644,7 +644,14 @@ html.js .reveal.in-view{opacity:1;transform:none}
 
 .detail-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 
-.blog-carousel{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 18px;scrollbar-width:thin}
+.blog-carousel{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 18px;scrollbar-width:thin}
 .blog-carousel>.card{flex:0 0 min(85%,380px);scroll-snap-align:start}
 @media(min-width:1024px){.blog-carousel>.card{flex-basis:calc((100% - 40px)/3)}}
 @media(max-width:760px){.video-main{grid-template-columns:1fr}.video-player{width:100%;height:auto;aspect-ratio:16/9}.video-player iframe{width:100%;height:100%}}
+
+.mobile-menu.open{max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mobile-menu .btn{display:flex;align-items:center;justify-content:center;width:auto;text-align:center;padding:12px 18px}
+.mobile-menu .btn-primary{background:var(--red);color:#fff}
+.mobile-menu .btn-secondary{background:#eef2ff;color:var(--ink)}
+.mobile-menu>a{border-bottom:1px solid #eef2f7;padding:10px 2px}
+.blog-carousel{-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
