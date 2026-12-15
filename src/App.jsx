@@ -3,7 +3,7 @@ import { SiteProvider, useSite } from './context.jsx'
 import { Header, Footer, UtilityBar, BackToTop } from './components.jsx'
 import { Home } from './pagesHome.jsx'
 import { About, ProgrammesIndex, ProgrammeDetail, CampaignsIndex, CampaignDetail, DonatePage, BlogIndex, PostDetail, CelebratePage } from './pages1.jsx'
-import { MediaPage, VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
+import { VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
 import { WhereWeWorkPage, HowWeWorkPage, ImpactPage, EventsIndex, EventDetail, GetInvolvedPage, SdgsPage, ZakatPage, ReportsPage, FindBloodPage, LeaveReviewPage, PrivacyPage, TermsPage, RefundPage } from './pages3.jsx'
 import { currentPath, matchRoute, hrefFor } from './site.js'
 
@@ -36,7 +36,6 @@ function Page() {
     case 'blog': return <BlogIndex />
     case 'blog-post': return <PostDetail slug={new URLSearchParams(window.location.search).get('slug') || ''} />
     case 'post': return <PostDetail slug={route.slug} />
-    case 'media': return <MediaPage />
     case 'volunteer': return <VolunteerPage />
     case 'transparency': return <TransparencyPage />
     case 'contact': return <ContactPage />
