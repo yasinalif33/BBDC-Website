@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, FUNDS, REGISTRATION, IMG } from './data.js'
-import { getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
+import { getProgrammes, getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
 import { Icon, DonateWidget, DonateSummary, ZakatCard, Newsletter, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
 import { hrefFor } from './site.js'
 
@@ -20,7 +20,8 @@ export function Home() {
   const [posts, setPosts] = useState([])
   const [events, setEvents] = useState([])
   const [stats, setStats] = useState(null)
-  useEffect(() => { getPublishedPosts().then(d => setPosts(d.items || [])).catch(() => {}); getPublishedContent('event').then(d => setEvents(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}) }, [])
+  const [programmes, setProgrammes] = useState(PROGRAMMES)
+  useEffect(() => { getPublishedPosts().then(d => setPosts(d.items || [])).catch(() => {}); getPublishedContent('event').then(d => setEvents(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}); getProgrammes().then(items => { if (items.length) setProgrammes(items) }).catch(() => {}) }, [])
   return <>
     <section className="band hero-photo" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,30,58,.08) 0%, rgba(11,30,58,.28) 45%, rgba(11,30,58,.82) 100%), url(${IMG.hero})` }}><div className="container-x">
       <div className="hero-bottom">
@@ -48,7 +49,7 @@ export function Home() {
       </div>
     </div></div></section>
 
-    <section className="band band-cream"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.programmes}</span><h2>{u.programmesTitle}</h2></div><a className="view-all" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></div><div className="grid4">{PROGRAMMES.slice(0, 4).map((p, i) => <ProgCard key={p.slug} p={p} i={i} color={AREA_COLORS[i]} />)}</div></div></section>
+    <section className="band band-cream"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.programmes}</span><h2>{u.programmesTitle}</h2></div><a className="view-all" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></div><div className="grid4">{programmes.slice(0, 4).map((p, i) => <ProgCard key={p.slug} p={p} i={i} color={AREA_COLORS[i]} />)}</div></div></section>
 
     <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Events' : 'ইভেন্ট'}</span><h2>{en ? 'BBDC activity calendar' : 'বিবিডিসি কার্যক্রমের ক্যালেন্ডার'}</h2></div><a className="view-all" href={hrefFor('/events')}>{en ? 'View all events' : 'সব ইভেন্ট দেখুন'} →</a></div><div className="grid3">{events.slice(0, 3).map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div></div></section>
 
