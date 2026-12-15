@@ -3,7 +3,7 @@ import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, FUNDS, PARTNERS, EVENTS, REPORTS, SDGS, DONORS, BLOOD_GROUPS, IMG, REGISTRATION } from './data.js'
 import { SmartImage, Progress, Faq, Icon, ZakatCard, ProgCard, CampaignCard, t } from './components.jsx'
 import { hrefFor } from './site.js'
-import { formPayload, searchDonors, submitForm } from './api.js'
+import { formPayload, getPublishedEvents, searchDonors, submitForm } from './api.js'
 
 /* New pages from the SNDC replication round (29 Nov 2026). Titles are
    BBDC's own, tweaked so they do not match SNDC's page titles. Figures and
@@ -67,13 +67,16 @@ export function ImpactPage() {
 
 export function EventsIndex() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
+  const [apiEvents, setApiEvents] = useState([])
+  useEffect(() => { getPublishedEvents().then((data) => setApiEvents(data.items || [])).catch(() => setApiEvents([])) }, [])
   const upcoming = EVENTS.filter(e => !e.past)
   const past = EVENTS.filter(e => e.past)
   return <div className="section gsap-item"><span className="eyebrow">{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</span><h1>{en ? 'Come and meet BBDC.' : 'এসে বিবিডিসির সঙ্গে দেখা করুন।'}</h1>
     <p className="lead">{en ? 'Celebrations, distributions and community days in Barishal. Most events below are placeholders, the real dates and details will be announced here.' : 'বরিশালে উদযাপন, বিতরণ ও কমিউনিটি দিবস। নিচের বেশিরভাগ ইভেন্ট স্থানধারক, আসল তারিখ ও বিবরণ এখানে ঘোষণা করা হবে।'}</p>
+    {apiEvents.length > 0 && <><h2 style={{ marginTop: 32 }}>{en ? 'BBDC activity calendar' : 'বিবিডিসি কার্যক্রমের ক্যালেন্ডার'}</h2><div className="grid3" style={{ marginTop: 16 }}>{apiEvents.map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div></>}
     <h2 style={{ marginTop: 32 }}>{en ? 'Upcoming events' : 'আসন্ন ইভেন্ট'}</h2>
-    <div className="grid3" style={{ marginTop: 16 }}>{upcoming.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span>{e.sample && <span className="tag" style={{ marginLeft: 8 }}>Sample</span>}<h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} · {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div>
-    {past.length > 0 && <><h2 style={{ marginTop: 32 }}>{en ? 'Past events' : 'গত ইভেন্ট'}</h2><div className="grid3" style={{ marginTop: 16 }}>{past.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span><h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} · {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div></>}
+    <div className="grid3" style={{ marginTop: 16 }}>{upcoming.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span>{e.sample && <span className="tag" style={{ marginLeft: 8 }}>Sample</span>}<h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} - {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div>
+    {past.length > 0 && <><h2 style={{ marginTop: 32 }}>{en ? 'Past events' : 'গত ইভেন্ট'}</h2><div className="grid3" style={{ marginTop: 16 }}>{past.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span><h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} - {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div></>}
   </div>
 }
 
