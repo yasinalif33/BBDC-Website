@@ -3,7 +3,7 @@ import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, FUNDS, PARTNERS, EVENTS, REPORTS, SDGS, DONORS, BLOOD_GROUPS, IMG, REGISTRATION } from './data.js'
 import { SmartImage, Progress, Faq, Icon, ZakatCard, ProgCard, CampaignCard, t } from './components.jsx'
 import { hrefFor } from './site.js'
-import { formPayload, getPublishedEvents, searchDonors, submitForm } from './api.js'
+import { formPayload, getPublicStats, getPublishedContent, getPublishedEvents, searchDonors, submitForm } from './api.js'
 
 /* New pages from the SNDC replication round (29 Nov 2026). Titles are
    BBDC's own, tweaked so they do not match SNDC's page titles. Figures and
@@ -21,7 +21,7 @@ export function WhereWeWorkPage() {
   const areas = en ? [['Barishal city', 'BBDC’s home, where most drives, camps and distributions run.'], ['Mohammadpur', 'Cleanliness drives and community work in the Mohammadpur neighbourhood.'], ['Neighbourhoods across Barishal', 'Health camps, school support and relief reach families across the city and nearby areas.'], ['Across Bangladesh', 'BBDC works with communities beyond Barishal when a need calls for it.']] : [['বরিশাল শহর', 'বিবিডিসির নিজের শহর, যেখানে বেশিরভাগ ড্রাইভ, ক্যাম্প ও বিতরণ চলে।'], ['মোহাম্মদপুর', 'মোহাম্মদপুর মহল্লায় পরিচ্ছন্নতা অভিযান ও কমিউনিটি কাজ।'], ['বরিশালজুড়ে মহল্লা', 'শহর ও আশপাশের এলাকায় স্বাস্থ্য ক্যাম্প, স্কুল সহায়তা ও ত্রাণ পরিবারের কাছে পৌঁছে।'], ['বাংলাদেশজুড়ে', 'প্রয়োজন হলে বিবিডিসি বরিশালের বাইরেও সম্প্রদায়ের সঙ্গে কাজ করে।']]
   return <div className="section gsap-item"><span className="eyebrow">{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</span><h1>{en ? 'Rooted in Barishal, working where neighbours need us.' : 'বরিশালে প্রতিষ্ঠিত, প্রতিবেশীদের যেখানে প্রয়োজন, সেখানে কাজ করে।'}</h1>
     <p className="lead">{en ? 'BBDC began in Barishal in 2012 and still does most of its work there, in the neighbourhoods its volunteers live in. When a need calls, the work reaches further across Bangladesh.' : 'বিবিডিসি ২০১২ সালে বরিশালে যাত্রা শুরু করে এবং এখনও বেশিরভাগ কাজ সেখানেই করে, যে মহল্লায় এর স্বেচ্ছাসেবকরা থাকেন, সেখানেই। প্রয়োজন হলে কাজ বাংলাদেশজুড়ে আরও দূর পর্যন্ত পৌঁছে।'}</p>
-    <SmartImage src={IMG.about} alt="BBDC community in Barishal" style={{ height: 340, borderRadius: 10 }} /><p className="caption">{en ? 'Representative photo.' : 'প্রতিনিধিত্বমূলক ছবি।'}</p>
+    <SmartImage src={IMG.about} alt="BBDC community in Barishal" style={{ height: 340, borderRadius: 10 }} />
     <h2 style={{ marginTop: 32 }}>{en ? 'Where we work' : 'আমরা কোথায় কাজ করি'}</h2>
     <div className="grid3" style={{ marginTop: 16 }}>{areas.map(([a, b]) => <div key={a} className="card"><div className="card-body"><h3>{a}</h3><p className="muted">{b}</p></div></div>)}</div>
     <h2 style={{ marginTop: 32 }}>{en ? 'What we do there' : 'সেখানে আমরা কী করি'}</h2>
@@ -48,48 +48,42 @@ export function HowWeWorkPage() {
 
 export function ImpactPage() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
-  const stats = en ? [['Families reached', 'Placeholder figure, to be updated with BBDC’s real total.'], ['School kits given', 'Placeholder figure, to be updated with BBDC’s real total.'], ['Health camps held', 'Placeholder figure, to be updated with BBDC’s real total.'], ['Sewing machines given', 'Placeholder figure, to be updated with BBDC’s real total.']] : [['পরিবারের কাছে পৌঁছানো হয়েছে', 'স্থানধারক পরিসংখ্যান, বিবিডিসির আসল মোট দিয়ে আপডেট করা হবে।'], ['স্কুল কিট দেওয়া হয়েছে', 'স্থানধারক পরিসংখ্যান, বিবিডিসির আসল মোট দিয়ে আপডেট করা হবে।'], ['স্বাস্থ্য ক্যাম্প হয়েছে', 'স্থানধারক পরিসংখ্যান, বিবিডিসির আসল মোট দিয়ে আপডেট করা হবে।'], ['সেলাই মেশিন দেওয়া হয়েছে', 'স্থানধারক পরিসংখ্যান, বিবিডিসির আসল মোট দিয়ে আপডেট করা হবে।']]
+  const [stats, setStats] = useState(null)
+  useEffect(() => { getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}) }, [])
+  const cards = stats ? [
+    [en ? 'Recorded paid donations' : 'রেকর্ড করা পরিশোধিত অনুদান', `BDT ${Number(stats.donationTotal || 0).toLocaleString('en-US')}`],
+    [en ? 'Registered blood donors' : 'নিবন্ধিত রক্তদাতা', Number(stats.donors || 0).toLocaleString('en-US')],
+    [en ? 'Volunteers' : 'স্বেচ্ছাসেবক', Number(stats.volunteers || 0).toLocaleString('en-US')],
+    [en ? 'Patients supported' : 'সহায়তা পাওয়া রোগী', Number(stats.patients || 0).toLocaleString('en-US')],
+    [en ? 'Published updates' : 'প্রকাশিত আপডেট', Number(stats.posts || 0).toLocaleString('en-US')],
+    [en ? 'Activity calendar entries' : 'কার্যক্রমের ক্যালেন্ডার এন্ট্রি', Number(stats.events || 0).toLocaleString('en-US')],
+  ] : []
   return <div className="section gsap-item"><span className="eyebrow">{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</span><h1>{en ? 'What your support does, in Barishal.' : 'আপনার সহায়তা বরিশালে কী করে।'}</h1>
-    <p className="lead">{en ? 'BBDC’s work is food for families, school kits for children, health camps, sewing machines, and cleaner neighbourhoods. The figures below are placeholders, BBDC will update them with real totals.' : 'বিবিডিসির কাজ হলো পরিবারের জন্য খাদ্য, শিশুদের জন্য স্কুল কিট, স্বাস্থ্য ক্যাম্প, সেলাই মেশিন এবং পরিচ্ছন্ন মহল্লা। নিচের পরিসংখ্যানগুলো স্থানধারক, বিবিডিসি আসল মোট দিয়ে আপডেট করবে।'}</p>
-    <p><span className="tag">Sample</span> <span className="muted">{en ? 'Placeholder figures, not real BBDC totals.' : 'স্থানধারক পরিসংখ্যান, বিবিডিসির আসল মোট নয়।'}</span></p>
-    <div className="grid3" style={{ marginTop: 20 }}>{stats.map(([a, b]) => <div key={a} className="card"><div className="card-body"><h3 style={{ fontSize: 28 }}>TBC</h3><p><b>{a}</b></p><p className="muted">{b}</p></div></div>)}</div>
+    <p className="lead">{en ? 'These figures come from the BBDC backend.' : 'এই পরিসংখ্যান বিবিডিসি ব্যাকএন্ড থেকে এসেছে।'}</p>
+    <div className="grid3" style={{ marginTop: 20 }}>{cards.map(([label, value]) => <div key={label} className="card"><div className="card-body"><h3 style={{ fontSize: 28 }}>{value}</h3><p><b>{label}</b></p></div></div>)}</div>
     <h2 style={{ marginTop: 32 }}>{en ? 'Where the change happens' : 'পরিবর্তন কোথায় ঘটে'}</h2>
     <div className="grid3" style={{ marginTop: 16 }}>{PROGRAMMES.slice(0, 3).map(p => <ProgCard key={p.slug} p={p} />)}</div>
-    <p style={{ marginTop: 16 }}><a className="text-link" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></p>
-    <h2 style={{ marginTop: 32 }}>{en ? 'How funds are used (illustrative preview)' : 'তহবিল কীভাবে ব্যবহৃত হয় (উদাহরণমূলক প্রিভিউ)'}</h2>
-    <table><thead><tr><th>{en ? 'Fund' : 'তহবিল'}</th><th>{en ? 'Share (illustrative)' : 'অংশ (উদাহরণমূলক)'}</th></tr></thead><tbody><tr><td>Food &amp; Relief</td><td>35%</td></tr><tr><td>Education</td><td>25%</td></tr><tr><td>Health</td><td>20%</td></tr><tr><td>Livelihoods</td><td>15%</td></tr><tr><td>Running costs</td><td>5%</td></tr></tbody></table>
-    <p className="muted">{u.illustrative}, {en ? 'replace with BBDC’s real figures before launch.' : 'লঞ্চের আগে বিবিডিসির আসল পরিসংখ্যান দিয়ে প্রতিস্থাপন করুন।'}</p>
-    <p><a className="text-link" href={hrefFor('/reports')}>{en ? 'See our reports' : 'আমাদের প্রতিবেদন দেখুন'} →</a> · <a className="text-link" href={hrefFor('/transparency')}>{en ? 'Transparency' : 'স্বচ্ছতা'} →</a></p>
-    <h2 style={{ marginTop: 32 }}>{en ? 'Ways to give' : 'দেওয়ার উপায়'}</h2>
-    <div className="grid3" style={{ marginTop: 16 }}>{FUNDS.slice(0, 6).map(f => <div key={f.id} className="card"><div className="card-body"><h3>{pick(lang, f.en, f.bn)}</h3><p className="muted">{pick(lang, f.desc_en, f.desc_bn)}</p><a className="btn btn-outline" href={hrefFor('/donate', { fund: f.id })}>{u.donate}</a></div></div>)}</div>
+    <p style={{ marginTop: 16 }}><a className="text-link" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a> · <a className="text-link" href={hrefFor('/reports')}>{en ? 'See our reports' : 'আমাদের প্রতিবেদন দেখুন'} →</a> · <a className="text-link" href={hrefFor('/transparency')}>{en ? 'Transparency' : 'স্বচ্ছতা'} →</a></p>
   </div>
 }
 
 export function EventsIndex() {
-  const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
-  const [apiEvents, setApiEvents] = useState([])
-  useEffect(() => { getPublishedEvents().then((data) => setApiEvents(data.items || [])).catch(() => setApiEvents([])) }, [])
-  const upcoming = EVENTS.filter(e => !e.past)
-  const past = EVENTS.filter(e => e.past)
+  const { lang } = useSite(); const en = lang !== 'bn'
+  const [apiEvents, setApiEvents] = useState([]); const [loaded, setLoaded] = useState(false)
+  useEffect(() => { getPublishedEvents().then(data => setApiEvents(data.items || [])).catch(() => setApiEvents([])).finally(() => setLoaded(true)) }, [])
   return <div className="section gsap-item"><span className="eyebrow">{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</span><h1>{en ? 'Come and meet BBDC.' : 'এসে বিবিডিসির সঙ্গে দেখা করুন।'}</h1>
-    <p className="lead">{en ? 'Celebrations, distributions and community days in Barishal. Most events below are placeholders, the real dates and details will be announced here.' : 'বরিশালে উদযাপন, বিতরণ ও কমিউনিটি দিবস। নিচের বেশিরভাগ ইভেন্ট স্থানধারক, আসল তারিখ ও বিবরণ এখানে ঘোষণা করা হবে।'}</p>
-    {apiEvents.length > 0 && <><h2 style={{ marginTop: 32 }}>{en ? 'BBDC activity calendar' : 'বিবিডিসি কার্যক্রমের ক্যালেন্ডার'}</h2><div className="grid3" style={{ marginTop: 16 }}>{apiEvents.map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div></>}
-    <h2 style={{ marginTop: 32 }}>{en ? 'Upcoming events' : 'আসন্ন ইভেন্ট'}</h2>
-    <div className="grid3" style={{ marginTop: 16 }}>{upcoming.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span>{e.sample && <span className="tag" style={{ marginLeft: 8 }}>Sample</span>}<h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} - {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div>
-    {past.length > 0 && <><h2 style={{ marginTop: 32 }}>{en ? 'Past events' : 'গত ইভেন্ট'}</h2><div className="grid3" style={{ marginTop: 16 }}>{past.map(e => <a key={e.slug} className="card" href={hrefFor(`/events/${e.slug}`)}><div className="card-img"><SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span><h3>{pick(lang, e.en, e.bn)}</h3><p className="muted">{pick(lang, e.date_en, e.date_bn)} - {pick(lang, e.venue_en, e.venue_bn)}</p><p className="muted">{pick(lang, e.ex_en, e.ex_bn)}</p></div></a>)}</div></>}
+    <p className="lead">{en ? 'Meetings, awareness campaigns and community days published from the BBDC backend.' : 'বিবিডিসি ব্যাকএন্ড থেকে প্রকাশিত সভা, সচেতনতা প্রচারণা ও কমিউনিটি দিবস।'}</p>
+    {apiEvents.length > 0 ? <div className="grid3" style={{ marginTop: 20 }}>{apiEvents.map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div> : <p className="muted">{loaded ? (en ? 'No event is published right now.' : 'এখন কোনো ইভেন্ট প্রকাশিত নেই।') : (en ? 'Loading events...' : 'ইভেন্ট লোড হচ্ছে...')}</p>}
   </div>
 }
 
 export function EventDetail({ slug }) {
-  const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
-  const e = EVENTS.find(x => x.slug === slug)
-  if (!e) return <div className="section gsap-item"><h1>Not found</h1><a className="text-link" href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
-  return <div className="section gsap-item"><a className="text-link" href={hrefFor('/events')}>← {en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a><span className="tag">{pick(lang, e.cat_en, e.cat_bn)}</span>{e.sample && <span className="tag" style={{ marginLeft: 8 }}>Sample</span>}<h1>{pick(lang, e.en, e.bn)}</h1>
-    <SmartImage src={e.img} alt={pick(lang, e.en, e.bn)} style={{ height: 340, borderRadius: 10 }} /><p className="caption">{en ? 'Representative photo.' : 'প্রতিনিধিত্বমূলক ছবি।'}</p>
-    <div className="split"><div>{pick(lang, e.body_en, e.body_bn || e.body_en).map((x, i) => <p key={i}>{x}</p>)}<p><b>{en ? 'Date' : 'তারিখ'}:</b> {pick(lang, e.date_en, e.date_bn)}</p><p><b>{en ? 'Venue' : 'স্থান'}:</b> {pick(lang, e.venue_en, e.venue_bn)}</p></div><aside className="sidebar"><div className="card"><div className="card-body"><h3>{en ? 'Take part' : 'অংশ নিন'}</h3><p className="muted">{en ? 'Volunteer at this event, or support it with a gift.' : 'এই ইভেন্টে স্বেচ্ছাসেবক হিসেবে যোগ দিন, অথবা একটি উপহার দিয়ে সহায়তা করুন।'}</p><a className="btn btn-primary" href={hrefFor('/volunteer')}>{u.join}</a> <a className="btn btn-outline" style={{ marginTop: 8 }} href={hrefFor('/donate')}>{u.donate}</a></div></div></aside></div>
-    <h2 style={{ marginTop: 32 }}>{en ? 'More events' : 'আরও ইভেন্ট'}</h2>
-    <div className="grid3">{EVENTS.filter(x => x.slug !== slug).slice(0, 3).map(x => <a key={x.slug} className="card" href={hrefFor(`/events/${x.slug}`)}><div className="card-img small"><SmartImage src={x.img} alt={pick(lang, x.en, x.bn)} /></div><div className="card-body"><h3>{pick(lang, x.en, x.bn)}</h3><p className="muted">{pick(lang, x.date_en, x.date_bn)}</p></div></a>)}</div>
-  </div>
+  const { lang } = useSite(); const en = lang !== 'bn'
+  const [item, setItem] = useState(null); const [checked, setChecked] = useState(false)
+  useEffect(() => { getPublishedContent('event').then(d => setItem((d.items || []).find(e => e.slug === slug) || null)).catch(() => setItem(null)).finally(() => setChecked(true)) }, [slug])
+  if (!item) return <div className="section gsap-item"><h1>{checked ? (en ? 'Event not found' : 'ইভেন্ট পাওয়া যায়নি') : (en ? 'Loading...' : 'লোড হচ্ছে...')}</h1><a className="text-link" href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
+  const title = pick(lang, item.titleEn, item.titleBn); const body = pick(lang, item.bodyEn, item.bodyBn) || ''
+  return <div className="section gsap-item"><a className="text-link" href={hrefFor('/events')}>← {en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a><span className="tag">BBDC</span><h1>{title}</h1><p className="muted">{item.startsAt ? new Date(item.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{item.metadata?.location ? ` - ${item.metadata.location}` : ''}</p>{item.imageUrl && <SmartImage src={item.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div>
 }
 
 export function GetInvolvedPage() {
@@ -134,11 +128,13 @@ export function ZakatPage() {
 
 export function ReportsPage() {
   const { lang } = useSite(); const en = lang !== 'bn'
-  return <div className="section gsap-item"><span className="eyebrow">{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</span><h1>{en ? 'BBDC’s published reports.' : 'বিবিডিসির প্রকাশিত প্রতিবেদন।'}</h1>
-    <p className="lead">{en ? 'Annual reports and financial summaries, so donors and volunteers can see what BBDC did and how funds were used. The entries below are placeholders, the real documents will be added here.' : 'বার্ষিক প্রতিবেদন ও আর্থিক সারাংশ, যাতে দাতা ও স্বেচ্ছাসেবকরা দেখতে পারেন বিবিডিসি কী করেছে এবং তহবিল কীভাবে ব্যবহৃত হয়েছে। নিচের তালিকাগুলো স্থানধারক, আসল কাগজপত্র এখানে যোগ করা হবে।'}</p>
-    <div className="grid3" style={{ marginTop: 20 }}>{REPORTS.map(r => <div key={r.slug} className="card"><div className="card-body"><span className="tag">{pick(lang, r.kind_en, r.kind_bn)}</span>{r.sample && <span className="tag" style={{ marginLeft: 8 }}>Sample</span>}<h3>{pick(lang, r.en, r.bn)}</h3><p className="muted">{r.year}</p><p className="muted">{pick(lang, r.desc_en, r.desc_bn)}</p><p className="muted">{en ? 'Document to be added.' : 'কাগজপত্র যোগ করা হবে।'}</p></div></div>)}</div>
+  const [reports, setReports] = useState([]); const [loaded, setLoaded] = useState(false)
+  useEffect(() => { getPublishedContent('report').then(d => setReports(d.items || [])).catch(() => setReports([])).finally(() => setLoaded(true)) }, [])
+  return <div className="section gsap-item"><span className="eyebrow">{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</span><h1>{en ? 'BBDC published reports.' : 'বিবিডিসির প্রকাশিত প্রতিবেদন।'}</h1>
+    <p className="lead">{en ? 'Reports published from the BBDC backend.' : 'বিবিডিসি ব্যাকএন্ড থেকে প্রকাশিত প্রতিবেদন।'}</p>
+    {reports.length > 0 ? <div className="grid3" style={{ marginTop: 20 }}>{reports.map(r => <div key={r.slug} className="card"><div className="card-body"><h3>{pick(lang, r.titleEn, r.titleBn)}</h3><p className="muted">{pick(lang, r.excerptEn, r.excerptBn)}</p>{r.metadata?.fileUrl && <a className="btn btn-outline" href={r.metadata.fileUrl}>{en ? 'Open report' : 'প্রতিবেদন খুলুন'}</a>}</div></div>)}</div> : <p className="muted">{loaded ? (en ? 'No report is published right now.' : 'এখন কোনো প্রতিবেদন প্রকাশিত নেই।') : (en ? 'Loading reports...' : 'প্রতিবেদন লোড হচ্ছে...')}</p>}
     <h2 style={{ marginTop: 32 }}>{en ? 'Questions about a report?' : 'প্রতিবেদন নিয়ে প্রশ্ন?'}</h2>
-    <p>{en ? 'Ask BBDC via the Contact page or Facebook, and mention which report you mean.' : 'যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে বিবিডিসিকে জিজ্ঞাসা করুন, এবং কোন প্রতিবেদনের কথা বলছেন, তা উল্লেখ করুন।'} <a className="text-link" href={hrefFor('/contact')}>{en ? 'Contact BBDC' : 'বিবিডিসির সঙ্গে যোগাযোগ করুন'} →</a></p>
+    <p>{en ? 'Ask BBDC via the Contact page or Facebook.' : 'যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে বিবিডিসিকে জিজ্ঞাসা করুন।'} <a className="text-link" href={hrefFor('/contact')}>{en ? 'Contact BBDC' : 'বিবিডিসির সঙ্গে যোগাযোগ করুন'}</a></p>
   </div>
 }
 
@@ -147,13 +143,13 @@ export function FindBloodPage() {
   const [group, setGroup] = useState('All')
   const [liveDonors, setLiveDonors] = useState(null)
   useEffect(() => { let active = true; searchDonors(group).then(data => { if (active) setLiveDonors(data.items) }).catch(() => { if (active) setLiveDonors(null) }); return () => { active = false } }, [group])
-  const shown = liveDonors && liveDonors.length ? liveDonors.map(d => ({ group: d.bloodGroup, area_en: d.area || 'Barishal', area_bn: d.area || 'বরিশাল', live: true, availability: d.availability })) : (group === 'All' ? DONORS : DONORS.filter(d => d.group === group))
+  const shown = liveDonors ? liveDonors.map(d => ({ group: d.bloodGroup, area_en: d.area || 'Barishal', area_bn: d.area || 'বরিশাল', live: true, availability: d.availability })) : []
   return <div className="section gsap-item"><span className="eyebrow">{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</span><h1>{en ? 'Need blood in Barishal? BBDC can help you find a donor.' : 'বরিশালে রক্ত প্রয়োজন? বিবিডিসি আপনাকে একজন দাতা খুঁজে পেতে সাহায্য করতে পারে।'}</h1>
     <p className="lead">{en ? 'BBDC grew from the Barishal Blood Donors Club, a community of volunteer blood donors. Tell BBDC the blood group you need, and volunteers will help connect you with a donor.' : 'বিবিডিসি বরিশাল ব্লাড ডোনার্স ক্লাব থেকে গড়ে উঠেছে, স্বেচ্ছাসেবী রক্তদাতাদের একটি সম্প্রদায়। আপনার কোন রক্তের গ্রুপ প্রয়োজন, তা বিবিডিসিকে জানান, এবং স্বেচ্ছাসেবকরা একজন দাতার সঙ্গে যোগাযোগ করতে সাহায্য করবেন।'}</p>
-    <p><span className="tag">Sample</span> <span className="muted">{en ? 'Sample donor listings. Real donor listings will replace these. To request blood now, contact BBDC directly.' : 'নমুনা দাতা তালিকা। আসল দাতা তালিকা এগুলো প্রতিস্থাপন করবে। এখন রক্তের জন্য বিবিডিসির সঙ্গে সরাসরি যোগাযোগ করুন।'}</span></p>
+    <p className="muted">{en ? 'Only donors who gave public search consent are shown. To request blood now, contact BBDC directly.' : 'শুধুমাত্র পাবলিক অনুসন্ধানে সম্মতি দেওয়া দাতাদের দেখানো হয়। এখন রক্তের জন্য বিবিডিসির সঙ্গে সরাসরি যোগাযোগ করুন।'}</p>
     <h2 style={{ marginTop: 32 }}>{en ? 'Choose a blood group' : 'একটি রক্তের গ্রুপ বেছে নিন'}</h2>
     <div className="chips" style={{ marginTop: 12 }}><button type="button" className={`chip ${group === 'All' ? 'on' : ''}`} aria-pressed={group === 'All'} onClick={() => setGroup('All')}>{en ? 'All groups' : 'সব গ্রুপ'}</button>{BLOOD_GROUPS.map(g => <button key={g} type="button" className={`chip ${group === g ? 'on' : ''}`} aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}</div>
-    <div className="grid3" style={{ marginTop: 20 }}>{shown.map((d, i) => <div key={i} className="card"><div className="card-body"><span className="blood-group">{d.group}</span><h3>{d.live ? (en ? 'Available donor' : 'উপলব্ধ দাতা') : (en ? 'Sample donor' : 'নমুনা দাতা')}</h3><p className="muted">{pick(lang, d.area_en, d.area_bn)} · {d.live ? d.availability : (en ? 'Sample listing' : 'নমুনা তালিকা')}</p><p className="muted">{en ? 'Contact goes through BBDC, not directly to the donor.' : 'যোগাযোগ বিবিডিসির মাধ্যমে, সরাসরি দাতার কাছে নয়।'}</p><a className="btn btn-outline" href={hrefFor('/contact')}>{en ? 'Request via BBDC' : 'বিবিডিসির মাধ্যমে অনুরোধ করুন'}</a></div></div>)}</div>
+    {shown.length === 0 && <p className="muted" style={{ marginTop: 20 }}>{en ? 'No public donor is listed for this group right now. Contact BBDC and volunteers will check privately.' : 'এই গ্রুপের জন্য এখন কোনো পাবলিক দাতা তালিকাভুক্ত নেই। বিবিডিসির সঙ্গে যোগাযোগ করুন, স্বেচ্ছাসেবকরা ব্যক্তিগতভাবে যাচাই করবেন।'}</p>}<div className="grid3" style={{ marginTop: 20 }}>{shown.map((d, i) => <div key={i} className="card"><div className="card-body"><span className="blood-group">{d.group}</span><h3>{en ? 'Available donor' : 'উপলব্ধ দাতা'}</h3><p className="muted">{pick(lang, d.area_en, d.area_bn)} · {d.availability}</p><p className="muted">{en ? 'Contact goes through BBDC, not directly to the donor.' : 'যোগাযোগ বিবিডিসির মাধ্যমে, সরাসরি দাতার কাছে নয়।'}</p><a className="btn btn-outline" href={hrefFor('/contact')}>{en ? 'Request via BBDC' : 'বিবিডিসির মাধ্যমে অনুরোধ করুন'}</a></div></div>)}</div>
     <h2 style={{ marginTop: 32 }}>{en ? 'How to request blood' : 'রক্তের অনুরোধ কীভাবে করবেন'}</h2>
     <div className="grid3" style={{ marginTop: 16 }}>{(en ? [['Tell BBDC the group', 'Send the blood group, the hospital, and when it is needed, via the Contact page or Facebook.'], ['Volunteers check donors', 'BBDC volunteers check who is available and willing for that group in Barishal.'], ['You are connected', 'BBDC connects you with a donor, and stays in touch until the donation is done.']] : [['বিবিডিসিকে গ্রুপ জানান', 'রক্তের গ্রুপ, হাসপাতাল এবং কখন প্রয়োজন, তা যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে পাঠান।'], ['স্বেচ্ছাসেবকরা দাতা খোঁজেন', 'বরিশালে ওই গ্রুপের কে উপলব্ধ ও ইচ্ছুক, তা বিবিডিসির স্বেচ্ছাসেবকরা দেখেন।'], ['আপনার সঙ্গে যোগাযোগ', 'বিবিডিসি আপনাকে একজন দাতার সঙ্গে যুক্ত করে, এবং দান সম্পন্ন হওয়া পর্যন্ত যোগাযোগ রাখে।']]).map(([a, b], i) => <div key={a} className="card"><div className="card-body"><span className="step-num">{i + 1}</span><h3>{a}</h3><p className="muted">{b}</p></div></div>)}</div>
     <h2 style={{ marginTop: 32 }}>{en ? 'Want to become a donor?' : 'দাতা হতে চান?'}</h2>
