@@ -38,10 +38,12 @@ export function Icon({ name, size = 20 }) {
 }
 export function SmartImage({ src, alt = '', className = '', style }) {
   const [err, setErr] = useState(false)
-  useEffect(() => { setErr(false) }, [src])
+  const [retry, setRetry] = useState(0)
+  useEffect(() => { setErr(false); setRetry(0) }, [src])
   const imgStyle = style && style.height ? { width: '100%', objectFit: 'cover', ...style } : style
   if (err) return <div className="img-fallback" style={imgStyle}>{alt || 'BBDC'}</div>
-  return <img src={src} alt={alt} className={className} style={imgStyle} onError={() => setErr(true)} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+  const imageSrc = retry && src ? `${src}${src.includes('?') ? '&' : '?'}v=${retry}` : src
+  return <img src={imageSrc} alt={alt} className={className} style={imgStyle} onError={() => { if (retry < 2) setRetry(retry + 1); else setErr(true) }} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
 }
 export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
