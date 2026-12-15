@@ -655,3 +655,11 @@ html.js .reveal.in-view{opacity:1;transform:none}
 .mobile-menu .btn-secondary{background:#eef2ff;color:var(--ink)}
 .mobile-menu>a{border-bottom:1px solid #eef2f7;padding:10px 2px}
 .blog-carousel{-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+
+@media(max-width:760px){.video-player{height:0;padding-top:56.25%;aspect-ratio:auto}.video-player iframe{position:absolute;inset:0;width:100%!important;height:100%!important}}
+.blog-marquee{overflow:hidden}
+.blog-marquee-track{display:flex;gap:20px;width:max-content;animation:blogScroll 32s linear infinite;padding:4px 4px 18px}
+.blog-marquee-track>.card{flex:0 0 min(85vw,380px)}
+.blog-marquee:active .blog-marquee-track{animation-play-state:paused}
+@keyframes blogScroll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 10px))}}
+@media(min-width:1024px){.blog-marquee-track>.card{flex-basis:400px}}
