@@ -38,9 +38,10 @@ export function Icon({ name, size = 20 }) {
 }
 export function SmartImage({ src, alt = '', className = '', style }) {
   const [err, setErr] = useState(false)
+  useEffect(() => { setErr(false) }, [src])
   const imgStyle = style && style.height ? { width: '100%', objectFit: 'cover', ...style } : style
   if (err) return <div className="img-fallback" style={imgStyle}>{alt || 'BBDC'}</div>
-  return <img src={src} alt={alt} className={className} style={imgStyle} onError={() => setErr(true)} loading="lazy" decoding="async" />
+  return <img src={src} alt={alt} className={className} style={imgStyle} onError={() => setErr(true)} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
 }
 export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
@@ -319,7 +320,7 @@ export function PartnersCarousel() {
      loop is seamless. Items carry their own right margin (no track gap) so
      -50% lands exactly on the second set. */
   const tiles = [...PARTNERS, ...PARTNERS]
-  return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
+  return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" referrerPolicy="no-referrer" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
 }
 export function Newsletter() {
   const { lang } = useSite(); const u = t(null, lang); const [ok, setOk] = useState(false)
@@ -364,7 +365,7 @@ export function VideoSection() {
       </div>
     </div>
     <div className="video-thumbs">{filtered.map(v => <button key={v.id} type="button" className={`video-thumb ${v.id === activeId ? 'on' : ''}`} aria-pressed={v.id === activeId} style={{ background: v.color }} onClick={() => setActiveId(v.id)}><span className="vt-play"><Icon name="play" size={16} /></span><span className="vt-cat">{pick(lang, v.cat, v.cat_bn)}</span><span className="vt-title">{pick(lang, v.title, v.title_bn)}</span></button>)}</div>
-    <p className="video-sample-note">{en ? 'Only BBDC Day 2024 is a real video. The other titles and posters are samples, the mockup itself notes "Sample titles and posters".' : 'শুধুমাত্র বিবিডিসি ডে ২০২৪ একটি আসল ভিডিও। অন্যান্য শিরোনাম ও পোস্টার নমুনা।'}</p>
+    <p className="video-sample-note">{en ? 'BBDC Day 2024 film.' : 'শুধুমাত্র বিবিডিসি ডে ২০২৪ একটি আসল ভিডিও। অন্যান্য শিরোনাম ও পোস্টার নমুনা।'}</p>
   </div></section>
 }
 export function BackToTop() {
