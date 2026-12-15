@@ -49,3 +49,10 @@ export function getPublishedPost(slug) {
 export function getPublishedEvents() {
   return request('/public/content/event')
 }
+
+export function getPublishedContent(type) { return request(`/public/content/${type}`) }
+export function getPublishedContentItem(type, slug) { let decoded = slug; try { decoded = decodeURIComponent(slug) } catch {} return request(`/public/content/${type}/${encodeURIComponent(decoded)}`) }
+export function getPublicStats() { return request('/public/stats') }
+export function getPublicMedia() { return request('/public/media') }
+export function getPublicBoard() { return request('/public/board') }
+export function getPublicFunds() { return request('/public/funds') }
