@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { PROGRAMMES, CAMPAIGNS, STORIES, FUNDS, TESTIMONIALS, NEWS, REGISTRATION, IMG } from './data.js'
+import { PROGRAMMES, FUNDS, REGISTRATION, IMG } from './data.js'
+import { getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
 import { Icon, DonateWidget, DonateSummary, ZakatCard, Newsletter, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
 import { hrefFor } from './site.js'
 
@@ -16,6 +17,10 @@ const AREA_COLORS = [
 export function Home() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const [submitSignal, setSubmitSignal] = useState(0)
+  const [posts, setPosts] = useState([])
+  const [events, setEvents] = useState([])
+  const [stats, setStats] = useState(null)
+  useEffect(() => { getPublishedPosts().then(d => setPosts(d.items || [])).catch(() => {}); getPublishedContent('event').then(d => setEvents(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}) }, [])
   return <>
     <section className="band hero-photo" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,30,58,.08) 0%, rgba(11,30,58,.28) 45%, rgba(11,30,58,.82) 100%), url(${IMG.hero})` }}><div className="container-x">
       <div className="hero-bottom">
@@ -39,17 +44,17 @@ export function Home() {
         <div className="info-box"><span className="ib-label">{en ? 'Founded' : 'প্রতিষ্ঠিত'}</span><div className="ib-value">2012, Barishal</div></div>
         <div className="info-box"><span className="ib-label">{en ? 'Led by' : 'নেতৃত্বে'}</span><div className="ib-value">{en ? 'Volunteers' : 'স্বেচ্ছাসেবক'}</div></div>
         <div className="info-box"><span className="ib-label">{en ? 'Programme areas' : 'কর্মসূচি ক্ষেত্র'}</span><div className="ib-value">{en ? '4 areas' : '৪টি ক্ষেত্র'}</div></div>
-        <div className="info-box"><span className="ib-label">{en ? 'Campaigns open' : 'চলমান প্রচারণা'}</span><div className="ib-value">{en ? '4 campaigns' : '৪টি প্রচারণা'}</div></div>
+        <div className="info-box"><span className="ib-label">{en ? 'Activity calendar' : 'কার্যক্রমের ক্যালেন্ডার'}</span><div className="ib-value">{stats ? `${stats.events} ${en ? 'events' : 'ইভেন্ট'}` : (en ? 'Backend connected' : 'ব্যাকএন্ড যুক্ত')}</div></div>
       </div>
     </div></div></section>
 
     <section className="band band-cream"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.programmes}</span><h2>{u.programmesTitle}</h2></div><a className="view-all" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></div><div className="grid4">{PROGRAMMES.slice(0, 4).map((p, i) => <ProgCard key={p.slug} p={p} i={i} color={AREA_COLORS[i]} />)}</div></div></section>
 
-    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.campaigns}</span><h2>{en ? 'Campaigns open for support' : 'সহায়তার জন্য খোলা প্রচারণা'}</h2></div><a className="view-all" href={hrefFor('/campaigns')}>{en ? 'View all campaigns' : 'সব প্রচারণা দেখুন'} →</a></div><div className="grid3">{CAMPAIGNS.slice(0, 3).map((c, i) => <CampaignCard key={c.slug} c={c} i={i} />)}</div><p className="muted" style={{ marginTop: 20, fontSize: 14 }}>{en ? 'Sample figures until live campaign data is connected.' : 'লাইভ প্রচারণার তথ্য যুক্ত না হওয়া পর্যন্ত নমুনা পরিসংখ্যান।'}</p></div></section>
+    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Events' : 'ইভেন্ট'}</span><h2>{en ? 'BBDC activity calendar' : 'বিবিডিসি কার্যক্রমের ক্যালেন্ডার'}</h2></div><a className="view-all" href={hrefFor('/events')}>{en ? 'View all events' : 'সব ইভেন্ট দেখুন'} →</a></div><div className="grid3">{events.slice(0, 3).map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div></div></section>
 
     <VideoSection />
 
-    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.blog}</span><h2>{u.latest}</h2></div><a className="view-all" href={hrefFor('/blog')}>{en ? 'Read the blog' : 'ব্লগ পড়ুন'} →</a></div><div className="carousel"><div className="carousel-track">{[...STORIES, ...STORIES].map((s, i) => <a key={`${s.slug}-${i}`} className="story-card" href={hrefFor(`/blog/${s.slug}`)}><div className="story-img"><SmartImage src={s.img} alt={pick(lang, s.en, s.bn)} /></div><div className="story-body"><div className="story-pills"><span className={`pill ${s.pillClass}`}>{pick(lang, s.pill, s.pill_bn)}</span><span className="pill-note">{pick(lang, s.pillNote, s.pillNote_bn)}</span></div><h3>{pick(lang, s.en, s.bn)}</h3><p>{pick(lang, s.ex_en, s.ex_bn)}</p><span className="view-all">{en ? 'Read more' : 'আরও পড়ুন'} →</span></div></a>)}</div></div></div></section>
+    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.blog}</span><h2>{u.latest}</h2></div><a className="view-all" href={hrefFor('/blog')}>{en ? 'Read the blog' : 'ব্লগ পড়ুন'} →</a></div><div className="grid3">{posts.slice(0, 3).map(post => <a key={post.slug} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={pick(lang, post.titleEn, post.titleBn)} /></div>}<div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, post.titleEn, post.titleBn)}</h3><p className="muted">{pick(lang, post.excerptEn, post.excerptBn)}</p></div></a>)}</div></div></section>
 
     <section className="band band-cream" id="partners"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Our partners' : 'আমাদের অংশীদার'}</span><h2>{en ? 'We have worked with' : 'আমরা যাদের সঙ্গে কাজ করেছি'}</h2></div></div><PartnersCarousel /></div></section>
 
@@ -64,10 +69,6 @@ export function Home() {
       <div className="donate-panel"><DonateWidget submitSignal={submitSignal} /></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}><DonateSummary onDonate={() => setSubmitSignal(s => s + 1)} /><ZakatCard /></div>
     </div></div></section>
-
-    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Testimonials' : 'প্রশংসাপত্র'}</span><h2>{en ? 'What people say about BBDC' : 'বিবিডিসি সম্পর্কে মানুষ যা বলে'}</h2></div></div><div className="testi-grid">{TESTIMONIALS.map((tst, i) => <div key={i} className="testi-card"><span className="t-quote"><Icon name="quote" size={28} /></span><blockquote>{pick(lang, tst.quote_en, tst.quote_bn)}</blockquote><div className="t-who">{pick(lang, tst.who_en, tst.who_bn)}</div><span className="sample-badge">{en ? 'Sample' : 'নমুনা'}</span></div>)}</div><p className="muted" style={{ marginTop: 16, fontSize: 14 }}>{en ? 'These are sample quotes until real words from volunteers, donors and families are added.' : 'স্বেচ্ছাসেবক, দাতা ও পরিবারের আসল কথা যুক্ত না হওয়া পর্যন্ত এগুলো নমুনা উক্তি।'}</p></div></section>
-
-    <section className="band band-cream"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'News' : 'সংবাদ'}</span><h2>{en ? 'News, print and online media' : 'সংবাদ, মুদ্রণ ও অনলাইন মিডিয়া'}</h2></div><a className="view-all" href={hrefFor('/contact')}>{en ? 'Send a coverage link' : 'কভারেজের লিঙ্ক পাঠান'} →</a></div><div className="news-grid">{NEWS.map((n, i) => <article key={i} className="news-card"><div className="news-img"><SmartImage src={n.img} alt={pick(lang, n.title_en, n.title_bn)} /></div><div className="news-body"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><span className="news-kind">{pick(lang, n.kind, n.kind_bn)}</span><span className="sample-badge">{en ? 'Sample' : 'নমুনা'}</span></div><h3>{pick(lang, n.title_en, n.title_bn)}</h3><p className="n-outlet">{pick(lang, n.outlet_en, n.outlet_bn)}</p></div></article>)}</div><p className="muted" style={{ marginTop: 16, fontSize: 14 }}>{en ? 'No verified press coverage has been found yet. If you have seen BBDC in print or online, send us the link.' : 'এখনো যাচাইকৃত সংবাদ কভারেজ পাওয়া যায়নি। আপনি যদি মুদ্রণ বা অনলাইনে বিবিডিসিকে দেখে থাকেন, লিঙ্কটি পাঠান।'}</p></div></section>
 
     <section className="band band-white"><div className="container-x"><Newsletter /></div></section>
   </>
