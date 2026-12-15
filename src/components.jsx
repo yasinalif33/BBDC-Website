@@ -37,8 +37,9 @@ export function Icon({ name, size = 20 }) {
 }
 export function SmartImage({ src, alt = '', className = '', style }) {
   const [err, setErr] = useState(false)
-  if (err) return <div className="img-fallback" style={style}>{alt || 'BBDC'}</div>
-  return <img src={src} alt={alt} className={className} style={style} onError={() => setErr(true)} loading="lazy" />
+  const imgStyle = style && style.height ? { width: '100%', objectFit: 'cover', ...style } : style
+  if (err) return <div className="img-fallback" style={imgStyle}>{alt || 'BBDC'}</div>
+  return <img src={src} alt={alt} className={className} style={imgStyle} onError={() => setErr(true)} loading="lazy" decoding="async" />
 }
 export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
@@ -62,7 +63,9 @@ export function Header({ topBarH = 40 }) {
     const onScroll = () => setStuck(window.scrollY > Math.max(10, topBarH))
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const onKey = (e) => { if (e.key === 'Escape') { setOpenMenu(null); setMobile(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey) }
   }, [topBarH])
   const path = currentPath()
   const link = (to, label) => <a key={to} href={hrefFor(to)} className={path === to ? 'active' : ''}>{label}</a>
@@ -116,28 +119,31 @@ export function Header({ topBarH = 40 }) {
       ],
     },
   }
-  const menuLinks = (m) => m.kind === 'focus' ? [...m.focus, ...m.explore] : m.cols.flat()
+  const activeSection = ['/about', '/how-we-work', '/where-we-work', '/impact', '/transparency', '/reports'].includes(path) ? 'about'
+    : path.startsWith('/programmes') || path.startsWith('/campaigns') || path === '/sdgs' ? 'programmes'
+    : ['/get-involved', '/donate', '/volunteer', '/celebrate', '/zakat', '/leave-a-review'].includes(path) ? 'involved'
+    : ['/media', '/blog', '/events'].includes(path) || path.startsWith('/blog/') || path.startsWith('/events/') ? 'media'
+    : null
   const topItem = (key, to, label) => {
-    const m = MENUS[key]
-    const active = openMenu === key || path === to || menuLinks(m).some(l => path === l.to || path.startsWith(l.to + '/'))
+    const active = openMenu === key || activeSection === key
     return <div key={key} className={`nav-top ${openMenu === key ? 'open' : ''}`} onMouseEnter={() => setOpenMenu(key)}>
-      <a href={hrefFor(to)} className={active ? 'active' : ''}>{label}<Icon name="chev" size={14} /></a>
+      <a href={hrefFor(to)} className={active ? 'active' : ''} aria-haspopup="true" aria-expanded={openMenu === key} onFocus={() => setOpenMenu(key)}>{label}<Icon name="chev" size={14} /></a>
     </div>
   }
   const megaLinkEl = (l) => <a key={l.to} href={hrefFor(l.to)} className={`mega-link ${path === l.to || path.startsWith(l.to + '/') ? 'active' : ''}`}><span className="mega-ic"><Icon name={l.icon} size={18} /></span><span><b>{l.title}</b>{l.desc ? <i>{l.desc}</i> : null}</span></a>
   const renderMega = () => {
     if (!openMenu) return null
     const m = MENUS[openMenu]
-    return <div className="mega-wrap"><div className="mega-panel">
+    return <div className="mega-wrap"><div className={`mega-panel ${openMenu === 'media' ? 'mega-panel-compact' : ''}`}>
       <div className="mega-intro"><span className="mega-label">- {m.label}</span><p>{m.desc}</p><a href={hrefFor(m.overview)} className="mega-overview">{en ? 'Overview' : 'সংক্ষেপে'} <Icon name="arrow" size={16} /></a></div>
       {m.kind === 'focus' ? <>
         <div className="mega-focus"><span className="mega-head">{en ? 'FOCUS AREAS' : 'কর্মক্ষেত্র'}</span><div className="mega-grid2">{m.focus.map(megaLinkEl)}</div></div>
         <div className="mega-explore"><span className="mega-head">{en ? 'EXPLORE' : 'আরও দেখুন'}</span><div className="mega-list">{m.explore.map(megaLinkEl)}</div></div>
-      </> : <div className="mega-cols">{m.cols.map((col, i) => <div key={i} className="mega-col">{col.map(megaLinkEl)}</div>)}</div>}
+      </> : <div className={`mega-cols mega-cols-${m.cols.length}`}>{m.cols.map((col, i) => <div key={i} className="mega-col">{col.map(megaLinkEl)}</div>)}</div>}
     </div></div>
   }
   return (
-    <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 12 : topBarH + 12 }} onMouseLeave={() => setOpenMenu(null)}>
+    <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 0 : topBarH + 12 }} onMouseLeave={() => setOpenMenu(null)}>
       <div className="container-x"><header className="nav-card">
         <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
         <nav className="main" aria-label="Main">
@@ -153,10 +159,10 @@ export function Header({ topBarH = 40 }) {
         <div className="actions">
           <a href={hrefFor('/volunteer')} className="btn btn-secondary btn-sm">{lang === 'bn' ? 'যোগ দিন' : 'Join us'}</a>
           <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>
-          <button className="iconbtn burger" aria-label="Menu" onClick={() => setMobile(!mobile)}><Icon name={mobile ? 'close' : 'menu'} /></button>
+          <button className="iconbtn burger" aria-label={mobile ? (en ? 'Close menu' : 'মেনু বন্ধ করুন') : (en ? 'Open menu' : 'মেনু খুলুন')} aria-expanded={mobile} aria-controls="mobile-menu" onClick={() => setMobile(!mobile)}><Icon name={mobile ? 'close' : 'menu'} /></button>
         </div>
       </header>
-      <div className={`mobile-menu ${mobile ? 'open' : ''}`}>
+      <div id="mobile-menu" className={`mobile-menu ${mobile ? 'open' : ''}`}>
         <div style={{ display: 'flex', gap: 10 }}><a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a></div>
         <div style={{ marginTop: 10 }}><button onClick={() => { setLang(lang === 'en' ? 'bn' : 'en') }}>{lang === 'en' ? 'বাংলা' : 'English'}</button></div>
         {[['/', u.home], ['/about', u.about], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/media', en ? 'Media' : 'মিডিয়া'], ['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/sdgs', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন'], ['/transparency', u.transparency], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
@@ -171,12 +177,12 @@ export function Header({ topBarH = 40 }) {
 export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   return <footer className="site"><div className="wrap footgrid">
-    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-dark btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
+    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
     <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/media')}>{en ? 'Media' : 'মিডিয়া'}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
     <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
     <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
     <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
-  </div><div className="foot-bottom"><div className="wrap"><span>© BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div></footer>
+  </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal"><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div></footer>
 }
 export function Progress({ raised, goal }) {
   const pct = Math.min(100, Math.round(raised / goal * 100))
@@ -187,7 +193,7 @@ export function Progress({ raised, goal }) {
 }
 export function Faq({ q, a, defaultOpen }) {
   const [o, setO] = useState(!!defaultOpen)
-  return <div className="faq"><button onClick={() => setO(!o)}>{q}<span>{o ? '−' : '+'}</span></button>{o && <div>{a}</div>}</div>
+  return <div className="faq"><button type="button" aria-expanded={o} onClick={() => setO(!o)}>{q}<span aria-hidden="true">{o ? '−' : '+'}</span></button>{o && <div>{a}</div>}</div>
 }
 /* Donation type ids stay language-neutral; labels are rendered per language. */
 export const TYPE_LABELS = { 'one-time': ['One-time', 'একবার'], monthly: ['Monthly', 'প্রতি মাসে'], ramadan: ['Ramadan', 'রমজান'], emergency: ['Emergency', 'জরুরি'] }
@@ -204,21 +210,21 @@ export function DonateWidget({ initialFund, submitSignal = 0 }) {
     <h3 style={{ marginTop: 0 }}>{en ? 'Make a donation' : 'দান করুন'}</h3>
     <p className="muted">{en ? 'Your contribution, big or small, helps a family in Barishal.' : 'আপনার ছোট বা বড় যেকোনো অবদান বরিশালের একটি পরিবারকে সাহায্য করে।'}</p>
     <label>{en ? 'Choose amount' : 'পরিমাণ বেছে নিন'}</label>
-    <div className="chips">{[500, 1000, 2500, 5000, 10000].map(a => <button key={a} type="button" className={`chip ${!donateCustom && donateAmount === a ? 'on' : ''}`} onClick={() => { setDonateAmount(a); setDonateCustom('') }}>৳{a.toLocaleString()}</button>)}</div>
+    <div className="chips">{[500, 1000, 2500, 5000, 10000].map(a => <button key={a} type="button" className={`chip ${!donateCustom && donateAmount === a ? 'on' : ''}`} aria-pressed={!donateCustom && donateAmount === a} onClick={() => { setDonateAmount(a); setDonateCustom('') }}>৳{a.toLocaleString()}</button>)}</div>
     <label>{en ? 'Or enter your own amount (BDT)' : 'অথবা নিজের পরিমাণ লিখুন (টাকা)'}</label>
-    <div style={{ display: 'flex', alignItems: 'center' }}><span style={{ height: 52, display: 'inline-flex', alignItems: 'center', padding: '0 14px', border: '1px solid #cdd5e4', borderRight: 0, borderRadius: '12px 0 0 12px', background: '#eef1f9' }}>৳</span><input className="field" style={{ borderRadius: '0 12px 12px 0' }} type="number" min="1" placeholder={en ? 'Custom amount' : 'নিজের পরিমাণ'} value={donateCustom || donateAmount} onChange={e => { setDonateCustom(e.target.value); if (e.target.value) setDonateAmount(Number(e.target.value) || 0) }} /></div>
+    <div style={{ display: 'flex', alignItems: 'center' }}><span style={{ height: 52, display: 'inline-flex', alignItems: 'center', padding: '0 14px', border: '1px solid #cdd5e4', borderRight: 0, borderRadius: '10px 0 0 10px', background: '#eef1f9' }}>৳</span><input className="field" style={{ borderRadius: '0 10px 10px 0' }} type="number" min="1" placeholder={en ? 'Custom amount' : 'নিজের পরিমাণ'} value={donateCustom || donateAmount} onChange={e => { setDonateCustom(e.target.value); if (e.target.value) setDonateAmount(Number(e.target.value) || 0) }} /></div>
     <div className="grid2" style={{ gap: 12 }}>
-      <div><label>{en ? 'Full name' : 'আপনার নাম'} *</label><input className="field" placeholder={en ? 'Your full name' : 'আপনার নাম'} /></div>
-      <div><label>{en ? 'Phone number' : 'ফোন নম্বর'} *</label><input className="field" type="tel" placeholder={en ? 'Phone number' : 'ফোন নম্বর'} /></div>
+      <div><label>{en ? 'Full name' : 'আপনার নাম'} *</label><input className="field" name="name" autoComplete="name" aria-label={en ? 'Full name' : 'আপনার নাম'} placeholder={en ? 'Your full name' : 'আপনার নাম'} /></div>
+      <div><label>{en ? 'Phone number' : 'ফোন নম্বর'} *</label><input className="field" name="phone" autoComplete="tel" aria-label={en ? 'Phone number' : 'ফোন নম্বর'} type="tel" placeholder={en ? 'Phone number' : 'ফোন নম্বর'} /></div>
     </div>
     <label>Email</label>
-    <input className="field" type="email" placeholder="Email" />
+    <input className="field" name="email" autoComplete="email" aria-label="Email" type="email" placeholder="Email" />
     <label>{en ? 'Give to' : 'কোথায় দেবেন'}</label>
-    <div className="chips">{FUNDS.map(f => <button key={f.id} type="button" className={`chip ${fund === f.id ? 'on' : ''}`} onClick={() => setDonateFund(f.id)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
+    <div className="chips">{FUNDS.map(f => <button key={f.id} type="button" className={`chip ${fund === f.id ? 'on' : ''}`} aria-pressed={fund === f.id} onClick={() => setDonateFund(f.id)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
     <label>{en ? 'Donation type' : 'দানের ধরন'}</label>
-    <div className="chips">{Object.entries(TYPE_LABELS).map(([id, labels]) => <button key={id} type="button" className={`chip ${donateType === id ? 'on' : ''}`} onClick={() => setDonateType(id)}>{labels[lang === 'bn' ? 1 : 0]}</button>)}</div>
+    <div className="chips">{Object.entries(TYPE_LABELS).map(([id, labels]) => <button key={id} type="button" className={`chip ${donateType === id ? 'on' : ''}`} aria-pressed={donateType === id} onClick={() => setDonateType(id)}>{labels[lang === 'bn' ? 1 : 0]}</button>)}</div>
     <label>{en ? 'Payment method' : 'পেমেন্ট মাধ্যম'}</label>
-    <div className="chips">{['bKash', 'Nagad', 'Rocket', 'Card', 'Bank'].map(p => <button key={p} type="button" className={`chip ${donatePay === p ? 'on' : ''}`} onClick={() => setDonatePay(p)}>{p}</button>)}</div>
+    <div className="chips">{['bKash', 'Nagad', 'Rocket', 'Card', 'Bank'].map(p => <button key={p} type="button" className={`chip ${donatePay === p ? 'on' : ''}`} aria-pressed={donatePay === p} onClick={() => setDonatePay(p)}>{p}</button>)}</div>
     <button className="btn btn-primary" style={{ marginTop: 20, width: '100%' }} onClick={() => setDone(true)}>{u.donate} {amt ? `৳${amt.toLocaleString()}` : ''} {donatePay ? `· ${donatePay}` : ''}</button>
     <p className="muted" style={{ fontSize: 13, marginTop: 12, textAlign: 'center' }}>{u.paymentNote}</p>
   </div>
@@ -230,7 +236,7 @@ export function ZakatCard() {
   return <div className="zakat-card">
     <h3>{en ? 'Zakat calculator' : 'যাকাত ক্যালকুলেটর'}</h3>
     <label>{en ? 'Total zakatable assets (BDT)' : 'মোট যাকাতযোগ্য সম্পদ (টাকা)'}</label>
-    <input className="field" type="number" value={assets} onChange={e => setAssets(Number(e.target.value) || 0)} />
+    <input className="field" name="zakatable-assets" aria-label={en ? 'Total zakatable assets in BDT' : 'মোট যাকাতযোগ্য সম্পদ টাকায়'} type="number" min="0" value={assets} onChange={e => setAssets(Number(e.target.value) || 0)} />
     <div className="zakat-est"><span>{en ? 'Estimated Zakat (2.5%)' : 'আনুমানিক যাকাত (২.৫%)'}</span><b>৳{zakat.toLocaleString()}</b></div>
     <button className="btn btn-outline" style={{ width: '100%', marginTop: 16 }} onClick={() => { setDonateAmount(zakat); setDonateCustom('') }}>{en ? 'Use this as my gift' : 'এটি আমার উপহার হিসেবে ব্যবহার করুন'}</button>
   </div>
@@ -300,11 +306,11 @@ export function PartnersCarousel() {
      loop is seamless. Items carry their own right margin (no track gap) so
      -50% lands exactly on the second set. */
   const tiles = [...PARTNERS, ...PARTNERS]
-  return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" /></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Hover a tile to see that partner’s name.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। কোনো টাইলের উপর মাউস রাখলে সেই অংশীদারের নাম দেখা যাবে।'}</p></div>
+  return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
 }
 export function Newsletter() {
   const { lang } = useSite(); const u = t(null, lang); const [ok, setOk] = useState(false)
-  return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={e => { e.preventDefault(); setOk(true) }}><input required type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
+  return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={e => { e.preventDefault(); setOk(true) }}><input required name="email" autoComplete="email" aria-label="Email" type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
 }
 const VIDEO_FILTERS = [
   { id: 'All', en: 'All', bn: 'সব' },
@@ -327,7 +333,7 @@ export function VideoSection() {
     <span className="eyebrow eyebrow-dark">{en ? 'BBDC in action' : 'বিবিডিসি কাজে'}</span>
     <h2 style={{ marginTop: 12 }}>{en ? 'Watch BBDC at work in Barishal.' : 'বরিশালে বিবিডিসির কাজ দেখুন।'}</h2>
     <p className="lead">{en ? 'One real film so far, and the films we are planning next. Pick a category to filter.' : 'এখন পর্যন্ত একটি আসল ফিল্ম, এবং পরের পরিকল্পিত ফিল্মগুলো। ফিল্টার করতে একটি বিভাগ বেছে নিন।'}</p>
-    <div className="video-filters">{VIDEO_FILTERS.map(f => <button key={f.id} type="button" className={`filter-pill ${filter === f.id ? 'on' : ''}`} onClick={() => pickFilter(f)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
+    <div className="video-filters">{VIDEO_FILTERS.map(f => <button key={f.id} type="button" className={`filter-pill ${filter === f.id ? 'on' : ''}`} aria-pressed={filter === f.id} onClick={() => pickFilter(f)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
     <div className="video-main">
       <div className="video-player">
         {active.sample ? <div className="video-poster" style={{ background: active.color }}>
@@ -344,7 +350,7 @@ export function VideoSection() {
         {active.sample ? <button type="button" className="btn btn-outline-light" onClick={() => setActiveId('bbdc-day-2024')}>{en ? 'See the real film' : 'আসল ফিল্মটি দেখুন'}</button> : <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>}
       </div>
     </div>
-    <div className="video-thumbs">{filtered.map(v => <button key={v.id} type="button" className={`video-thumb ${v.id === activeId ? 'on' : ''}`} style={{ background: v.color }} onClick={() => setActiveId(v.id)}><span className="vt-play"><Icon name="play" size={16} /></span><span className="vt-cat">{pick(lang, v.cat, v.cat_bn)}</span><span className="vt-title">{pick(lang, v.title, v.title_bn)}</span></button>)}</div>
+    <div className="video-thumbs">{filtered.map(v => <button key={v.id} type="button" className={`video-thumb ${v.id === activeId ? 'on' : ''}`} aria-pressed={v.id === activeId} style={{ background: v.color }} onClick={() => setActiveId(v.id)}><span className="vt-play"><Icon name="play" size={16} /></span><span className="vt-cat">{pick(lang, v.cat, v.cat_bn)}</span><span className="vt-title">{pick(lang, v.title, v.title_bn)}</span></button>)}</div>
     <p className="video-sample-note">{en ? 'Only BBDC Day 2024 is a real video. The other titles and posters are samples, the mockup itself notes "Sample titles and posters".' : 'শুধুমাত্র বিবিডিসি ডে ২০২৪ একটি আসল ভিডিও। অন্যান্য শিরোনাম ও পোস্টার নমুনা।'}</p>
   </div></section>
 }
@@ -354,7 +360,9 @@ export function BackToTop() {
     const onScroll = () => setShow(window.scrollY > 600)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const onKey = (e) => { if (e.key === 'Escape') { setOpenMenu(null); setMobile(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey) }
   }, [])
   return <button type="button" className={`to-top ${show ? 'show' : ''}`} aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><Icon name="up" size={20} /></button>
 }
