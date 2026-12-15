@@ -1,27 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSite } from './context.jsx'
 import { t, Faq, Icon, SmartImage, VideoSection } from './components.jsx'
 import { IMG } from './data.js'
 import { hrefFor } from './site.js'
-import { formPayload, submitForm } from './api.js'
+import { formPayload, getPublicFunds, getPublicMedia, getPublicStats, submitForm } from './api.js'
 
 /* Media: videos only, plus a photo gallery. No text articles here, those
    live on the Blog. The video band is the same shared VideoSection the home
    page uses, so both pages show the same player. */
 export function MediaPage() {
   const { lang } = useSite(); const en = lang !== 'bn'
-  const photos = [
-    { src: IMG.health, label: en ? 'Health camp' : 'স্বাস্থ্য ক্যাম্প' },
-    { src: IMG.education, label: en ? 'Education' : 'শিক্ষা' },
-    { src: IMG.food, label: en ? 'Food & relief' : 'খাদ্য ও ত্রাণ' },
-    { src: IMG.livelihood, label: en ? 'Livelihoods' : 'জীবিকা' },
-    { src: IMG.climate, label: en ? 'Climate & environment' : 'জলবায়ু ও পরিবেশ' },
-    { src: IMG.mehendi, label: en ? 'Community celebration' : 'কমিউনিটি উদযাপন' },
-  ]
+  const [photos, setPhotos] = useState([])
+  useEffect(() => { getPublicMedia().then(d => setPhotos(d.items || [])).catch(() => setPhotos([])) }, [])
   return <>
-    <div className="section gsap-item"><h1>{en ? 'Media' : 'মিডিয়া'}</h1><p className="lead">{en ? 'Videos from BBDC, and photos from the field.' : 'বিবিডিসির ভিডিও এবং মাঠের ছবি।'}</p></div>
+    <div className="section gsap-item"><h1>{en ? 'Media' : 'মিডিয়া'}</h1><p className="lead">{en ? 'Videos and photos from BBDC.' : 'বিবিডিসির ভিডিও ও ছবি।'}</p></div>
     <VideoSection />
-    <div className="section gsap-item"><h2>{en ? 'Photos' : 'ছবি'}</h2><div className="grid3" style={{ marginTop: 20 }}>{photos.map((p, i) => <div key={i}><SmartImage src={p.src} alt={p.label} style={{ height: 220, borderRadius: 10 }} /><p className="caption">{p.label}</p></div>)}</div><p className="caption">{en ? 'Representative photos.' : 'প্রতিনিধিত্বমূলক ছবি।'}</p></div>
+    <div className="section gsap-item"><h2>{en ? 'Photos' : 'ছবি'}</h2>{photos.length > 0 ? <div className="grid3" style={{ marginTop: 20 }}>{photos.slice(0, 24).map(photo => <div key={photo.id}><SmartImage src={photo.url} alt={en ? (photo.altEn || 'BBDC photo') : (photo.altBn || photo.altEn || 'বিবিডিসির ছবি')} style={{ height: 220, borderRadius: 10 }} /></div>)}</div> : <p className="muted">{en ? 'No photo is published right now.' : 'এখন কোনো ছবি প্রকাশিত নেই।'}</p>}</div>
   </>
 }
 export function VolunteerPage() {
@@ -40,10 +34,12 @@ export function VolunteerPage() {
 }
 export function TransparencyPage() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
+  const [funds, setFunds] = useState([]); const [stats, setStats] = useState(null)
+  useEffect(() => { getPublicFunds().then(d => setFunds(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}) }, [])
   return <div className="section gsap-item"><h1>{u.transparency}</h1><p className="lead">{en ? 'What BBDC does with gifts, how it reports back, and what to ask before you give.' : 'বিবিডিসি উপহার দিয়ে কী করে, কীভাবে প্রতিবেদন দেয়, এবং দেওয়ার আগে কী জিজ্ঞাসা করবেন।'}</p>
-    <h2>{en ? 'Fund direction (illustrative preview)' : 'তহবিলের দিকনির্দেশনা (উদাহরণমূলক প্রিভিউ)'}</h2><table><thead><tr><th>{en ? 'Fund' : 'তহবিল'}</th><th>{en ? 'Share (illustrative)' : 'অংশ (উদাহরণমূলক)'}</th></tr></thead><tbody><tr><td>Food &amp; Relief</td><td>35%</td></tr><tr><td>Education</td><td>25%</td></tr><tr><td>Health</td><td>20%</td></tr><tr><td>Livelihoods</td><td>15%</td></tr><tr><td>Running costs</td><td>5%</td></tr></tbody></table><p className="muted">{u.illustrative}, {en ? 'replace with BBDC’s real figures before launch.' : 'লঞ্চের আগে বিবিডিসির আসল পরিসংখ্যান দিয়ে প্রতিস্থাপন করুন।'}</p>
-    <h2>{en ? 'Reporting' : 'প্রতিবেদন'}</h2><ul><li>{en ? 'Donors receive a receipt in the backend phase.' : 'ব্যাকএন্ড পর্যায়ে দাতারা রসিদ পাবেন।'}</li><li>{en ? 'Campaign updates are published as blog posts on this site.' : 'প্রচারণার আপডেট এই সাইটে ব্লগ পোস্ট হিসেবে প্রকাশিত হয়।'}</li><li>{en ? 'Questions about a gift can be asked via Contact or Facebook before or after giving.' : 'কোনো উপহার নিয়ে প্রশ্ন দেওয়ার আগে বা পরে যোগাযোগ বা ফেসবুকের মাধ্যমে করা যাবে।'}</li></ul>
-    <Faq q={en ? 'Is my payment secure?' : 'আমার পেমেন্ট কি নিরাপদ?'} a={en ? 'Online payment is not live yet in this frontend. In the backend phase, payments are planned through SSLCommerz, bKash, Nagad and Rocket, with receipts issued.' : 'এই ফ্রন্টএন্ডে অনলাইন পেমেন্ট এখনো চালু নয়। ব্যাকএন্ড পর্যায়ে SSLCommerz, বিকাশ, নগদ ও রকেটের মাধ্যমে পেমেন্টের পরিকল্পনা রয়েছে, রসিদসহ।'} />
+    {stats && <div className="grid3" style={{ marginTop: 20 }}><div className="card"><div className="card-body"><h3>BDT {Number(stats.donationTotal || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Recorded paid donations' : 'রেকর্ড করা পরিশোধিত অনুদান'}</p></div></div><div className="card"><div className="card-body"><h3>{Number(stats.donors || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Registered blood donors' : 'নিবন্ধিত রক্তদাতা'}</p></div></div><div className="card"><div className="card-body"><h3>{Number(stats.volunteers || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Volunteers' : 'স্বেচ্ছাসেবক'}</p></div></div></div>}
+    <h2 style={{ marginTop: 32 }}>{en ? 'Funds' : 'তহবিল'}</h2><div className="grid3" style={{ marginTop: 16 }}>{funds.map(fund => <div key={fund.slug} className="card"><div className="card-body"><h3>{en ? fund.nameEn : (fund.nameBn || fund.nameEn)}</h3><p className="muted">{en ? fund.descriptionEn : (fund.descriptionBn || fund.descriptionEn)}</p><a className="btn btn-outline" href={hrefFor('/donate', { fund: fund.slug })}>{u.donate}</a></div></div>)}</div>
+    <h2 style={{ marginTop: 32 }}>{en ? 'Reporting' : 'প্রতিবেদন'}</h2><ul><li>{en ? 'Donation records are kept in the BBDC backend.' : 'অনুদানের রেকর্ড বিবিডিসি ব্যাকএন্ডে রাখা হয়।'}</li><li>{en ? 'Activity updates are published as blog posts on this site.' : 'কার্যক্রমের আপডেট এই সাইটে ব্লগ পোস্ট হিসেবে প্রকাশিত হয়।'}</li><li>{en ? 'Questions about a donation can be sent through the Contact page or Facebook.' : 'অনুদান নিয়ে প্রশ্ন যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে পাঠানো যায়।'}</li></ul>
   </div>
 }
 export function ContactPage() {
