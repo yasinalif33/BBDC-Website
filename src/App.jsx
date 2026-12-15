@@ -1,15 +1,27 @@
 import { useEffect } from 'react'
-import { SiteProvider } from './context.jsx'
+import { SiteProvider, useSite } from './context.jsx'
 import { Header, Footer, UtilityBar, BackToTop } from './components.jsx'
 import { Home } from './pagesHome.jsx'
 import { About, ProgrammesIndex, ProgrammeDetail, CampaignsIndex, CampaignDetail, DonatePage, BlogIndex, PostDetail, CelebratePage } from './pages1.jsx'
 import { MediaPage, VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
 import { WhereWeWorkPage, HowWeWorkPage, ImpactPage, EventsIndex, EventDetail, GetInvolvedPage, SdgsPage, ZakatPage, ReportsPage, FindBloodPage, LeaveReviewPage, PrivacyPage, TermsPage, RefundPage } from './pages3.jsx'
-import { currentPath, matchRoute } from './site.js'
+import { currentPath, matchRoute, hrefFor } from './site.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
 // browser does a full page load. The bundle only decides which page
 // component to mount for this file's URL. No router, no "#" in links.
+function NotFound() {
+  const { lang } = useSite(); const en = lang !== 'bn'
+  return <div className="section gsap-item" style={{ textAlign: 'center', paddingBlock: 96 }}>
+    <span className="eyebrow">404</span>
+    <h1>{en ? 'This page could not be found.' : 'এই পৃষ্ঠাটি পাওয়া যায়নি।'}</h1>
+    <p className="lead" style={{ marginInline: 'auto' }}>{en ? 'The link may be old, or the page may have moved. Start from the home page, or explore BBDC’s work.' : 'লিঙ্কটি পুরোনো হতে পারে, অথবা পৃষ্ঠাটি সরানো হয়েছে। হোম পৃষ্ঠা থেকে শুরু করুন, অথবা বিবিডিসির কাজ দেখুন।'}</p>
+    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>
+      <a className="btn btn-primary" href={hrefFor('/')}>{en ? 'Go to home' : 'হোমে যান'}</a>
+      <a className="btn btn-outline" href={hrefFor('/programmes')}>{en ? 'Explore our work' : 'আমাদের কাজ দেখুন'}</a>
+    </div>
+  </div>
+}
 function Page() {
   const route = matchRoute(currentPath())
   switch (route.page) {
@@ -41,7 +53,7 @@ function Page() {
     case 'privacy-policy': return <PrivacyPage />
     case 'terms-and-conditions': return <TermsPage />
     case 'refund-policy': return <RefundPage />
-    default: return <Home />
+    default: return <NotFound />
   }
 }
 function Shell() {
