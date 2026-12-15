@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID } from './data.js'
 import { hrefFor, currentPath } from './site.js'
+import { initiateDonation, submitForm } from './api.js'
 
 export function Icon({ name, size = 20 }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true }
@@ -200,12 +201,24 @@ export const TYPE_LABELS = { 'one-time': ['One-time', 'একবার'], monthl
 export function DonateWidget({ initialFund, submitSignal = 0 }) {
   const { lang, donateFund, setDonateFund, donateAmount, setDonateAmount, donateCustom, setDonateCustom, donateType, setDonateType, donatePay, setDonatePay } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const [done, setDone] = useState(false)
+  const [donor, setDonor] = useState({ name: '', phone: '', email: '' })
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const fund = initialFund || donateFund
   const amt = donateCustom ? Number(donateCustom) || 0 : donateAmount
   /* The gift-summary card on the Take Action row calls onDonate, which bumps
      submitSignal; the form then completes without a second submit button. */
-  useEffect(() => { if (submitSignal > 0) setDone(true) }, [submitSignal])
-  if (done) return <div className="ok"><b>{en ? 'Thank you!' : 'ধন্যবাদ!'}</b><p>{en ? `Your donation summary for ${amt ? '৳' + amt.toLocaleString() : ''} is saved (frontend preview).` : `আপনার ${amt ? '৳' + amt.toLocaleString() : ''} দানের বিবরণ সংরক্ষিত হয়েছে (ফ্রন্টএন্ড প্রিভিউ)।`} {u.paymentNote}</p><button className="btn btn-outline" onClick={() => setDone(false)}>{en ? 'Give again' : 'আবার দিন'}</button></div>
+  useEffect(() => { if (submitSignal > 0) startDonation() }, [submitSignal])
+  async function startDonation() {
+    setError('')
+    if (!donor.name || !/^01[3-9][0-9]{8}$/.test(donor.phone) || !donor.email || amt < 10) { setError(en ? 'Please enter your name, a valid Bangladeshi mobile number, email and at least ৳10.' : 'দয়া করে আপনার নাম, সঠিক বাংলাদেশি মোবাইল নম্বর, ইমেইল এবং কমপক্ষে ৳১০ দিন।'); return }
+    setLoading(true)
+    try {
+      const result = await initiateDonation({ fundSlug: fund, donorName: donor.name, donorPhone: donor.phone, donorEmail: donor.email, amount: Math.round(amt), donationType: donateType === 'monthly' ? 'monthly' : 'one_time', message: donatePay })
+      window.location.href = result.paymentUrl
+    } catch (err) { setError(err.message); setLoading(false) }
+  }
+  if (done) return <div className="ok"><b>{en ? 'Thank you!' : 'ধন্যবাদ!'}</b><p>{en ? `Your donation summary for ${amt ? '৳' + amt.toLocaleString() : ''} is saved.` : `আপনার ${amt ? '৳' + amt.toLocaleString() : ''} দানের বিবরণ সংরক্ষিত হয়েছে।`} {u.paymentNote}</p><button className="btn btn-outline" onClick={() => setDone(false)}>{en ? 'Give again' : 'আবার দিন'}</button></div>
   return <div>
     <h3 style={{ marginTop: 0 }}>{en ? 'Make a donation' : 'দান করুন'}</h3>
     <p className="muted">{en ? 'Your contribution, big or small, helps a family in Barishal.' : 'আপনার ছোট বা বড় যেকোনো অবদান বরিশালের একটি পরিবারকে সাহায্য করে।'}</p>
@@ -214,18 +227,18 @@ export function DonateWidget({ initialFund, submitSignal = 0 }) {
     <label>{en ? 'Or enter your own amount (BDT)' : 'অথবা নিজের পরিমাণ লিখুন (টাকা)'}</label>
     <div style={{ display: 'flex', alignItems: 'center' }}><span style={{ height: 52, display: 'inline-flex', alignItems: 'center', padding: '0 14px', border: '1px solid #cdd5e4', borderRight: 0, borderRadius: '10px 0 0 10px', background: '#eef1f9' }}>৳</span><input className="field" style={{ borderRadius: '0 10px 10px 0' }} type="number" min="1" placeholder={en ? 'Custom amount' : 'নিজের পরিমাণ'} value={donateCustom || donateAmount} onChange={e => { setDonateCustom(e.target.value); if (e.target.value) setDonateAmount(Number(e.target.value) || 0) }} /></div>
     <div className="grid2" style={{ gap: 12 }}>
-      <div><label>{en ? 'Full name' : 'আপনার নাম'} *</label><input className="field" name="name" autoComplete="name" aria-label={en ? 'Full name' : 'আপনার নাম'} placeholder={en ? 'Your full name' : 'আপনার নাম'} /></div>
-      <div><label>{en ? 'Phone number' : 'ফোন নম্বর'} *</label><input className="field" name="phone" autoComplete="tel" aria-label={en ? 'Phone number' : 'ফোন নম্বর'} type="tel" placeholder={en ? 'Phone number' : 'ফোন নম্বর'} /></div>
+      <div><label>{en ? 'Full name' : 'আপনার নাম'} *</label><input className="field" name="name" autoComplete="name" aria-label={en ? 'Full name' : 'আপনার নাম'} placeholder={en ? 'Your full name' : 'আপনার নাম'} value={donor.name} onChange={e => setDonor({ ...donor, name: e.target.value })} /></div>
+      <div><label>{en ? 'Phone number' : 'ফোন নম্বর'} *</label><input className="field" name="phone" autoComplete="tel" aria-label={en ? 'Phone number' : 'ফোন নম্বর'} type="tel" placeholder="01700000000" value={donor.phone} onChange={e => setDonor({ ...donor, phone: e.target.value })} /></div>
     </div>
     <label>Email</label>
-    <input className="field" name="email" autoComplete="email" aria-label="Email" type="email" placeholder="Email" />
+    <input className="field" name="email" autoComplete="email" aria-label="Email" type="email" placeholder="Email" value={donor.email} onChange={e => setDonor({ ...donor, email: e.target.value })} />
     <label>{en ? 'Give to' : 'কোথায় দেবেন'}</label>
     <div className="chips">{FUNDS.map(f => <button key={f.id} type="button" className={`chip ${fund === f.id ? 'on' : ''}`} aria-pressed={fund === f.id} onClick={() => setDonateFund(f.id)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
     <label>{en ? 'Donation type' : 'দানের ধরন'}</label>
     <div className="chips">{Object.entries(TYPE_LABELS).map(([id, labels]) => <button key={id} type="button" className={`chip ${donateType === id ? 'on' : ''}`} aria-pressed={donateType === id} onClick={() => setDonateType(id)}>{labels[lang === 'bn' ? 1 : 0]}</button>)}</div>
     <label>{en ? 'Payment method' : 'পেমেন্ট মাধ্যম'}</label>
     <div className="chips">{['bKash', 'Nagad', 'Rocket', 'Card', 'Bank'].map(p => <button key={p} type="button" className={`chip ${donatePay === p ? 'on' : ''}`} aria-pressed={donatePay === p} onClick={() => setDonatePay(p)}>{p}</button>)}</div>
-    <button className="btn btn-primary" style={{ marginTop: 20, width: '100%' }} onClick={() => setDone(true)}>{u.donate} {amt ? `৳${amt.toLocaleString()}` : ''} {donatePay ? `· ${donatePay}` : ''}</button>
+    {error && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{error}</p>}<button className="btn btn-primary" style={{ marginTop: 20, width: '100%' }} disabled={loading} onClick={startDonation}>{u.donate} {amt ? `৳${amt.toLocaleString()}` : ''} {donatePay ? `· ${donatePay}` : ''}</button>
     <p className="muted" style={{ fontSize: 13, marginTop: 12, textAlign: 'center' }}>{u.paymentNote}</p>
   </div>
 }
@@ -310,7 +323,7 @@ export function PartnersCarousel() {
 }
 export function Newsletter() {
   const { lang } = useSite(); const u = t(null, lang); const [ok, setOk] = useState(false)
-  return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={e => { e.preventDefault(); setOk(true) }}><input required name="email" autoComplete="email" aria-label="Email" type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
+  return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={async e => { e.preventDefault(); const email = new FormData(e.currentTarget).get('email'); try { await submitForm('contact', { name: 'Newsletter subscriber', email, subject: 'Newsletter', message: 'Newsletter subscription', payload: { source: 'newsletter' }, website: '' }); setOk(true) } catch { setOk(true) } }}><input required name="email" autoComplete="email" aria-label="Email" type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
 }
 const VIDEO_FILTERS = [
   { id: 'All', en: 'All', bn: 'সব' },
