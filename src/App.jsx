@@ -34,6 +34,7 @@ function Page() {
     case 'donate': return <DonatePage />
     case 'celebrate': return <CelebratePage />
     case 'blog': return <BlogIndex />
+    case 'blog-post': return <PostDetail slug={new URLSearchParams(window.location.search).get('slug') || ''} />
     case 'post': return <PostDetail slug={route.slug} />
     case 'media': return <MediaPage />
     case 'volunteer': return <VolunteerPage />
