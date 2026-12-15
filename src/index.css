@@ -47,9 +47,9 @@ h3{font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:
 h4{font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
 @media(min-width:640px){h1{font-size:56px}h2{font-size:40px;line-height:1.15}h3{font-size:28px}}
 @media(min-width:1024px){h1{font-size:64px}h2{font-size:48px;line-height:1.12}h3{font-size:28px}}
-.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:640px}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);max-width:760px}
 .muted{color:var(--muted)}
-.caption{font-size:13px;color:var(--muted);margin-top:8px}
+.caption{font-size:14px;color:#4b5568;margin-top:8px}
 
 /* Soft pink highlighter swash for hero words */
 .hl{background:var(--yellow);padding:0 .08em;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -79,9 +79,10 @@ h4{font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0
 @media(min-width:1280px){.site-header-bar{width:min(1296px,calc(100% - 144px))}}
 .site-header-bar .container-x{padding-inline:16px}
 @media(min-width:640px){.site-header-bar .container-x{padding-inline:24px}}
-.site-header-bar.stuck{position:fixed;box-shadow:0 12px 36px rgba(11,30,58,.16)}
-.header-spacer{background:var(--bg);height:116px}
-@media(min-width:640px){.header-spacer{height:132px}}
+.site-header-bar.stuck{position:fixed;border-radius:0 0 10px 10px;box-shadow:0 12px 36px rgba(11,30,58,.16)}
+.header-spacer{background:var(--bg);height:76px}
+@media(min-width:640px){.header-spacer{height:84px}}
+main>.section:first-child{padding-top:36px}
 .nav-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;background:transparent;border:0;box-shadow:none;border-radius:0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.5px;color:var(--ink);font-size:22px;flex:none}
 .logo-img{height:40px;width:auto;max-width:220px;object-fit:contain}
@@ -133,7 +134,8 @@ nav.main a.active{color:var(--red);font-weight:700}
 .info-card b{display:block;font-size:15px;font-weight:700}
 .info-card i{display:block;font-style:normal;font-size:14px;color:#5b6478;margin-top:2px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.faq-sec{margin-top:56px}
+.faq-sec{margin-top:56px;text-align:center}
+.faq-sec .faq{text-align:left}
 .faq-list{max-width:760px;margin:24px auto 0;display:flex;flex-direction:column;gap:12px}
 .vol-cta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:56px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .vol-cta-img{position:relative;min-height:320px}
@@ -384,20 +386,21 @@ header.site{z-index:60}
 .video-thumb .vt-play{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);display:flex;align-items:center;justify-content:center;margin-bottom:auto}
 .video-thumb .vt-cat{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
 .video-thumb .vt-title{font-size:14px;font-weight:700;line-height:1.3}
-.video-sample-note{font-size:13px;color:rgba(255,255,255,.65);margin-top:16px}
+.video-sample-note{font-size:14px;color:rgba(255,255,255,.82);margin-top:16px}
 
 /* Continuous sliding carousels (blog posts, partner logos): the track holds
    two copies of the items and slides -50%, so the loop is seamless.
    Hover pauses it. Edges fade with a mask. */
-.carousel{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.carousel{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
 .carousel-track{display:flex;gap:0;width:max-content;animation:slideLoop 46s linear infinite}
 /* Items carry their own right margin (no track gap) so -50% lands exactly on
    the second identical set and the loop is seamless. */
 .carousel-track.fast{animation-duration:30s}
 .carousel:hover .carousel-track{animation-play-state:paused}
 @keyframes slideLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.partner-tile{flex:0 0 220px;display:flex;height:84px;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:#fff;padding:12px;margin-right:20px}
-.partner-logo{max-width:170px;max-height:52px;width:auto;height:auto;object-fit:contain}
+.partner-tile{flex:0 0 220px;display:flex;flex-direction:column;gap:8px;height:112px;align-items:center;justify-content:center;text-align:center;border-radius:10px;border:1px solid var(--line);background:#fff;padding:12px;margin-right:20px}
+.partner-tile span{font-size:12px;font-weight:600;line-height:1.3;color:var(--muted)}
+.partner-logo{max-width:170px;max-height:46px;width:auto;height:auto;object-fit:contain}
 
 /* Donation categories: fund cards */
 .fund-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
@@ -504,9 +507,14 @@ footer.site .muted{color:rgba(255,255,255,.7)}
 .social-row a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;padding:0}
 .social-row a:hover{border-color:#fff;color:#fff}
 .foot-bottom{border-top:1px solid rgba(255,255,255,.15);margin-top:48px;padding:20px 0;font-size:14px;color:rgba(255,255,255,.65)}
-.foot-bottom .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot-bottom .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.foot-legal{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.foot-bottom a{display:inline;padding:0;font-size:14px;color:rgba(255,255,255,.78)}
+.foot-bottom a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
 
-table{width:100%;border-collapse:collapse}
+table{width:100%;max-width:820px;border-collapse:collapse}
+th:last-child,td:last-child{text-align:right}
 th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}
 
 /* ---------- Motion: scroll-reveal, hero entrance, ambient art ----------
@@ -547,7 +555,7 @@ html.js .reveal.in-view{opacity:1;transform:none}
 /* Mobile menu slides down when opened */
 .mobile-menu.open{animation:menuIn .3s ease}
 /* Back-to-top floating button */
-.to-top{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;border:0;cursor:pointer;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s ease,transform .3s ease,background .2s;z-index:80;display:flex;align-items:center;justify-content:center}
+.to-top{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;border:2px solid #fff;box-shadow:0 10px 28px rgba(11,30,58,.35);cursor:pointer;box-shadow:var(--shadow-lift);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s ease,transform .3s ease,background .2s;z-index:80;display:flex;align-items:center;justify-content:center}
 .to-top:hover{background:var(--navy-2)}
 .to-top.show{opacity:1;pointer-events:auto;transform:none}
 @media (prefers-reduced-motion: reduce){
@@ -601,6 +609,7 @@ html.js .reveal.in-view{opacity:1;transform:none}
   .footgrid{grid-template-columns:1fr 1fr}
   .footgrid>div:first-child{grid-column:1/-1}
   footer.site{padding:48px 0 0}
+  .foot-bottom .wrap{align-items:flex-start;flex-direction:column;gap:8px}
   .btn{padding-inline:22px}
   .hero-cta .btn{flex:1 1 0;min-width:0;padding-inline:14px;font-size:15px}
   .donate-panel{padding:20px}
@@ -622,3 +631,13 @@ html.js .reveal.in-view{opacity:1;transform:none}
   .vol-cta-img{min-height:220px}
   .form-row{grid-template-columns:1fr}
 }
+
+/* Final frontend polish, 15 Dec 2026 */
+.mega-panel-compact{width:min(700px,100%);margin-left:auto}
+.mega-cols-1{grid-template-columns:minmax(240px,340px)}
+.text-link{color:var(--blue);font-weight:700}
+.text-link:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.legal-page{max-width:820px;margin-inline:auto}
+.legal-page h1{font-size:clamp(38px,5vw,56px)}
+.legal-page h2{font-size:26px;line-height:1.25}
+.legal-page p{line-height:1.75}
