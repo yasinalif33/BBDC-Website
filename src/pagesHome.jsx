@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, FUNDS, REGISTRATION, IMG } from './data.js'
 import { getProgrammes, getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
@@ -21,8 +21,6 @@ export function Home() {
   const [events, setEvents] = useState([])
   const [stats, setStats] = useState(null)
   const [programmes, setProgrammes] = useState(PROGRAMMES)
-  const blogTrackRef = useRef(null)
-  useEffect(() => { const track = blogTrackRef.current; if (!track || posts.length < 2) return; let pausedUntil = 0; const pause = () => { pausedUntil = Date.now() + 6000 }; track.addEventListener('touchstart', pause, { passive: true }); track.addEventListener('pointerdown', pause); const timer = setInterval(() => { if (Date.now() < pausedUntil) return; const card = track.querySelector('.card'); const step = card ? card.offsetWidth + 20 : 320; const next = track.scrollLeft + step; if (next + track.clientWidth >= track.scrollWidth - 8) track.scrollTo({ left: 0, behavior: 'smooth' }); else track.scrollTo({ left: next, behavior: 'smooth' }) }, 3000); return () => { clearInterval(timer); track.removeEventListener('touchstart', pause); track.removeEventListener('pointerdown', pause) } }, [posts.length])
   useEffect(() => { getPublishedPosts().then(d => setPosts(d.items || [])).catch(() => {}); getPublishedContent('event').then(d => setEvents(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}); getProgrammes().then(items => { if (items.length) setProgrammes(items) }).catch(() => {}) }, [])
   return <>
     <section className="band hero-photo" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,30,58,.08) 0%, rgba(11,30,58,.28) 45%, rgba(11,30,58,.82) 100%), url(${IMG.hero})` }}><div className="container-x">
@@ -57,7 +55,7 @@ export function Home() {
 
     <VideoSection />
 
-    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.blog}</span><h2>{u.latest}</h2></div><a className="view-all" href={hrefFor('/blog')}>{en ? 'Read the blog' : 'ব্লগ পড়ুন'} →</a></div><div className="blog-carousel" ref={blogTrackRef}>{posts.slice(0, 6).map(post => <a key={post.slug} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={pick(lang, post.titleEn, post.titleBn)} /></div>}<div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, post.titleEn, post.titleBn)}</h3><p className="muted">{pick(lang, post.excerptEn, post.excerptBn)}</p></div></a>)}</div></div></section>
+    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.blog}</span><h2>{u.latest}</h2></div><a className="view-all" href={hrefFor('/blog')}>{en ? 'Read the blog' : 'ব্লগ পড়ুন'} →</a></div><div className="blog-marquee"><div className="blog-marquee-track">{[...posts.slice(0, 6), ...posts.slice(0, 6)].map((post, index) => <a key={`${post.slug}-${index}`} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={pick(lang, post.titleEn, post.titleBn)} /></div>}<div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, post.titleEn, post.titleBn)}</h3><p className="muted">{pick(lang, post.excerptEn, post.excerptBn)}</p></div></a>)}</div></div></div></section>
 
     <section className="band band-cream" id="partners"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Our partners' : 'আমাদের অংশীদার'}</span><h2>{en ? 'We have worked with' : 'আমরা যাদের সঙ্গে কাজ করেছি'}</h2></div></div><PartnersCarousel /></div></section>
 
