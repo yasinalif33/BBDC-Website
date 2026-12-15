@@ -83,7 +83,7 @@ export function EventDetail({ slug }) {
   useEffect(() => { getPublishedContent('event').then(d => setItem((d.items || []).find(e => e.slug === slug) || null)).catch(() => setItem(null)).finally(() => setChecked(true)) }, [slug])
   if (!item) return <div className="section gsap-item"><h1>{checked ? (en ? 'Event not found' : 'ইভেন্ট পাওয়া যায়নি') : (en ? 'Loading...' : 'লোড হচ্ছে...')}</h1><a className="text-link" href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
   const title = pick(lang, item.titleEn, item.titleBn); const body = pick(lang, item.bodyEn, item.bodyBn) || ''
-  return <div className="section gsap-item"><a className="text-link" href={hrefFor('/events')}>← {en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a><span className="tag">BBDC</span><h1>{title}</h1><p className="muted">{item.startsAt ? new Date(item.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{item.metadata?.location ? ` - ${item.metadata.location}` : ''}</p>{item.imageUrl && <SmartImage src={item.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div>
+  return <div className="section gsap-item"><div className="detail-meta"><a className="text-link" href={hrefFor('/events')}>← {en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a><span className="tag">BBDC</span></div><h1>{title}</h1><p className="muted">{item.startsAt ? new Date(item.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{item.metadata?.location ? ` - ${item.metadata.location}` : ''}</p>{item.imageUrl && <SmartImage src={item.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div>
 }
 
 export function GetInvolvedPage() {
