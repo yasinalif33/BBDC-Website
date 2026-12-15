@@ -42,9 +42,7 @@ export function getPublishedPosts() {
   return request('/public/content/post')
 }
 
-export function getPublishedPost(slug) {
-  return request(`/public/content/post/${encodeURIComponent(slug)}`)
-}
+export function getPublishedPost(slug) { let decoded = slug; try { decoded = decodeURIComponent(slug) } catch {} return request(`/public/content/post/${encodeURIComponent(decoded)}`) }
 
 export function getPublishedEvents() {
   return request('/public/content/event')
