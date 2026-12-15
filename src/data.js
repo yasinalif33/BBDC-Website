@@ -7,20 +7,20 @@ export const SOCIALS = [
   { id: 'x', label: 'X', url: 'https://x.com/BBDCaid' },
 ]
 export const IMG = {
-  hero: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=80',
-  about: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1200&q=80',
-  mehendi: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=1200&q=80',
-  health: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80',
-  education: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80',
-  food: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=80',
-  livelihood: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1200&q=80',
-  sewing: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=1200&q=80',
-  celebrate: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=80',
-  climate: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1200&q=80',
-  disaster: 'https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1200&q=80',
-  awareness: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80',
-  story: 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80',
-  school: 'https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=1200&q=80',
+  hero: 'https://api.bbdc.org.bd/uploads/legacy-18448-2026-07-23-01.jpg',
+  about: 'https://api.bbdc.org.bd/uploads/legacy-18596-2025-11-05-01.jpg',
+  mehendi: 'https://api.bbdc.org.bd/uploads/legacy-18602-2025-09-08-01.jpg',
+  health: 'https://api.bbdc.org.bd/uploads/legacy-18584-2025-11-24-01.jpg',
+  education: 'https://api.bbdc.org.bd/uploads/legacy-18602-2025-09-08-01.jpg',
+  food: 'https://api.bbdc.org.bd/uploads/legacy-18596-2025-11-05-01.jpg',
+  livelihood: 'https://api.bbdc.org.bd/uploads/legacy-18448-2026-07-23-01.jpg',
+  sewing: 'https://api.bbdc.org.bd/uploads/legacy-18448-2026-07-23-01.jpg',
+  celebrate: 'https://api.bbdc.org.bd/uploads/legacy-18602-2025-09-08-01.jpg',
+  climate: 'https://api.bbdc.org.bd/uploads/legacy-18579-2026-05-22-04.jpg',
+  disaster: 'https://api.bbdc.org.bd/uploads/legacy-18481-2026-05-08-01.jpg',
+  awareness: 'https://api.bbdc.org.bd/uploads/legacy-18567-2025-11-27-01.jpg',
+  story: 'https://api.bbdc.org.bd/uploads/legacy-18596-2025-11-05-01.jpg',
+  school: 'https://api.bbdc.org.bd/uploads/legacy-18602-2025-09-08-01.jpg',
 }
 export const GOV_SEAL = 'https://upload.wikimedia.org/wikipedia/commons/8/84/Government_Seal_of_Bangladesh.svg'
 export const PARTNERS = [
@@ -42,7 +42,7 @@ export const FUNDS = [
 export const PROGRAMMES = [
   { slug: 'health-camps', icon: 'heart', fund: 'health', en: 'Health Camps', bn: 'স্বাস্থ্য ক্যাম্প', img: IMG.health, tag: 'Health', desc_en: 'Free health camps and awareness sessions in schools and neighbourhoods.', desc_bn: 'স্কুল ও মহল্লায় বিনামূল্যে স্বাস্থ্য ক্যাম্প ও সচেতনতা সেশন।', body_en: ['Health camps bring basic checks and honest health information to people who cannot easily reach a clinic.', 'Recent BBDC work includes school health camps and adolescent health and child-marriage prevention sessions.'], body_bn: ['স্বাস্থ্য ক্যাম্প সহজে ক্লিনিকে যেতে না পারা মানুষের কাছে মৌলিক পরীক্ষা ও সঠিক স্বাস্থ্য তথ্য পৌঁছে দেয়।', 'বিবিডিসির সাম্প্রতিক কাজের মধ্যে রয়েছে স্কুল স্বাস্থ্য ক্যাম্প এবং কৈশোর স্বাস্থ্য ও বাল্যবিবাহ প্রতিরোধ সেশন।'] },
   { slug: 'education', icon: 'book', fund: 'education', en: 'Education', bn: 'শিক্ষা', img: IMG.education, tag: 'Education', desc_en: 'School support, learning materials and awareness programmes that keep children learning.', desc_bn: 'স্কুল সহায়তা, শিক্ষা উপকরণ ও সচেতনতা কর্মসূচি যা শিশুদের পড়াশোনায় ধরে রাখে।', body_en: ['Education work covers school kits, classroom awareness sessions and programmes that help children stay in school.', 'Your gift to this fund supports learning materials and school-based activities in Barishal.'], body_bn: ['শিক্ষা কার্যক্রমে রয়েছে স্কুল কিট, শ্রেণিকক্ষে সচেতনতা সেশন এবং শিশুদের স্কুলে ধরে রাখার কর্মসূচি।', 'এই তহবিলে আপনার দান বরিশালে শিক্ষা উপকরণ ও স্কুলভিত্তিক কার্যক্রমে সহায়তা করে।'] },
-  { slug: 'food-relief', icon: 'food', fund: 'food', en: 'Food & Relief', bn: 'খাদ্য ও ত্রাণ', img: IMG.food, tag: 'Food', desc_en: 'Food packs and emergency relief for families facing hardship, including Eid and Ramadan giving.', desc_bn: 'কষ্টে থাকা পরিবারের জন্য খাদ্য প্যাক ও জরুরি ত্রাণ, ঈদ ও রমজানের দানসহ।', body_en: ['Food and relief work supports families in hardship with food packs and essentials, and runs seasonal giving such as Eid-er Hashi.', 'Unit costs and campaign totals on this site are labelled illustrative preview figures until BBDC confirms real figures.'], body_bn: ['খাদ্য ও ত্রাণ কার্যক্রম কষ্টে থাকা পরিবারকে খাদ্য প্যাক ও প্রয়োজনীয় সামগ্রী দেয় এবং ঈদের হাসির মতো মৌসুমি দান পরিচালনা করে।', 'বিবিডিসি আসল পরিসংখ্যান নিশ্চিত না করা পর্যন্ত এই সাইটের একক খরচ ও প্রচারণার মোট উদাহরণমূলক প্রিভিউ হিসেবে চিহ্নিত।'] },
+  { slug: 'food-relief', icon: 'food', fund: 'food', en: 'Food & Relief', bn: 'খাদ্য ও ত্রাণ', img: IMG.food, tag: 'Food', desc_en: 'Food packs and emergency relief for families facing hardship, including Eid and Ramadan giving.', desc_bn: 'কষ্টে থাকা পরিবারের জন্য খাদ্য প্যাক ও জরুরি ত্রাণ, ঈদ ও রমজানের দানসহ।', body_en: ['Food and relief work supports families in hardship with food packs and essentials, and runs seasonal giving such as Eid-er Hashi.', 'Donations to this programme are recorded in the BBDC backend.'], body_bn: ['খাদ্য ও ত্রাণ কার্যক্রম কষ্টে থাকা পরিবারকে খাদ্য প্যাক ও প্রয়োজনীয় সামগ্রী দেয় এবং ঈদের হাসির মতো মৌসুমি দান পরিচালনা করে।', 'এই কর্মসূচিতে অনুদান বিবিডিসি ব্যাকএন্ডে রেকর্ড করা হয়।'] },
   { slug: 'livelihoods', icon: 'hand', fund: 'livelihood', en: 'Livelihoods', bn: 'জীবিকা', img: IMG.livelihood, tag: 'Livelihoods', desc_en: 'Sewing machines and self-reliance support that help people earn with dignity.', desc_bn: 'সেলাই মেশিন ও স্বনির্ভরতা সহায়তা যা মানুষকে মর্যাদার সঙ্গে উপার্জনে সাহায্য করে।', body_en: ['A sewing machine is not just a machine, it can be a small business. BBDC has supported people, including Shahnaz Begum, with sewing machines so they can earn for their families.', 'Livelihood support focuses on practical, lasting help rather than one-off gifts.'], body_bn: ['সেলাই মেশিন শুধু একটি যন্ত্র নয়, এটি একটি ছোট ব্যবসা হতে পারে। বিবিডিসি শাহনাজ বেগমসহ অনেককে সেলাই মেশিন দিয়ে পরিবারের জন্য উপার্জনে সাহায্য করেছে।', 'জীবিকা সহায়তা একবারের উপহারের বদলে ব্যবহারিক ও দীর্ঘস্থায়ী সাহায্যে মনোযোগ দেয়।'] },
   { slug: 'climate-environment', icon: 'leaf', en: 'Climate & Environment', bn: 'জলবায়ু ও পরিবেশ', img: IMG.climate, tag: 'Environment', desc_en: 'Cleanliness drives, tree planting and climate awareness in Barishal neighbourhoods.', desc_bn: 'বরিশালের মহল্লায় পরিচ্ছন্নতা অভিযান, বৃক্ষরোপণ ও জলবায়ু সচেতনতা।', body_en: ['Climate and environment work includes neighbourhood cleanliness campaigns, such as the Mohammadpur cleanliness drives, and awareness about a cleaner, safer local environment.'], body_bn: ['জলবায়ু ও পরিবেশ কার্যক্রমে রয়েছে মহল্লা পরিচ্ছন্নতা অভিযান, যেমন মোহাম্মদপুর পরিচ্ছন্নতা কর্মসূচি, এবং পরিচ্ছন্ন পরিবেশ নিয়ে সচেতনতা।'] },
   { slug: 'disaster-response', icon: 'shield', en: 'Disaster Response', bn: 'দুর্যোগ সাড়া', img: IMG.disaster, tag: 'Disaster', desc_en: 'Rapid help for families affected by floods, storms and other emergencies.', desc_bn: 'বন্যা, ঝড় ও অন্যান্য জরুরি পরিস্থিতিতে ক্ষতিগ্রস্ত পরিবারের জন্য দ্রুত সহায়তা।', body_en: ['When disaster strikes, volunteers move food, essentials and information to affected families as quickly as local conditions allow.', 'Emergency Relief is the open campaign for this work.'], body_bn: ['দুর্যোগের সময় স্বেচ্ছাসেবকরা ক্ষতিগ্রস্ত পরিবারের কাছে যত দ্রুত সম্ভব খাদ্য, প্রয়োজনীয় সামগ্রী ও তথ্য পৌঁছে দেন।', 'জরুরি ত্রাণ এই কাজের চলমান প্রচারণা।'] },
