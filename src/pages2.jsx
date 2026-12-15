@@ -48,12 +48,12 @@ export function ContactPage() {
     ['What is BBDC?', 'BBDC is a volunteer-led organisation in Barishal, Bangladesh, working since 2012 on health, education, food relief, livelihoods and more.'],
     ['Is BBDC registered?', 'Yes. BBDC is a registered volunteer organisation, Registration No: Bari – 1836/17.'],
     ['How can I volunteer?', 'Fill in the Join form on this site, or message BBDC on Facebook. Volunteers work in Barishal in health camps, education, food distribution and community events.'],
-    ['How are donations used?', 'Donations go to the fund you choose. BBDC publishes campaign updates on this site, and receipts are planned in the backend phase.'],
+    ['How are donations used?', 'Donations go to the fund you choose. BBDC publishes campaign updates on this site, and donation records are kept in the BBDC backend.'],
   ] : [
     ['বিবিডিসি কী?', 'বিবিডিসি বরিশাল, বাংলাদেশের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে স্বাস্থ্য, শিক্ষা, খাদ্য ত্রাণ, জীবিকা ও আরও অনেক কিছু নিয়ে কাজ করছে।'],
     ['বিবিডিসি কি নিবন্ধিত?', 'হ্যাঁ। বিবিডিসি একটি নিবন্ধিত স্বেচ্ছাসেবী সংগঠন, নিবন্ধন নং: Bari – 1836/17।'],
     ['আমি কীভাবে স্বেচ্ছাসেবক হতে পারি?', 'এই সাইটে যোগদানের ফর্মটি পূরণ করুন, অথবা ফেসবুকে বিবিডিসিকে বার্তা পাঠান। স্বেচ্ছাসেবকরা বরিশালে স্বাস্থ্য ক্যাম্প, শিক্ষা, খাদ্য বিতরণ ও কমিউনিটি ইভেন্টে কাজ করেন।'],
-    ['অনুদান কীভাবে ব্যবহৃত হয়?', 'অনুদান আপনার নির্বাচিত তহবিলে যায়। বিবিডিসি এই সাইটে প্রচারণার আপডেট প্রকাশ করে, এবং ব্যাকএন্ড পর্যায়ে রসিদের পরিকল্পনা রয়েছে।'],
+    ['অনুদান কীভাবে ব্যবহৃত হয়?', 'অনুদান আপনার নির্বাচিত তহবিলে যায়। বিবিডিসি এই সাইটে প্রচারণার আপডেট প্রকাশ করে, এবং অনুদানের রেকর্ড বিবিডিসি ব্যাকএন্ডে রাখা হয়।'],
   ]
   return <div className="section gsap-item">
     <p className="crumb"><a href={hrefFor('/')}>{u.home}</a> <span>›</span> {u.contact}</p>
