@@ -25,7 +25,7 @@ export function currentFund() {
 
 const STATIC_PAGES = new Set([
   '/', '/about', '/programmes', '/campaigns', '/donate', '/celebrate',
-  '/blog', '/blog-post', '/media', '/volunteer', '/transparency', '/contact',
+  '/blog', '/blog-post', '/volunteer', '/transparency', '/contact',
   '/where-we-work', '/how-we-work', '/impact', '/events', '/get-involved',
   '/sdgs', '/zakat', '/reports', '/find-blood', '/leave-a-review',
   '/privacy-policy', '/terms-and-conditions', '/refund-policy',
