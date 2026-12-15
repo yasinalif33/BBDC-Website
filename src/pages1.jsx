@@ -3,7 +3,7 @@ import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, STORIES, IMG, REGISTRATION } from './data.js'
 import { SmartImage, Progress, Faq, DonateWidget, ZakatCard, ProgCard, CampaignCard, Icon, t } from './components.jsx'
 import { hrefFor, currentFund } from './site.js'
-import { formPayload, submitForm } from './api.js'
+import { formPayload, getPublishedPost, getPublishedPosts, submitForm } from './api.js'
 
 export function About() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
@@ -59,11 +59,21 @@ export function DonatePage() {
 }
 
 export function BlogIndex() {
-  const { lang } = useSite(); const u = t(null, lang)
-  return <div className="section gsap-item"><h1>{u.blog}</h1><div className="grid3" style={{ marginTop: 20 }}>{STORIES.map(s => <a key={s.slug} className="card" href={hrefFor(`/blog/${s.slug}`)}><div className="card-img"><SmartImage src={s.img} alt={pick(lang, s.en, s.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, s.meta_en, s.meta_bn)}</span><h3>{pick(lang, s.en, s.bn)}</h3><p className="muted">{pick(lang, s.ex_en, s.ex_bn)}</p></div></a>)}</div></div>
+  const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
+  const [apiPosts, setApiPosts] = useState([])
+  useEffect(() => { let active = true; getPublishedPosts().then(data => { if (active) setApiPosts(data.items || []) }).catch(() => {}); return () => { active = false } }, [])
+  return <div className="section gsap-item"><h1>{u.blog}</h1>{apiPosts.length > 0 && <><h2 style={{ marginTop: 24 }}>{en ? 'Latest updates' : 'সর্বশেষ আপডেট'}</h2><div className="grid3" style={{ marginTop: 20 }}>{apiPosts.map(s => <a key={s.slug} className="card" href={hrefFor('/blog-post', { slug: s.slug })}>{s.imageUrl && <div className="card-img"><SmartImage src={s.imageUrl} alt={pick(lang, s.titleEn, s.titleBn)} /></div>}<div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, s.titleEn, s.titleBn)}</h3><p className="muted">{pick(lang, s.excerptEn, s.excerptBn)}</p></div></a>)}</div></>}<div className="grid3" style={{ marginTop: 20 }}>{STORIES.map(s => <a key={s.slug} className="card" href={hrefFor(`/blog/${s.slug}`)}><div className="card-img"><SmartImage src={s.img} alt={pick(lang, s.en, s.bn)} /></div><div className="card-body"><span className="tag">{pick(lang, s.meta_en, s.meta_bn)}</span><h3>{pick(lang, s.en, s.bn)}</h3><p className="muted">{pick(lang, s.ex_en, s.ex_bn)}</p></div></a>)}</div></div>
 }
 export function PostDetail({ slug }) { const { lang } = useSite(); const u = t(null, lang); const s = STORIES.find(x => x.slug === slug)
-  if (!s) return <div className="section gsap-item"><h1>Not found</h1><a className="text-link" href={hrefFor('/blog')}>{u.blog}</a></div>
+  const [apiPost, setApiPost] = useState(null)
+  const [apiChecked, setApiChecked] = useState(false)
+  useEffect(() => { if (s || !slug) { setApiChecked(true); return } let active = true; getPublishedPost(slug).then(data => { if (active) { setApiPost(data.item || data); setApiChecked(true) } }).catch(() => { if (active) setApiChecked(true) }); return () => { active = false } }, [slug])
+  if (!s && apiPost) {
+    const title = pick(lang, apiPost.titleEn, apiPost.titleBn)
+    const body = pick(lang, apiPost.bodyEn, apiPost.bodyBn) || ''
+    return <div className="section gsap-item"><a href={hrefFor('/blog')}>← {u.blog}</a><span className="tag">BBDC</span><h1>{title}</h1>{apiPost.imageUrl && <SmartImage src={apiPost.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}<div className="split"><div>{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><div className="card"><div className="card-body"><h3>{u.donate}</h3><a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a><p style={{ marginTop: 12 }}><a className="btn btn-outline" href={hrefFor('/volunteer')}>{u.join}</a></p></div></div></aside></div></div>
+  }
+  if (!s) return <div className="section gsap-item"><h1>{apiChecked ? 'Not found' : 'Loading...'}</h1><a className="text-link" href={hrefFor('/blog')}>{u.blog}</a></div>
   return <div className="section gsap-item"><a href={hrefFor('/blog')}>← {u.blog}</a><span className="tag">{pick(lang, s.meta_en, s.meta_bn)}</span><h1>{pick(lang, s.en, s.bn)}</h1><SmartImage src={s.img} alt={pick(lang, s.en, s.bn)} style={{ height: 340, borderRadius: 10 }} /><p className="caption">{lang === 'bn' ? 'প্রতিনিধিত্বমূলক ছবি।' : 'Representative photo.'}</p><div className="split"><div>{pick(lang, s.body_en, s.body_bn || s.body_en).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><div className="card"><div className="card-body"><h3>{u.donate}</h3><a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a><p style={{ marginTop: 12 }}><a className="btn btn-outline" href={hrefFor('/volunteer')}>{u.join}</a></p></div></div></aside></div><h2 style={{ marginTop: 32 }}>{lang === 'bn' ? 'সম্পর্কিত পোস্ট' : 'Related posts'}</h2><div className="grid3">{STORIES.filter(x => x.slug !== slug).slice(0, 3).map(x => <a key={x.slug} className="card" href={hrefFor(`/blog/${x.slug}`)}><div className="card-img small"><SmartImage src={x.img} alt={pick(lang, x.en, x.bn)} /></div><div className="card-body"><h3>{pick(lang, x.en, x.bn)}</h3><p className="muted">{pick(lang, x.ex_en, x.ex_bn)}</p></div></a>)}</div></div>
 }
 
