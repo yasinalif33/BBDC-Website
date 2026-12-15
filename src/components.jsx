@@ -117,16 +117,16 @@ export function Header({ topBarH = 40 }) {
     media: {
       label: en ? 'Media' : 'মিডিয়া',
       desc: en ? 'Stories, photos and videos from BBDC’s work in Barishal.' : 'বরিশালে বিবিডিসির কাজের গল্প, ছবি ও ভিডিও।',
-      overview: '/media', kind: 'cols',
+      overview: '/blog', kind: 'cols',
       cols: [
-        [ml('/blog', 'book', u.blog, en ? 'Stories and updates from the field' : 'মাঠের গল্প ও আপডেট'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Upcoming and past events' : 'আসন্ন ও অতীত ইভেন্ট'), ml('/media', 'share', en ? 'Photos and Videos' : 'ছবি ও ভিডিও', en ? 'See BBDC at work' : 'বিবিডিসির কাজ দেখুন')],
+        [ml('/blog', 'book', u.blog, en ? 'Stories and updates from the field' : 'মাঠের গল্প ও আপডেট'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Upcoming and past events' : 'আসন্ন ও অতীত ইভেন্ট')],
       ],
     },
   }
   const activeSection = ['/about', '/how-we-work', '/where-we-work', '/impact', '/transparency', '/reports'].includes(path) ? 'about'
     : path.startsWith('/programmes') || path.startsWith('/campaigns') || path === '/sdgs' ? 'programmes'
     : ['/get-involved', '/donate', '/volunteer', '/celebrate', '/zakat', '/leave-a-review'].includes(path) ? 'involved'
-    : ['/media', '/blog', '/events'].includes(path) || path.startsWith('/blog/') || path.startsWith('/events/') ? 'media'
+    : ['/blog', '/events'].includes(path) || path.startsWith('/blog/') || path.startsWith('/events/') ? 'media'
     : null
   const topItem = (key, to, label) => {
     const active = openMenu === key || activeSection === key
@@ -156,7 +156,7 @@ export function Header({ topBarH = 40 }) {
             {topItem('programmes', '/programmes', en ? 'What we do' : 'আমরা যা করি')}
             {link('/find-blood', en ? 'Find Blood' : 'রক্ত খুঁজুন')}
             {topItem('involved', '/get-involved', en ? 'Get Involved' : 'যুক্ত হোন')}
-            {topItem('media', '/media', en ? 'Media' : 'মিডিয়া')}
+            {topItem('media', '/blog', en ? 'Media' : 'মিডিয়া')}
             {link('/contact', u.contact)}
           </div>
         </nav>
@@ -169,7 +169,7 @@ export function Header({ topBarH = 40 }) {
       <div id="mobile-menu" className={`mobile-menu ${mobile ? 'open' : ''}`}>
         <div style={{ display: 'flex', gap: 10 }}><a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a></div>
         <div style={{ marginTop: 10 }}><button onClick={() => { setLang(lang === 'en' ? 'bn' : 'en') }}>{lang === 'en' ? 'বাংলা' : 'English'}</button></div>
-        {[['/', u.home], ['/about', u.about], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/media', en ? 'Media' : 'মিডিয়া'], ['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/sdgs', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন'], ['/transparency', u.transparency], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
+        {[['/', u.home], ['/about', u.about], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/sdgs', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন'], ['/transparency', u.transparency], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #e3e8f2', fontSize: 13, color: '#5b6478', textAlign: 'center' }}><div className="social-row" style={{ justifyContent: 'center' }}>{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div><p style={{ marginTop: 12 }}>{REGISTRATION}</p></div>
       </div>
       </div>
@@ -182,7 +182,7 @@ export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   return <footer className="site"><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
-    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/media')}>{en ? 'Media' : 'মিডিয়া'}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
+    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
     <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
     <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
     <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
