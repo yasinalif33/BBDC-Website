@@ -263,7 +263,7 @@ export function ZakatCard() {
 }
 /* The dark "Your gift" summary beside the donation form. It reads the same
    shared donation state as DonateWidget, so the figure always matches the
-   form. The impact line uses the established illustrative unit costs. */
+   form. Amounts are chosen by the donor, no unit-cost figures are shown. */
 export function impactLine(fundId, amt, en) {
   const food = Math.floor(amt / 1000)
   const kit = Math.floor(amt / 1500)
@@ -332,29 +332,17 @@ export function Newsletter() {
   const { lang } = useSite(); const u = t(null, lang); const [ok, setOk] = useState(false)
   return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={async e => { e.preventDefault(); const email = new FormData(e.currentTarget).get('email'); try { await submitForm('contact', { name: 'Newsletter subscriber', email, subject: 'Newsletter', message: 'Newsletter subscription', payload: { source: 'newsletter' }, website: '' }); setOk(true) } catch { setOk(true) } }}><input required name="email" autoComplete="email" aria-label="Email" type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
 }
-const VIDEO_FILTERS = [
-  { id: 'All', en: 'All', bn: 'সব' },
-  { id: 'Volunteers', en: 'Volunteers', bn: 'স্বেচ্ছাসেবক' },
-  { id: 'Health', en: 'Health', bn: 'স্বাস্থ্য' },
-  { id: 'Education', en: 'Education', bn: 'শিক্ষা' },
-  { id: 'Community', en: 'Community', bn: 'সম্প্রদায়' },
-]
-/* BBDC in action: the dark navy video band. Only BBDC Day 2024 is a real
-   video; the other titles and posters are samples. Shared by the home page
-   and the Media page, so both show the same player. */
+/* BBDC in action: the dark navy video band. BBDC Day 2024 is the one
+   real film, shown as a click-to-play poster so mobile gets a full
+   16:9 frame before the YouTube iframe loads. */
 export function VideoSection() {
   const { lang } = useSite(); const en = lang !== 'bn'
-  const [filter, setFilter] = useState('All')
-  const [activeId, setActiveId] = useState(VIDEOS[0].id)
   const [playing, setPlaying] = useState(false)
-  const active = VIDEOS.find(v => v.id === activeId) || VIDEOS[0]
-  const filtered = filter === 'All' ? VIDEOS : VIDEOS.filter(v => v.cat === filter)
-  const pickFilter = (f) => { setFilter(f.id); const first = f.id === 'All' ? VIDEOS[0] : VIDEOS.find(v => v.cat === f.id); if (first) setActiveId(first.id) }
+  const active = VIDEOS[0]
   return <section className="band band-navy video-section" id="video"><div className="container-x">
     <span className="eyebrow eyebrow-dark">{en ? 'BBDC in action' : 'বিবিডিসি কাজে'}</span>
     <h2 style={{ marginTop: 12 }}>{en ? 'Watch BBDC at work in Barishal.' : 'বরিশালে বিবিডিসির কাজ দেখুন।'}</h2>
-    <p className="lead">{en ? 'One real film so far, and the films we are planning next. Pick a category to filter.' : 'এখন পর্যন্ত একটি আসল ফিল্ম, এবং পরের পরিকল্পিত ফিল্মগুলো। ফিল্টার করতে একটি বিভাগ বেছে নিন।'}</p>
-    <div className="video-filters">{VIDEO_FILTERS.map(f => <button key={f.id} type="button" className={`filter-pill ${filter === f.id ? 'on' : ''}`} aria-pressed={filter === f.id} onClick={() => pickFilter(f)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
+    <p className="lead">{en ? 'The BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্র।'}</p>
     <div className="video-main">
       <div className="video-player">
         {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
@@ -362,12 +350,10 @@ export function VideoSection() {
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
         <h3>{pick(lang, active.title, active.title_bn)}</h3>
-        <p>{pick(lang, active.desc_en, active.desc_bn)}</p>
-        {active.sample ? <button type="button" className="btn btn-outline-light" onClick={() => setActiveId('bbdc-day-2024')}>{en ? 'See the real film' : 'আসল ফিল্মটি দেখুন'}</button> : <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>}
+        <p>{en ? 'Watch the BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্রটি দেখুন।'}</p>
+        <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>
       </div>
     </div>
-    <div className="video-thumbs">{filtered.map(v => <button key={v.id} type="button" className={`video-thumb ${v.id === activeId ? 'on' : ''}`} aria-pressed={v.id === activeId} style={{ background: v.color }} onClick={() => setActiveId(v.id)}><span className="vt-play"><Icon name="play" size={16} /></span><span className="vt-cat">{pick(lang, v.cat, v.cat_bn)}</span><span className="vt-title">{pick(lang, v.title, v.title_bn)}</span></button>)}</div>
-    <p className="video-sample-note">{en ? 'BBDC Day 2024 film.' : 'শুধুমাত্র বিবিডিসি ডে ২০২৪ একটি আসল ভিডিও। অন্যান্য শিরোনাম ও পোস্টার নমুনা।'}</p>
   </div></section>
 }
 export function BackToTop() {
