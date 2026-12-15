@@ -54,3 +54,9 @@ export function getPublicStats() { return request('/public/stats') }
 export function getPublicMedia() { return request('/public/media') }
 export function getPublicBoard() { return request('/public/board') }
 export function getPublicFunds() { return request('/public/funds') }
+
+
+export function normalizeProgramme(item) {
+  return { slug: item.slug, icon: item.metadata?.icon || 'heart', fund: item.metadata?.fund || 'general', tag: item.metadata?.tag || 'BBDC', en: item.titleEn, bn: item.titleBn, desc_en: item.excerptEn, desc_bn: item.excerptBn, body_en: (item.bodyEn || '').split(/\n\n+/).filter(Boolean), body_bn: (item.bodyBn || '').split(/\n\n+/).filter(Boolean), img: item.imageUrl }
+}
+export async function getProgrammes() { const data = await getPublishedContent('programme'); return (data.items || []).map(normalizeProgramme) }
