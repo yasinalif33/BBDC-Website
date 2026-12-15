@@ -61,6 +61,7 @@ export function Header({ topBarH = 40 }) {
   const { lang, setLang } = useSite()
   const u = t(null, lang)
   const [mobile, setMobile] = useState(false)
+  const [mobileSub, setMobileSub] = useState(null)
   const [stuck, setStuck] = useState(false)
   const [openMenu, setOpenMenu] = useState(null)
   useEffect(() => {
@@ -169,7 +170,10 @@ export function Header({ topBarH = 40 }) {
       <div id="mobile-menu" className={`mobile-menu ${mobile ? 'open' : ''}`}>
         <div style={{ display: 'flex', gap: 10 }}><a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a></div>
         <div style={{ marginTop: 10 }}><button onClick={() => { setLang(lang === 'en' ? 'bn' : 'en') }}>{lang === 'en' ? 'বাংলা' : 'English'}</button></div>
-        {[['/', u.home], ['/about', u.about], ['/how-we-work', en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'], ['/where-we-work', en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'], ['/impact', en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'], ['/programmes', en ? 'What we do' : 'আমরা যা করি'], ['/campaigns', u.campaigns], ['/find-blood', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'], ['/get-involved', en ? 'Ways to Help' : 'সাহায্যের উপায়'], ['/volunteer', u.volunteer], ['/donate', u.donate], ['/celebrate', u.celebrate], ['/zakat', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'], ['/blog', u.blog], ['/events', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'], ['/sdgs', en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'], ['/reports', en ? 'Our Reports' : 'আমাদের প্রতিবেদন'], ['/transparency', u.transparency], ['/leave-a-review', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'], ['/contact', u.contact]].map(([to, l]) => <a key={to} href={hrefFor(to)}>{l}</a>)}
+        <a href={hrefFor('/')}>{u.home}</a>
+        {[['about', u.about], ['programmes', en ? 'What we do' : 'আমরা যা করি'], ['involved', en ? 'Get Involved' : 'যুক্ত হোন'], ['media', en ? 'Media' : 'মিডিয়া']].map(([key, label]) => { const m = MENUS[key]; const links = m.kind === 'focus' ? [...m.focus, ...m.explore] : m.cols.flat(); const open = mobileSub === key; return <div key={key} className="mobile-submenu"><button type="button" className="mobile-submenu-toggle" aria-expanded={open} onClick={() => setMobileSub(open ? null : key)}><span>{label}</span><Icon name="chev" size={16} /></button>{open && <div className="mobile-submenu-links"><a href={hrefFor(m.overview)}>{en ? 'Overview' : 'সংক্ষেপে'}</a>{links.map(l => <a key={l.to} href={hrefFor(l.to)}>{l.title}</a>)}</div>}</div> })}
+        <a href={hrefFor('/find-blood')}>{en ? 'Find Blood' : 'রক্ত খুঁজুন'}</a>
+        <a href={hrefFor('/contact')}>{u.contact}</a>
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #e3e8f2', fontSize: 13, color: '#5b6478', textAlign: 'center' }}><div className="social-row" style={{ justifyContent: 'center' }}>{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div><p style={{ marginTop: 12 }}>{REGISTRATION}</p></div>
       </div>
       </div>
@@ -342,6 +346,7 @@ export function VideoSection() {
   const { lang } = useSite(); const en = lang !== 'bn'
   const [filter, setFilter] = useState('All')
   const [activeId, setActiveId] = useState(VIDEOS[0].id)
+  const [playing, setPlaying] = useState(false)
   const active = VIDEOS.find(v => v.id === activeId) || VIDEOS[0]
   const filtered = filter === 'All' ? VIDEOS : VIDEOS.filter(v => v.cat === filter)
   const pickFilter = (f) => { setFilter(f.id); const first = f.id === 'All' ? VIDEOS[0] : VIDEOS.find(v => v.cat === f.id); if (first) setActiveId(first.id) }
@@ -352,12 +357,7 @@ export function VideoSection() {
     <div className="video-filters">{VIDEO_FILTERS.map(f => <button key={f.id} type="button" className={`filter-pill ${filter === f.id ? 'on' : ''}`} aria-pressed={filter === f.id} onClick={() => pickFilter(f)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
     <div className="video-main">
       <div className="video-player">
-        {active.sample ? <div className="video-poster" style={{ background: active.color }}>
-          <span className="film-play"><Icon name="play" size={26} /></span>
-          <h3 style={{ color: '#fff', fontSize: 24, margin: 0 }}>{pick(lang, active.title, active.title_bn)}</h3>
-          <p>{pick(lang, active.desc_en, active.desc_bn)}</p>
-          <span className="sample-badge">{en ? 'Sample' : 'নমুনা'}</span>
-        </div> : <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${VIDEO_ID}`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />}
+        {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
       </div>
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
