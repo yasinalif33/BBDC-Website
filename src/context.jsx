@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { getPublicSettings } from './api.js'
 import { EMPTY_MENU_CONFIG, normalizeMenuConfig } from './menus.js'
+import { paymentModeFromSettings } from './payment.js'
 const Ctx = createContext(null)
 const MENU_CACHE_KEY = 'bbdc-website-menus'
 function cachedMenuConfig() {
@@ -21,6 +22,7 @@ export function SiteProvider({ children }) {
   // Website menus overlay from Admin. Cached config applies immediately;
   // a fresh copy is fetched once per page load. Any failure keeps defaults.
   const [menuConfig, setMenuConfig] = useState(() => cachedMenuConfig() || EMPTY_MENU_CONFIG)
+  const [paymentMode, setPaymentMode] = useState('unknown')
   const [menuReady, setMenuReady] = useState(() => !!cachedMenuConfig())
   useEffect(() => { localStorage.setItem('bbdc-lang', lang); document.documentElement.lang = lang === 'bn' ? 'bn' : 'en' }, [lang])
   useEffect(() => {
@@ -30,13 +32,14 @@ export function SiteProvider({ children }) {
       .then((data) => {
         const config = normalizeMenuConfig(data?.settings?.['website.menus'])
         setMenuConfig(config)
+        setPaymentMode(paymentModeFromSettings(data?.settings))
         try { sessionStorage.setItem(MENU_CACHE_KEY, JSON.stringify(config)) } catch {}
       })
       .catch(() => {})
       .finally(() => { clearTimeout(timer); setMenuReady(true) })
     return () => { clearTimeout(timer); controller.abort() }
   }, [])
-  return <Ctx.Provider value={{ lang, setLang, donateFund, setDonateFund, donateAmount, setDonateAmount, donateCustom, setDonateCustom, donateType, setDonateType, donatePay, setDonatePay, menuConfig, menuReady }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ lang, setLang, donateFund, setDonateFund, donateAmount, setDonateAmount, donateCustom, setDonateCustom, donateType, setDonateType, donatePay, setDonatePay, menuConfig, menuReady, paymentMode }}>{children}</Ctx.Provider>
 }
 export function useSite() { return useContext(Ctx) }
 export function pick(lang, en, bn) { return lang === 'bn' && bn ? bn : en }
