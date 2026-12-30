@@ -107,9 +107,9 @@ export const FUNDS = [
   { id: 'celebrate', icon: 'sun', en: 'Celebrate With BBDC', bn: 'বিবিডিসির সঙ্গে উদযাপন', desc_en: 'Turn a special day into support for a family.', desc_bn: 'একটি বিশেষ দিনকে একটি পরিবারের সহায়তায় পরিণত করুন।' },
 ]
 
-/* Separate donation category pages, matching the seven donation products
-   on the current WordPress site. Each page submits to its mapped backend
-   fund. Legacy WooCommerce slugs stay as aliases. */
+/* Separate donation category pages, one per giving category. Each page
+   submits to its mapped fund. The older product slugs stay as aliases so
+   existing links keep working. */
 export const DONATION_PAGES = [
   {
     slug: 'general-welfare', legacy: 'bbdc-d-1', fund: 'general', icon: 'heart', img: IMG.general,
@@ -188,7 +188,7 @@ export function donationPageForFund(fundId) {
 export const PROGRAMMES = [
   { slug: 'health-camps', icon: 'heart', fund: 'health', en: 'Health Camps', bn: 'স্বাস্থ্য ক্যাম্প', img: IMG.health, tag: 'Health', desc_en: 'Free health camps and awareness sessions in schools and neighbourhoods.', desc_bn: 'স্কুল ও মহল্লায় বিনামূল্যে স্বাস্থ্য ক্যাম্প ও সচেতনতা সেশন।', body_en: ['Health camps bring basic checks and honest health information to people who cannot easily reach a clinic.', 'Recent BBDC work includes school health camps and adolescent health and child-marriage prevention sessions.'], body_bn: ['স্বাস্থ্য ক্যাম্প সহজে ক্লিনিকে যেতে না পারা মানুষের কাছে মৌলিক পরীক্ষা ও সঠিক স্বাস্থ্য তথ্য পৌঁছে দেয়।', 'বিবিডিসির সাম্প্রতিক কাজের মধ্যে রয়েছে স্কুল স্বাস্থ্য ক্যাম্প এবং কৈশোর স্বাস্থ্য ও বাল্যবিবাহ প্রতিরোধ সেশন।'] },
   { slug: 'education', icon: 'book', fund: 'education', en: 'Education', bn: 'শিক্ষা', img: IMG.education, tag: 'Education', desc_en: 'School support, learning materials and awareness programmes that keep children learning.', desc_bn: 'স্কুল সহায়তা, শিক্ষা উপকরণ ও সচেতনতা কর্মসূচি যা শিশুদের পড়াশোনায় ধরে রাখে।', body_en: ['Education work covers school kits, classroom awareness sessions and programmes that help children stay in school.', 'Your gift to this fund supports learning materials and school-based activities in Barishal.'], body_bn: ['শিক্ষা কার্যক্রমে রয়েছে স্কুল কিট, শ্রেণিকক্ষে সচেতনতা সেশন এবং শিশুদের স্কুলে ধরে রাখার কর্মসূচি।', 'এই তহবিলে আপনার দান বরিশালে শিক্ষা উপকরণ ও স্কুলভিত্তিক কার্যক্রমে সহায়তা করে।'] },
-  { slug: 'food-relief', icon: 'food', fund: 'food', en: 'Food & Relief', bn: 'খাদ্য ও ত্রাণ', img: IMG.food, tag: 'Food', desc_en: 'Food packs and emergency relief for families facing hardship, including Eid and Ramadan giving.', desc_bn: 'কষ্টে থাকা পরিবারের জন্য খাদ্য প্যাক ও জরুরি ত্রাণ, ঈদ ও রমজানের দানসহ।', body_en: ['Food and relief work supports families in hardship with food packs and essentials, and runs seasonal giving such as Eid-er Hashi.', 'Donations to this programme are recorded in the BBDC backend.'], body_bn: ['খাদ্য ও ত্রাণ কার্যক্রম কষ্টে থাকা পরিবারকে খাদ্য প্যাক ও প্রয়োজনীয় সামগ্রী দেয় এবং ঈদের হাসির মতো মৌসুমি দান পরিচালনা করে।', 'এই কর্মসূচিতে অনুদান বিবিডিসি ব্যাকএন্ডে রেকর্ড করা হয়।'] },
+  { slug: 'food-relief', icon: 'food', fund: 'food', en: 'Food & Relief', bn: 'খাদ্য ও ত্রাণ', img: IMG.food, tag: 'Food', desc_en: 'Food packs and emergency relief for families facing hardship, including Eid and Ramadan giving.', desc_bn: 'কষ্টে থাকা পরিবারের জন্য খাদ্য প্যাক ও জরুরি ত্রাণ, ঈদ ও রমজানের দানসহ।', body_en: ['Food and relief work supports families in hardship with food packs and essentials, and runs seasonal giving such as Eid-er Hashi.', 'Donations to this programme are recorded under the Food and Relief fund.'], body_bn: ['খাদ্য ও ত্রাণ কার্যক্রম কষ্টে থাকা পরিবারকে খাদ্য প্যাক ও প্রয়োজনীয় সামগ্রী দেয় এবং ঈদের হাসির মতো মৌসুমি দান পরিচালনা করে।', 'এই কর্মসূচিতে অনুদান খাদ্য ও ত্রাণ তহবিলে রেকর্ড করা হয়।'] },
   { slug: 'livelihoods', icon: 'hand', fund: 'livelihood', en: 'Livelihoods', bn: 'জীবিকা', img: IMG.livelihood, tag: 'Livelihoods', desc_en: 'Sewing machines and self-reliance support that help people earn with dignity.', desc_bn: 'সেলাই মেশিন ও স্বনির্ভরতা সহায়তা যা মানুষকে মর্যাদার সঙ্গে উপার্জনে সাহায্য করে।', body_en: ['A sewing machine is not just a machine, it can be a small business. BBDC has supported people, including Shahnaz Begum, with sewing machines so they can earn for their families.', 'Livelihood support focuses on practical, lasting help rather than one-off gifts.'], body_bn: ['সেলাই মেশিন শুধু একটি যন্ত্র নয়, এটি একটি ছোট ব্যবসা হতে পারে। বিবিডিসি শাহনাজ বেগমসহ অনেককে সেলাই মেশিন দিয়ে পরিবারের জন্য উপার্জনে সাহায্য করেছে।', 'জীবিকা সহায়তা একবারের উপহারের বদলে ব্যবহারিক ও দীর্ঘস্থায়ী সাহায্যে মনোযোগ দেয়।'] },
   { slug: 'climate-environment', icon: 'leaf', en: 'Climate & Environment', bn: 'জলবায়ু ও পরিবেশ', img: IMG.climate, tag: 'Environment', desc_en: 'Cleanliness drives, tree planting and climate awareness in Barishal neighbourhoods.', desc_bn: 'বরিশালের মহল্লায় পরিচ্ছন্নতা অভিযান, বৃক্ষরোপণ ও জলবায়ু সচেতনতা।', body_en: ['Climate and environment work includes neighbourhood cleanliness campaigns, such as the Mohammadpur cleanliness drives, and awareness about a cleaner, safer local environment.'], body_bn: ['জলবায়ু ও পরিবেশ কার্যক্রমে রয়েছে মহল্লা পরিচ্ছন্নতা অভিযান, যেমন মোহাম্মদপুর পরিচ্ছন্নতা কর্মসূচি, এবং পরিচ্ছন্ন পরিবেশ নিয়ে সচেতনতা।'] },
   { slug: 'disaster-response', icon: 'shield', en: 'Disaster Response', bn: 'দুর্যোগ সাড়া', img: IMG.disaster, tag: 'Disaster', desc_en: 'Rapid help for families affected by floods, storms and other emergencies.', desc_bn: 'বন্যা, ঝড় ও অন্যান্য জরুরি পরিস্থিতিতে ক্ষতিগ্রস্ত পরিবারের জন্য দ্রুত সহায়তা।', body_en: ['When disaster strikes, volunteers move food, essentials and information to affected families as quickly as local conditions allow.', 'Emergency Relief is the open campaign for this work.'], body_bn: ['দুর্যোগের সময় স্বেচ্ছাসেবকরা ক্ষতিগ্রস্ত পরিবারের কাছে যত দ্রুত সম্ভব খাদ্য, প্রয়োজনীয় সামগ্রী ও তথ্য পৌঁছে দেন।', 'জরুরি ত্রাণ এই কাজের চলমান প্রচারণা।'] },
@@ -197,8 +197,8 @@ export const PROGRAMMES = [
 export const CAMPAIGNS = []
 export const STORIES = []
 export const UI = {
-  en: { home: 'Home', about: 'About', programmes: 'Programmes', campaigns: 'Campaigns', blog: 'Blog', getInvolved: 'Get Involved', more: 'More', ourWork: 'Our Work', volunteer: 'Volunteer', celebrate: 'Celebrate With BBDC', transparency: 'Transparency', contact: 'Contact', donate: 'Donate', join: 'Join', donateNow: 'Donate Now', learnMore: 'Learn More', explore: 'Explore programmes', trustLine: 'Volunteer-led in Barishal since 2012. Every fund you choose is shown before you give.', illustrative: 'BBDC backend data', paymentNote: 'Staging test payment is connected through PayStation sandbox. Live payment activates after BBDC approval and production credentials.', whatsappAlerts: 'Talk to BBDC on WhatsApp', beforeGive: 'Before you give', chooseGive: 'Choose how you want to give', latest: 'Latest from the blog', campaignsTitle: 'Campaigns', programmesTitle: 'What we do', footerNote: 'Beyond Boundaries for Development and Change, Barishal, Bangladesh.' },
-  bn: { home: 'হোম', about: 'আমাদের সম্পর্কে', programmes: 'কর্মসূচি', campaigns: 'প্রচারণা', blog: 'ব্লগ', getInvolved: 'যুক্ত হোন', more: 'আরও', ourWork: 'আমাদের কাজ', volunteer: 'স্বেচ্ছাসেবক', celebrate: 'বিবিডিসির সঙ্গে উদযাপন', transparency: 'স্বচ্ছতা', contact: 'যোগাযোগ', donate: 'দান করুন', join: 'যোগ দিন', donateNow: 'এখনই দান করুন', learnMore: 'আরও জানুন', explore: 'কর্মসূচি দেখুন', trustLine: '২০১২ সাল থেকে বরিশালে স্বেচ্ছাসেবকদের নেতৃত্বে। আপনি যে তহবিল বেছে নেবেন, তা দেওয়ার আগেই দেখানো হয়।', illustrative: 'বিবিডিসি ব্যাকএন্ড ডেটা', paymentNote: 'PayStation sandbox দিয়ে স্টেজিং টেস্ট পেমেন্ট যুক্ত আছে। বিবিডিসির অনুমোদন ও প্রোডাকশন ক্রেডেনশিয়ালের পর লাইভ পেমেন্ট চালু হবে।', whatsappAlerts: 'হোয়াটসঅ্যাপে বিবিডিসির সঙ্গে কথা বলুন', beforeGive: 'দেওয়ার আগে', chooseGive: 'আপনি কীভাবে দিতে চান তা বেছে নিন', latest: 'ব্লগের সর্বশেষ', campaignsTitle: 'প্রচারণা', programmesTitle: 'আমরা যা করি', footerNote: 'বিয়ন্ড বাউন্ডারিজ ফর ডেভেলপমেন্ট অ্যান্ড চেঞ্জ, বরিশাল, বাংলাদেশ।' },
+  en: { home: 'Home', about: 'About', programmes: 'Programmes', campaigns: 'Campaigns', blog: 'Blog', getInvolved: 'Get Involved', more: 'More', ourWork: 'Our Work', volunteer: 'Volunteer', celebrate: 'Celebrate With BBDC', transparency: 'Transparency', contact: 'Contact', donate: 'Donate', join: 'Join', donateNow: 'Donate Now', learnMore: 'Learn More', explore: 'Explore programmes', trustLine: 'Volunteer-led in Barishal since 2012. Every fund you choose is shown before you give.', recordsLabel: 'BBDC records', paymentNote: 'Secure payment through PayStation. You will be redirected to complete your payment, and BBDC confirms your gift once the payment is verified.', whatsappAlerts: 'Talk to BBDC on WhatsApp', beforeGive: 'Before you give', chooseGive: 'Choose how you want to give', latest: 'Latest from the blog', campaignsTitle: 'Campaigns', programmesTitle: 'What we do', footerNote: 'Beyond Boundaries for Development and Change, Barishal, Bangladesh.' },
+  bn: { home: 'হোম', about: 'আমাদের সম্পর্কে', programmes: 'কর্মসূচি', campaigns: 'প্রচারণা', blog: 'ব্লগ', getInvolved: 'যুক্ত হোন', more: 'আরও', ourWork: 'আমাদের কাজ', volunteer: 'স্বেচ্ছাসেবক', celebrate: 'বিবিডিসির সঙ্গে উদযাপন', transparency: 'স্বচ্ছতা', contact: 'যোগাযোগ', donate: 'দান করুন', join: 'যোগ দিন', donateNow: 'এখনই দান করুন', learnMore: 'আরও জানুন', explore: 'কর্মসূচি দেখুন', trustLine: '২০১২ সাল থেকে বরিশালে স্বেচ্ছাসেবকদের নেতৃত্বে। আপনি যে তহবিল বেছে নেবেন, তা দেওয়ার আগেই দেখানো হয়।', recordsLabel: 'বিবিডিসির রেকর্ড', paymentNote: 'PayStation দিয়ে নিরাপদ পেমেন্ট। পেমেন্ট সম্পন্ন করতে আপনাকে পেমেন্ট পাতায় নেওয়া হবে, এবং পেমেন্ট যাচাই হলে বিবিডিসি আপনার উপহার নিশ্চিত করবে।', whatsappAlerts: 'হোয়াটসঅ্যাপে বিবিডিসির সঙ্গে কথা বলুন', beforeGive: 'দেওয়ার আগে', chooseGive: 'আপনি কীভাবে দিতে চান তা বেছে নিন', latest: 'ব্লগের সর্বশেষ', campaignsTitle: 'প্রচারণা', programmesTitle: 'আমরা যা করি', footerNote: 'বিয়ন্ড বাউন্ডারিজ ফর ডেভেলপমেন্ট অ্যান্ড চেঞ্জ, বরিশাল, বাংলাদেশ।' },
 }
 
 export const VIDEO_ID = 'HEW9Y4mWvW0'
@@ -206,13 +206,10 @@ export const VIDEOS = [{ id: 'bbdc-day-2024', title: 'BBDC Day 2024', title_bn: 
 export const TESTIMONIALS = []
 export const NEWS = []
 
-/* Events: BBDC Day 2024 is real (the 12-year celebration, with the video).
-   The other events are placeholders, marked sample, to be replaced with
-   BBDC's real upcoming events. */
+/* Events come from BBDC records; nothing is hard-coded here. */
 export const EVENTS = []
 
-/* Reports: placeholders, to be replaced with BBDC's real published reports
-   and their download links. */
+/* Reports come from BBDC records; nothing is hard-coded here. */
 export const REPORTS = []
 
 /* The 17 UN Sustainable Development Goals. BBDC contributes directly to the
@@ -237,8 +234,7 @@ export const SDGS = [
   { n: 17, en: 'Partnerships for the Goals', bn: 'লক্ষ্য অর্জনে অংশীদারিত্ব', color: '#b42318', prog: null, prog_en: null },
 ]
 
-/* Find a Blood Donor: sample donor listings, clearly marked. No real names
-   or phone numbers are shown. Real donor listings will replace these.
-   Contact goes through BBDC, not directly to a donor. */
+/* Find a Blood Donor: donor search is served from BBDC records with
+   donor consent. Contact goes through BBDC, not directly to a donor. */
 export const DONORS = []
 export const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
