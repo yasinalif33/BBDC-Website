@@ -94,7 +94,7 @@ export function PostDetail({ slug }) {
   useEffect(() => { if (!slug) { setApiChecked(true); return } let active = true; getPublishedPost(slug).then(data => { if (active) setApiPost(data.item || null) }).catch(() => {}).finally(() => { if (active) setApiChecked(true) }); return () => { active = false } }, [slug])
   if (!apiPost) return <div className="section gsap-item"><h1>{apiChecked ? (en ? 'Post not found' : 'পোস্ট পাওয়া যায়নি') : (en ? 'Loading...' : 'লোড হচ্ছে...')}</h1><a className="text-link" href={hrefFor('/blog')}>{u.blog}</a></div>
   const title = pick(lang, apiPost.titleEn, apiPost.titleBn); const body = pick(lang, apiPost.bodyEn, apiPost.bodyBn) || ''
-  return <div className="section gsap-item"><div className="detail-meta"><a href={hrefFor('/blog')}>← {u.blog}</a><span className="tag">BBDC</span></div><h1>{title}</h1>{apiPost.imageUrl && <SmartImage src={apiPost.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}<div className="split"><div>{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><ShareComment post={apiPost} title={title} en={en} /></aside></div></div>
+  return <div className="section gsap-item"><div className="detail-meta"><a href={hrefFor('/blog')}>← {u.blog}</a></div><h1>{title}</h1>{apiPost.imageUrl && <SmartImage src={apiPost.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}<div className="split"><div>{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><ShareComment post={apiPost} title={title} en={en} /></aside></div></div>
 }
 
 function ShareComment({ post, title, en }) {
