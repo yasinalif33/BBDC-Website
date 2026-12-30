@@ -341,7 +341,7 @@ const CAMP_COLORS = [
 export function ProgCard({ p, i = 0, color }) {
   const { lang } = useSite()
   const c = color || PROG_COLORS[i % PROG_COLORS.length]
-  return <div className="prog-card" style={{ background: c.bg }}><div className="prog-icon" style={{ color: c.icon || c.fg }}><Icon name={p.icon} size={32} /></div><div className="prog-body"><span className="prog-tagline" style={{ color: c.fg }}>{p.tag} · Barishal</span><h3>{pick(lang, p.en, p.bn)}</h3><p>{pick(lang, p.desc_en, p.desc_bn)}</p><a className="support-link" href={hrefFor(`/programmes/${p.slug}`)}>{lang === 'bn' ? 'এই ক্ষেত্রের প্রচারণা' : 'Campaigns for this area'} <Icon name="arrow" size={16} /></a></div></div>
+  return <div className="prog-card" style={{ background: c.bg }}>{p.img && <div className="prog-card-img"><SmartImage src={p.img} alt={pick(lang, p.en, p.bn)} /></div>}<div className="prog-icon" style={{ color: c.icon || c.fg }}><Icon name={p.icon} size={32} /></div><div className="prog-body"><span className="prog-tagline" style={{ color: c.fg }}>{p.tag} · Barishal</span><h3>{pick(lang, p.en, p.bn)}</h3><p>{pick(lang, p.desc_en, p.desc_bn)}</p><a className="support-link" href={hrefFor(`/programmes/${p.slug}`)}>{lang === 'bn' ? 'এই ক্ষেত্রের প্রচারণা' : 'Campaigns for this area'} <Icon name="arrow" size={16} /></a></div></div>
 }
 /* Campaign card: gradient top panel with a Running pill and icon, body with a
    fund tag, a title linking to the detail page, compact progress and a
