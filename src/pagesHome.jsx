@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, DONATION_PAGES, REGISTRATION, IMG } from './data.js'
 import { getProgrammes, getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
-import { Icon, DonateWidget, DonateSummary, ZakatCard, MobileAlerts, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
+import { Icon, DonateWidget, DonateSummary, ZakatCard, WhatsAppCTA, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
 import { hrefFor } from './site.js'
 
 const AREA_COLORS = [
@@ -71,6 +71,6 @@ export function Home() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}><DonateSummary onDonate={() => setSubmitSignal(s => s + 1)} /><ZakatCard /></div>
     </div></div></section>
 
-    <section className="band band-white"><div className="container-x"><MobileAlerts /></div></section>
+    <section className="band band-white"><div className="container-x"><WhatsAppCTA /></div></section>
   </>
 }
