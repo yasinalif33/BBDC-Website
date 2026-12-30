@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, donationPageForFund } from './data.js'
+import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, BLOOD_GROUPS, donationPageForFund } from './data.js'
 import { hrefFor, currentPath } from './site.js'
 import { getPublishedContent, initiateDonation, submitForm } from './api.js'
 
@@ -293,7 +293,7 @@ export function DonateSummary({ onDonate, categoryLabel }) {
   </div>
 }
 const PROG_COLORS = [
-  { bg: '#fde8e4', fg: '#b42318' },
+  { bg: '#fbe4e6', fg: '#b42318' },
   { bg: '#dce8fb', fg: '#1d4ed8' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
@@ -336,9 +336,50 @@ export function PartnersCarousel() {
   const tiles = [...partners, ...partners]
   return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" referrerPolicy="no-referrer" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
 }
-export function Newsletter() {
-  const { lang } = useSite(); const u = t(null, lang); const [ok, setOk] = useState(false)
-  return <div className="newsletter-strip"><div><h2>{u.newsletter}</h2><p className="lead">{lang === 'bn' ? 'আপনার সহায়তা যাদের কাছে পৌঁছায়, তাদের নিয়ে একটি ছোট ইমেইল। স্প্যাম নয়, যেকোনো সময় বাতিল করা যাবে।' : 'One short email about the people your support reaches. No spam, unsubscribe anytime.'}</p></div>{ok ? <p className="ok">{u.subscribed}</p> : <form className="newsletter-form" onSubmit={async e => { e.preventDefault(); const email = new FormData(e.currentTarget).get('email'); try { await submitForm('contact', { name: 'Newsletter subscriber', email, subject: 'Newsletter', message: 'Newsletter subscription', payload: { source: 'newsletter' }, website: '' }); setOk(true) } catch { setOk(true) } }}><input required name="email" autoComplete="email" aria-label="Email" type="email" className="field" placeholder="Email" /><button className="btn btn-primary">{u.subscribe}</button></form>}</div>
+export function MobileAlerts() {
+  const { lang } = useSite(); const en = lang !== 'bn'
+  const [form, setForm] = useState({ name: '', phone: '', bloodGroup: '' })
+  const [state, setState] = useState('idle')
+  const [error, setError] = useState('')
+  async function onSubmit(e) {
+    e.preventDefault()
+    const phone = form.phone.replace(/[\s-]/g, '')
+    if (!/^01[3-9][0-9]{8}$/.test(phone)) {
+      setError(en ? 'Please enter a valid Bangladeshi mobile number, for example 01700000000.' : 'দয়া করে সঠিক বাংলাদেশি মোবাইল নম্বর দিন, যেমন 01700000000।')
+      return
+    }
+    setState('sending'); setError('')
+    try {
+      await submitForm('contact', {
+        name: form.name.trim() || 'Mobile alert signup',
+        phone,
+        subject: 'Mobile alert signup',
+        message: `Mobile alert signup${form.bloodGroup ? `, blood group ${form.bloodGroup}` : ''}. Consent to be contacted for urgent blood needs, volunteer calls and community drives.`,
+        payload: { source: 'mobile-alerts', bloodGroup: form.bloodGroup || null, consent: true },
+        website: '',
+      })
+      setState('done')
+    } catch {
+      setState('idle')
+      setError(en ? 'We could not save your number just now. Please try again, or message BBDC on Facebook.' : 'এখন আপনার নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন, অথবা ফেসবুকে বিবিডিসিকে মেসেজ করুন।')
+    }
+  }
+  return <div className="mobile-alert-strip">
+    <div className="mobile-alert-copy">
+      <span className="mobile-alert-kicker"><Icon name="phone" size={18} />{en ? 'Mobile alerts' : 'মোবাইল সতর্কবার্তা'}</span>
+      <h2>{en ? 'Blood request or volunteer call? Get alerts on your mobile' : 'রক্তের প্রয়োজন বা স্বেচ্ছাসেবক ডাক? মোবাইলে সতর্কবার্তা পান'}</h2>
+      <p className="lead">{en ? 'Share your mobile number and BBDC can contact you for urgent blood needs, volunteer calls and community drives in Barishal. No spam, only when help is really needed.' : 'আপনার মোবাইল নম্বর দিন, বরিশালে জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক ও কমিউনিটি ড্রাইভের জন্য বিবিডিসি আপনার সঙ্গে যোগাযোগ করতে পারবে। স্প্যাম নয়, শুধু সত্যিই সাহায্য দরকার হলে।'}</p>
+      <a className="mobile-alert-fb" href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer"><Icon name="facebook" size={18} />{en ? 'Follow or message BBDC on Facebook' : 'ফেসবুকে বিবিডিসিকে ফলো বা মেসেজ করুন'}</a>
+    </div>
+    {state === 'done' ? <p className="ok mobile-alert-ok" role="status"><b>{en ? 'Thank you.' : 'ধন্যবাদ।'}</b> {en ? 'Your mobile number is saved. The BBDC team will contact you when an urgent blood need, volunteer call or community drive matches.' : 'আপনার মোবাইল নম্বর সংরক্ষিত হয়েছে। জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক বা কমিউনিটি ড্রাইভ মিললে বিবিডিসি দল আপনার সঙ্গে যোগাযোগ করবে।'}</p> : <form className="mobile-alert-form" onSubmit={onSubmit} noValidate>
+      <label>{en ? 'Your name (optional)' : 'আপনার নাম (ঐচ্ছিক)'}<input name="name" autoComplete="name" className="field" placeholder={en ? 'Your name' : 'আপনার নাম'} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
+      <label>{en ? 'Mobile number' : 'মোবাইল নম্বর'} *<input required name="phone" autoComplete="tel" inputMode="tel" aria-label={en ? 'Mobile number' : 'মোবাইল নম্বর'} type="tel" className="field" placeholder="01700000000" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
+      <label>{en ? 'Blood group (optional)' : 'রক্তের গ্রুপ (ঐচ্ছিক)'}<select name="bloodGroup" className="field" value={form.bloodGroup} onChange={e => setForm({ ...form, bloodGroup: e.target.value })}><option value="">{en ? 'Select if you know it' : 'জানলে বেছে নিন'}</option>{BLOOD_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}</select></label>
+      {error && <p className="mobile-alert-error" role="alert">{error}</p>}
+      <button className="btn btn-primary" disabled={state === 'sending'}>{state === 'sending' ? (en ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (en ? 'Get mobile alerts' : 'মোবাইল সতর্কবার্তা পান')}</button>
+      <p className="mobile-alert-note">{en ? 'By submitting, you agree BBDC may call or message this number for urgent help requests.' : 'জমা দিলে আপনি সম্মত হচ্ছেন যে জরুরি সাহায্যের প্রয়োজনে বিবিডিসি এই নম্বরে কল বা মেসেজ করতে পারবে।'}</p>
+    </form>}
+  </div>
 }
 /* BBDC in action: the dark navy video band. BBDC Day 2024 is the one
    real film, shown as a click-to-play poster so mobile gets a full
