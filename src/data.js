@@ -1,5 +1,5 @@
 export const LOGO_URL = 'https://bbdc.org.bd/wp-content/uploads/2025/02/logo.png'
-export const REGISTRATION = 'Registration No: Bari – 1836/17'
+export const REGISTRATION = 'Registration No: Bari - 1836/17'
 export const SOCIALS = [
   { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/BBDCaid' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/bbdcaid/' },
@@ -39,6 +39,85 @@ export const FUNDS = [
   { id: 'zakat', icon: 'moon', en: 'Zakat', bn: 'যাকাত', desc_en: 'Your Zakat, given to those who need it most.', desc_bn: 'আপনার যাকাত, যাদের সবচেয়ে বেশি প্রয়োজন তাদের কাছে।' },
   { id: 'celebrate', icon: 'sun', en: 'Celebrate With BBDC', bn: 'বিবিডিসির সঙ্গে উদযাপন', desc_en: 'Turn a special day into support for a family.', desc_bn: 'একটি বিশেষ দিনকে একটি পরিবারের সহায়তায় পরিণত করুন।' },
 ]
+
+/* Separate donation category pages, matching the seven donation products
+   on the current WordPress site. Each page submits to its mapped backend
+   fund. Legacy WooCommerce slugs stay as aliases. */
+export const DONATION_PAGES = [
+  {
+    slug: 'general-welfare', legacy: 'bbdc-d-1', fund: 'general', icon: 'heart', img: IMG.hero,
+    en: 'General Welfare Fund', bn: 'সাধারণ কল্যাণ তহবিল',
+    desc_en: 'Support BBDC work where the need is greatest in Barishal.',
+    desc_bn: 'বরিশালে যেখানে সবচেয়ে বেশি প্রয়োজন, সেখানে বিবিডিসির কাজে সহায়তা করুন।',
+    body_en: 'The General Welfare Fund gives BBDC volunteers the flexibility to respond first and plan well. It supports urgent community needs and the everyday work that keeps health, education, food and livelihood programmes running.',
+    body_bn: 'সাধারণ কল্যাণ তহবিল বিবিডিসির স্বেচ্ছাসেবকদের আগে সাড়া দেওয়ার এবং ভালোভাবে পরিকল্পনা করার সুযোগ দেয়। এটি জরুরি সম্প্রদায়ের প্রয়োজন এবং স্বাস্থ্য, শিক্ষা, খাদ্য ও জীবিকা কর্মসূচি চালু রাখার দৈনন্দিন কাজে সহায়তা করে।',
+    bullets_en: ['Urgent help for families in hardship', 'Volunteer-led community work in Barishal', 'Support across BBDC programme areas'],
+    bullets_bn: ['কষ্টে থাকা পরিবারের জন্য জরুরি সহায়তা', 'বরিশালে স্বেচ্ছাসেবকদের সম্প্রদায়ের কাজ', 'বিবিডিসির সব কর্মসূচি ক্ষেত্রে সহায়তা'],
+  },
+  {
+    slug: 'humanitarian-ramadan', legacy: 'bbdc-d-2', fund: 'food', icon: 'moon', img: IMG.food,
+    en: 'Humanitarian Ramadan', bn: 'মানবিক রমজান',
+    desc_en: 'Help families observe Ramadan with food and dignity.',
+    desc_bn: 'পরিবারগুলোকে খাদ্য ও মর্যাদার সঙ্গে রমজান পালনে সাহায্য করুন।',
+    body_en: 'Humanitarian Ramadan supports food packs and essentials for families who struggle to arrange iftar and daily meals during the holy month. BBDC volunteers identify households locally and distribute support with care and respect.',
+    body_bn: 'মানবিক রমজান সেই পরিবারগুলোর জন্য খাদ্য প্যাক ও প্রয়োজনীয় সামগ্রীতে সহায়তা করে, যারা পবিত্র মাসে ইফতার ও দৈনন্দিন খাবার জোগাড় করতে কষ্ট পায়। বিবিডিসির স্বেচ্ছাসেবকরা স্থানীয়ভাবে পরিবার শনাক্ত করে যত্ন ও সম্মানের সঙ্গে সহায়তা পৌঁছে দেন।',
+    bullets_en: ['Ramadan food packs for families', 'Iftar essentials for households in hardship', 'Local volunteer distribution in Barishal'],
+    bullets_bn: ['পরিবারের জন্য রমজানের খাদ্য প্যাক', 'কষ্টে থাকা পরিবারের জন্য ইফতারের প্রয়োজনীয় সামগ্রী', 'বরিশালে স্থানীয় স্বেচ্ছাসেবকদের বিতরণ'],
+  },
+  {
+    slug: 'eid-joy', legacy: 'bbdc-d-3', fund: 'celebrate', icon: 'sun', img: IMG.celebrate,
+    en: 'Eid Joy', bn: 'ঈদ আনন্দ',
+    desc_en: 'Share the joy of Eid with children and families in Barishal.',
+    desc_bn: 'বরিশালের শিশু ও পরিবারের সঙ্গে ঈদের আনন্দ ভাগ করুন।',
+    body_en: 'Eid Joy helps children and families celebrate Eid with new clothes, food and small moments of happiness. Your gift supports BBDC seasonal giving, including Eid-er Hashi activities for families who would otherwise miss out.',
+    body_bn: 'ঈদ আনন্দ শিশু ও পরিবারকে নতুন পোশাক, খাদ্য ও ছোট ছোট আনন্দের মুহূর্ত নিয়ে ঈদ উদযাপনে সাহায্য করে। আপনার উপহার বিবিডিসির মৌসুমি দানে সহায়তা করে, যার মধ্যে রয়েছে সেই পরিবারগুলোর জন্য ঈদের হাসি কার্যক্রম, যারা অন্যথায় বঞ্চিত থাকত।',
+    bullets_en: ['Eid clothes and gifts for children', 'Festive food support for families', 'Seasonal giving through local volunteers'],
+    bullets_bn: ['শিশুদের জন্য ঈদের পোশাক ও উপহার', 'পরিবারের জন্য উৎসবের খাদ্য সহায়তা', 'স্থানীয় স্বেচ্ছাসেবকদের মাধ্যমে মৌসুমি দান'],
+  },
+  {
+    slug: 'research-development', legacy: 'bbdc-d-4', fund: 'general', icon: 'book', img: IMG.awareness,
+    en: 'Research and Development', bn: 'গবেষণা ও উন্নয়ন',
+    desc_en: 'Help BBDC learn, improve and design better community programmes.',
+    desc_bn: 'বিবিডিসিকে শিখতে, উন্নত হতে এবং ভালো সম্প্রদায়ের কর্মসূচি সাজাতে সাহায্য করুন।',
+    body_en: 'Research and Development support helps BBDC understand local needs, check what is working, train volunteers and improve future programmes. Better learning means every donation and every volunteer hour can do more good.',
+    body_bn: 'গবেষণা ও উন্নয়ন সহায়তা বিবিডিসিকে স্থানীয় প্রয়োজন বুঝতে, কোনটি কাজ করছে তা যাচাই করতে, স্বেচ্ছাসেবকদের প্রশিক্ষণ দিতে এবং ভবিষ্যতের কর্মসূচি উন্নত করতে সাহায্য করে। ভালো শেখা মানেই প্রতিটি অনুদান ও প্রতিটি স্বেচ্ছাসেবক ঘণ্টা আরও বেশি ভালো কাজে লাগতে পারে।',
+    bullets_en: ['Community needs assessment', 'Volunteer training and learning', 'Programme design and improvement'],
+    bullets_bn: ['সম্প্রদায়ের প্রয়োজন মূল্যায়ন', 'স্বেচ্ছাসেবক প্রশিক্ষণ ও শেখা', 'কর্মসূচি সাজানো ও উন্নয়ন'],
+  },
+  {
+    slug: 'healthcare-support', legacy: 'bbdc-d-5', fund: 'health', icon: 'shield', img: IMG.health,
+    en: 'Healthcare Support', bn: 'স্বাস্থ্যসেবা সহায়তা',
+    desc_en: 'Support free health camps, awareness and patient help.',
+    desc_bn: 'বিনামূল্যে স্বাস্থ্য ক্যাম্প, সচেতনতা ও রোগী সহায়তায় সহায়তা করুন।',
+    body_en: 'Healthcare Support funds free health camps, school and neighbourhood awareness sessions, and practical help for patients who cannot easily reach care. BBDC focuses on prevention, early information and respectful local support.',
+    body_bn: 'স্বাস্থ্যসেবা সহায়তা বিনামূল্যে স্বাস্থ্য ক্যাম্প, স্কুল ও মহল্লায় সচেতনতা সেশন এবং সহজে চিকিৎসা পেতে না পারা রোগীদের ব্যবহারিক সহায়তায় অর্থ দেয়। বিবিডিসি প্রতিরোধ, আগাম তথ্য এবং সম্মানজনক স্থানীয় সহায়তায় মনোযোগ দেয়।',
+    bullets_en: ['Free health camps in Barishal', 'Adolescent and community health awareness', 'Practical support for patients in need'],
+    bullets_bn: ['বরিশালে বিনামূল্যে স্বাস্থ্য ক্যাম্প', 'কৈশোর ও সম্প্রদায়ের স্বাস্থ্য সচেতনতা', 'প্রয়োজনে থাকা রোগীদের ব্যবহারিক সহায়তা'],
+  },
+  {
+    slug: 'zakat-education', legacy: 'bbdc-d-6', fund: 'zakat', icon: 'book', img: IMG.education,
+    en: 'Zakat-based Education Support', bn: 'যাকাতভিত্তিক শিক্ষা সহায়তা',
+    desc_en: 'Give Zakat to help eligible children stay in education.',
+    desc_bn: 'যোগ্য শিশুদের শিক্ষায় থাকতে সাহায্য করতে যাকাত দিন।',
+    body_en: 'Zakat-based Education Support directs Zakat to eligible children and families for school kits, learning materials and education costs. BBDC keeps Zakat separate from other gifts so it reaches those it is meant for.',
+    body_bn: 'যাকাতভিত্তিক শিক্ষা সহায়তা যোগ্য শিশু ও পরিবারের জন্য স্কুল কিট, শিক্ষা উপকরণ ও শিক্ষার খরচে যাকাত পৌঁছে দেয়। বিবিডিসি যাকাত অন্য উপহার থেকে আলাদা রাখে, যাতে তা তাদের কাছেই পৌঁছে, যাদের জন্য তা।',
+    bullets_en: ['School kits and learning materials', 'Education support for eligible families', 'Zakat kept separate from other gifts'],
+    bullets_bn: ['স্কুল কিট ও শিক্ষা উপকরণ', 'যোগ্য পরিবারের জন্য শিক্ষা সহায়তা', 'অন্য উপহার থেকে আলাদা রাখা যাকাত'],
+  },
+  {
+    slug: 'self-reliance', legacy: 'bbdc-d-7', fund: 'livelihood', icon: 'hand', img: IMG.livelihood,
+    en: 'Self-reliance Programme', bn: 'স্বাবলম্বীকরণ কর্মসূচি',
+    desc_en: 'Help people earn with dignity through practical livelihood support.',
+    desc_bn: 'ব্যবহারিক জীবিকা সহায়তার মাধ্যমে মানুষকে মর্যাদার সঙ্গে উপার্জনে সাহায্য করুন।',
+    body_en: 'The Self-reliance Programme supports sewing machines, tools and practical help that can become a small income. The aim is lasting independence for a family, not a one-time gift alone.',
+    body_bn: 'স্বাবলম্বীকরণ কর্মসূচি সেলাই মেশিন, সরঞ্জাম ও ব্যবহারিক সহায়তায় সহায়তা করে, যা ছোট আয়ের পথ হতে পারে। লক্ষ্য হলো একটি পরিবারের দীর্ঘস্থায়ী স্বনির্ভরতা, শুধু একবারের উপহার নয়।',
+    bullets_en: ['Sewing machines and livelihood tools', 'Support to start or restart earning', 'Practical help for family independence'],
+    bullets_bn: ['সেলাই মেশিন ও জীবিকার সরঞ্জাম', 'উপার্জন শুরু বা আবার শুরু করার সহায়তা', 'পরিবারের স্বনির্ভরতার জন্য ব্যবহারিক সহায়তা'],
+  },
+]
+export function donationPageForFund(fundId) {
+  return DONATION_PAGES.find(page => page.fund === fundId) || DONATION_PAGES[0]
+}
 export const PROGRAMMES = [
   { slug: 'health-camps', icon: 'heart', fund: 'health', en: 'Health Camps', bn: 'স্বাস্থ্য ক্যাম্প', img: IMG.health, tag: 'Health', desc_en: 'Free health camps and awareness sessions in schools and neighbourhoods.', desc_bn: 'স্কুল ও মহল্লায় বিনামূল্যে স্বাস্থ্য ক্যাম্প ও সচেতনতা সেশন।', body_en: ['Health camps bring basic checks and honest health information to people who cannot easily reach a clinic.', 'Recent BBDC work includes school health camps and adolescent health and child-marriage prevention sessions.'], body_bn: ['স্বাস্থ্য ক্যাম্প সহজে ক্লিনিকে যেতে না পারা মানুষের কাছে মৌলিক পরীক্ষা ও সঠিক স্বাস্থ্য তথ্য পৌঁছে দেয়।', 'বিবিডিসির সাম্প্রতিক কাজের মধ্যে রয়েছে স্কুল স্বাস্থ্য ক্যাম্প এবং কৈশোর স্বাস্থ্য ও বাল্যবিবাহ প্রতিরোধ সেশন।'] },
   { slug: 'education', icon: 'book', fund: 'education', en: 'Education', bn: 'শিক্ষা', img: IMG.education, tag: 'Education', desc_en: 'School support, learning materials and awareness programmes that keep children learning.', desc_bn: 'স্কুল সহায়তা, শিক্ষা উপকরণ ও সচেতনতা কর্মসূচি যা শিশুদের পড়াশোনায় ধরে রাখে।', body_en: ['Education work covers school kits, classroom awareness sessions and programmes that help children stay in school.', 'Your gift to this fund supports learning materials and school-based activities in Barishal.'], body_bn: ['শিক্ষা কার্যক্রমে রয়েছে স্কুল কিট, শ্রেণিকক্ষে সচেতনতা সেশন এবং শিশুদের স্কুলে ধরে রাখার কর্মসূচি।', 'এই তহবিলে আপনার দান বরিশালে শিক্ষা উপকরণ ও স্কুলভিত্তিক কার্যক্রমে সহায়তা করে।'] },
@@ -73,17 +152,17 @@ export const REPORTS = []
    goals marked with a programme link; the rest are shown for context. */
 export const SDGS = [
   { n: 1, en: 'No Poverty', bn: 'দারিদ্র্য দূরীকরণ', color: '#e5243b', prog: 'livelihoods', prog_en: 'Livelihoods' },
-  { n: 2, en: 'Zero Hunger', bn: 'ক্ষুধামুক্তি', color: '#dda63a', prog: 'food-relief', prog_en: 'Food & Relief' },
+  { n: 2, en: 'Zero Hunger', bn: 'ক্ষুধামুক্তি', color: '#0f5c50', prog: 'food-relief', prog_en: 'Food & Relief' },
   { n: 3, en: 'Good Health and Well-being', bn: 'সুস্বাস্থ্য ও কল্যাণ', color: '#4c9f38', prog: 'health-camps', prog_en: 'Health Camps' },
   { n: 4, en: 'Quality Education', bn: 'মানসম্মত শিক্ষা', color: '#c5192d', prog: 'education', prog_en: 'Education' },
-  { n: 5, en: 'Gender Equality', bn: 'লিঙ্গ সমতা', color: '#ff3a21', prog: 'social-awareness', prog_en: 'Social Awareness' },
+  { n: 5, en: 'Gender Equality', bn: 'লিঙ্গ সমতা', color: '#c5192d', prog: 'social-awareness', prog_en: 'Social Awareness' },
   { n: 6, en: 'Clean Water and Sanitation', bn: 'পরিচ্ছন্ন পানি ও স্যানিটেশন', color: '#26bde2', prog: 'climate-environment', prog_en: 'Climate & Environment' },
-  { n: 7, en: 'Affordable and Clean Energy', bn: 'সাশ্রয়ী ও পরিচ্ছন্ন জ্বালানি', color: '#fcc30a', prog: null, prog_en: null },
+  { n: 7, en: 'Affordable and Clean Energy', bn: 'সাশ্রয়ী ও পরিচ্ছন্ন জ্বালানি', color: '#2563eb', prog: null, prog_en: null },
   { n: 8, en: 'Decent Work and Economic Growth', bn: 'শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি', color: '#a21942', prog: 'livelihoods', prog_en: 'Livelihoods' },
-  { n: 9, en: 'Industry, Innovation and Infrastructure', bn: 'শিল্প, উদ্ভাবন ও অবকাঠামো', color: '#fd6925', prog: null, prog_en: null },
+  { n: 9, en: 'Industry, Innovation and Infrastructure', bn: 'শিল্প, উদ্ভাবন ও অবকাঠামো', color: '#1d4ed8', prog: null, prog_en: null },
   { n: 10, en: 'Reduced Inequalities', bn: 'বৈষম্য হ্রাস', color: '#dd1367', prog: 'social-awareness', prog_en: 'Social Awareness' },
-  { n: 11, en: 'Sustainable Cities and Communities', bn: 'টেকসই শহর ও সম্প্রদায়', color: '#fd9d24', prog: 'climate-environment', prog_en: 'Climate & Environment' },
-  { n: 12, en: 'Responsible Consumption and Production', bn: 'দায়িত্বশীল ভোগ ও উৎপাদন', color: '#bf8b2e', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 11, en: 'Sustainable Cities and Communities', bn: 'টেকসই শহর ও সম্প্রদায়', color: '#0f5c50', prog: 'climate-environment', prog_en: 'Climate & Environment' },
+  { n: 12, en: 'Responsible Consumption and Production', bn: 'দায়িত্বশীল ভোগ ও উৎপাদন', color: '#2563eb', prog: 'climate-environment', prog_en: 'Climate & Environment' },
   { n: 13, en: 'Climate Action', bn: 'জলবায়ু কার্যক্রম', color: '#3f7e44', prog: 'climate-environment', prog_en: 'Climate & Environment' },
   { n: 14, en: 'Life Below Water', bn: 'পানির নিচের জীবন', color: '#0a97d9', prog: null, prog_en: null },
   { n: 15, en: 'Life on Land', bn: 'স্থলের জীবন', color: '#56c02b', prog: 'climate-environment', prog_en: 'Climate & Environment' },
