@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSite } from './context.jsx'
 import { t, Faq, Icon, SmartImage, VideoSection } from './components.jsx'
-import { IMG } from './data.js'
+import { IMG , donationPageForFund } from './data.js'
 import { hrefFor } from './site.js'
 import { formPayload, getPublicFunds, getPublicMedia, getPublicStats, submitForm } from './api.js'
 
@@ -38,7 +38,7 @@ export function TransparencyPage() {
   useEffect(() => { getPublicFunds().then(d => setFunds(d.items || [])).catch(() => {}); getPublicStats().then(d => setStats(d.stats || null)).catch(() => {}) }, [])
   return <div className="section gsap-item"><h1>{u.transparency}</h1><p className="lead">{en ? 'What BBDC does with gifts, how it reports back, and what to ask before you give.' : 'বিবিডিসি উপহার দিয়ে কী করে, কীভাবে প্রতিবেদন দেয়, এবং দেওয়ার আগে কী জিজ্ঞাসা করবেন।'}</p>
     {stats && <div className="grid3" style={{ marginTop: 20 }}><div className="card"><div className="card-body"><h3>BDT {Number(stats.donationTotal || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Recorded paid donations' : 'রেকর্ড করা পরিশোধিত অনুদান'}</p></div></div><div className="card"><div className="card-body"><h3>{Number(stats.donors || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Registered blood donors' : 'নিবন্ধিত রক্তদাতা'}</p></div></div><div className="card"><div className="card-body"><h3>{Number(stats.volunteers || 0).toLocaleString('en-US')}</h3><p className="muted">{en ? 'Volunteers' : 'স্বেচ্ছাসেবক'}</p></div></div></div>}
-    <h2 style={{ marginTop: 32 }}>{en ? 'Funds' : 'তহবিল'}</h2><div className="grid3" style={{ marginTop: 16 }}>{funds.map(fund => <div key={fund.slug} className="card"><div className="card-body"><h3>{en ? fund.nameEn : (fund.nameBn || fund.nameEn)}</h3><p className="muted">{en ? fund.descriptionEn : (fund.descriptionBn || fund.descriptionEn)}</p><a className="btn btn-outline" href={hrefFor('/donate', { fund: fund.slug })}>{u.donate}</a></div></div>)}</div>
+    <h2 style={{ marginTop: 32 }}>{en ? 'Funds' : 'তহবিল'}</h2><div className="grid3" style={{ marginTop: 16 }}>{funds.map(fund => <div key={fund.slug} className="card"><div className="card-body"><h3>{en ? fund.nameEn : (fund.nameBn || fund.nameEn)}</h3><p className="muted">{en ? fund.descriptionEn : (fund.descriptionBn || fund.descriptionEn)}</p><a className="btn btn-outline" href={hrefFor(`/donate/${donationPageForFund(fund.slug).slug}`)}>{u.donate}</a></div></div>)}</div>
     <h2 style={{ marginTop: 32 }}>{en ? 'Reporting' : 'প্রতিবেদন'}</h2><ul><li>{en ? 'Donation records are kept in the BBDC backend.' : 'অনুদানের রেকর্ড বিবিডিসি ব্যাকএন্ডে রাখা হয়।'}</li><li>{en ? 'Activity updates are published as blog posts on this site.' : 'কার্যক্রমের আপডেট এই সাইটে ব্লগ পোস্ট হিসেবে প্রকাশিত হয়।'}</li><li>{en ? 'Questions about a donation can be sent through the Contact page or Facebook.' : 'অনুদান নিয়ে প্রশ্ন যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে পাঠানো যায়।'}</li></ul>
   </div>
 }
@@ -46,12 +46,12 @@ export function ContactPage() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'; const [done, setDone] = useState(false)
   const faqs = en ? [
     ['What is BBDC?', 'BBDC is a volunteer-led organisation in Barishal, Bangladesh, working since 2012 on health, education, food relief, livelihoods and more.'],
-    ['Is BBDC registered?', 'Yes. BBDC is a registered volunteer organisation, Registration No: Bari – 1836/17.'],
+    ['Is BBDC registered?', 'Yes. BBDC is a registered volunteer organisation, Registration No: Bari - 1836/17.'],
     ['How can I volunteer?', 'Fill in the Join form on this site, or message BBDC on Facebook. Volunteers work in Barishal in health camps, education, food distribution and community events.'],
     ['How are donations used?', 'Donations go to the fund you choose. BBDC publishes campaign updates on this site, and donation records are kept in the BBDC backend.'],
   ] : [
     ['বিবিডিসি কী?', 'বিবিডিসি বরিশাল, বাংলাদেশের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে স্বাস্থ্য, শিক্ষা, খাদ্য ত্রাণ, জীবিকা ও আরও অনেক কিছু নিয়ে কাজ করছে।'],
-    ['বিবিডিসি কি নিবন্ধিত?', 'হ্যাঁ। বিবিডিসি একটি নিবন্ধিত স্বেচ্ছাসেবী সংগঠন, নিবন্ধন নং: Bari – 1836/17।'],
+    ['বিবিডিসি কি নিবন্ধিত?', 'হ্যাঁ। বিবিডিসি একটি নিবন্ধিত স্বেচ্ছাসেবী সংগঠন, নিবন্ধন নং: Bari - 1836/17।'],
     ['আমি কীভাবে স্বেচ্ছাসেবক হতে পারি?', 'এই সাইটে যোগদানের ফর্মটি পূরণ করুন, অথবা ফেসবুকে বিবিডিসিকে বার্তা পাঠান। স্বেচ্ছাসেবকরা বরিশালে স্বাস্থ্য ক্যাম্প, শিক্ষা, খাদ্য বিতরণ ও কমিউনিটি ইভেন্টে কাজ করেন।'],
     ['অনুদান কীভাবে ব্যবহৃত হয়?', 'অনুদান আপনার নির্বাচিত তহবিলে যায়। বিবিডিসি এই সাইটে প্রচারণার আপডেট প্রকাশ করে, এবং অনুদানের রেকর্ড বিবিডিসি ব্যাকএন্ডে রাখা হয়।'],
   ]
