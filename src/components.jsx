@@ -206,10 +206,10 @@ export function Footer() {
     return `M${pts.join(' L')} L2880 120 L0 120 Z`
   }
   const waves = [
-    ['wave-red', '#CC2127', 20, 0],
-    ['wave-blue', '#20235A', 40, 0.45],
-    ['wave-green', '#0E9877', 60, 0.9],
-    ['wave-yellow', '#F4B840', 80, 1.35],
+    ['wave-red', 'rgba(248,250,252,.96)', 20, 0],
+    ['wave-blue', 'rgba(226,232,240,.78)', 40, 0.45],
+    ['wave-green', 'rgba(203,213,225,.56)', 60, 0.9],
+    ['wave-yellow', 'rgba(148,163,184,.38)', 80, 1.35],
   ]
   const fl = (to, enLabel, bnLabel, menuId) => ({ to, title: en ? enLabel : bnLabel, ...(menuId ? { menuId } : {}) })
   const footerColumns = [
