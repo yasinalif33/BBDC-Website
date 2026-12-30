@@ -85,6 +85,14 @@ export async function getMemberDashboard(token) {
     }
   }
 }
+export function getDonationStatus(invoiceNumber) {
+  return request(`/public/donations/${encodeURIComponent(invoiceNumber)}/status`)
+}
+
+// One order per product: the endpoint takes a flat customer record plus a
+// single productSlug and quantity, and returns the order with its verified
+// status and paymentStatus. If a checkout step is added later and the
+// response carries a paymentUrl, the shop page follows it.
 export function createShopOrder(payload) { return request('/public/shop/orders', { method: 'POST', body: JSON.stringify(payload) }) }
 
 export function getPublicSettings(signal) {
