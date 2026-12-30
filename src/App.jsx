@@ -10,6 +10,7 @@ import { DonationCategoryPage } from './pagesDonate.jsx'
 import { initAnimations } from './animations.js'
 import { currentPath, matchRoute, hrefFor } from './site.js'
 import { isMenuUrlHidden, isPageHidden } from './menus.js'
+import { LOGO_URL } from './data.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
 // browser does a full page load. The bundle only decides which page
@@ -41,7 +42,7 @@ function PageUnavailable() {
 }
 function Page() {
   const { menuConfig, menuReady } = useSite()
-  if (!menuReady) return <div className="section" style={{ textAlign: 'center', paddingBlock: 96 }} aria-busy="true"><p className="lead">BBDC</p></div>
+  if (!menuReady && currentPath() !== '/') return <div className="section" style={{ textAlign: 'center', paddingBlock: 96 }} aria-busy="true"><img src={LOGO_URL} alt="BBDC" style={{ height: 54, width: 'auto' }} /></div>
   if (isPageHidden(menuConfig, currentPath())) return <PageUnavailable />
   const route = matchRoute(currentPath())
   switch (route.page) {
