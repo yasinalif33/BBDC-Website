@@ -1,0 +1,24 @@
+{
+  "note": "Legacy URL redirects for the production domain. Apply at the web server (see public/.htaccess for Apache/cPanel) at cutover. Blog post slugs from the old site are handled in the app: an unknown single-segment URL is checked against BBDC records and forwarded to the matching post. A full slug inventory from the old site should still be exported before cutover and any slug that does not match a published post added here.",
+  "redirects": [
+    { "from": "/product/bbdc-d-1/", "to": "/donate/general-welfare/", "status": 301 },
+    { "from": "/product/bbdc-d-2/", "to": "/donate/humanitarian-ramadan/", "status": 301 },
+    { "from": "/product/bbdc-d-3/", "to": "/donate/eid-joy/", "status": 301 },
+    { "from": "/product/bbdc-d-4/", "to": "/donate/research-development/", "status": 301 },
+    { "from": "/product/bbdc-d-5/", "to": "/donate/healthcare-support/", "status": 301 },
+    { "from": "/product/bbdc-d-6/", "to": "/donate/zakat-education/", "status": 301 },
+    { "from": "/product/bbdc-d-7/", "to": "/donate/self-reliance/", "status": 301 },
+    { "from": "/product-category/*", "to": "/donate/", "status": 301 },
+    { "from": "/shop/", "to": "/shop/", "status": 200, "note": "Same path on the new site, no redirect needed." },
+    { "from": "/cart/", "to": "/shop/", "status": 301 },
+    { "from": "/checkout/", "to": "/shop/", "status": 301 },
+    { "from": "/my-account/", "to": "/member/", "status": 301 },
+    { "from": "/about-us/", "to": "/about/", "status": 301 },
+    { "from": "/contact-us/", "to": "/contact/", "status": 301 },
+    { "from": "/donate-now/", "to": "/donate/", "status": 301 },
+    { "from": "/category/*", "to": "/blog/", "status": 301 },
+    { "from": "/tag/*", "to": "/blog/", "status": 301 },
+    { "from": "/author/*", "to": "/blog/", "status": 301 },
+    { "from": "/* (single-segment old post slug)", "to": "/blog-post/?slug=<slug>", "status": 302, "note": "Handled in the app after checking the slug is a published post; unmatched slugs show the 404 page." }
+  ]
+}
