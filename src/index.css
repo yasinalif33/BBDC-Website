@@ -798,8 +798,6 @@ footer.site{padding-bottom:0}
 
 /* Simple WhatsApp contact CTA: solid brand green, heading and button only */
 .whatsapp-cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;background:#0E9877;border-radius:10px;padding:42px 46px;color:#fff;box-shadow:0 24px 54px -28px rgba(11,30,58,.45)}
-.whatsapp-cta::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1.4px);background-size:24px 24px;opacity:.4;pointer-events:none}
-.whatsapp-cta::after{content:'';position:absolute;right:-110px;top:-150px;width:340px;height:340px;border-radius:50%;border:1px solid rgba(255,255,255,.28);box-shadow:0 0 0 42px rgba(255,255,255,.06),0 0 0 92px rgba(255,255,255,.04);pointer-events:none}
 .whatsapp-accent{position:absolute;left:46px;top:34px;width:54px;height:5px;border-radius:999px;background:#F4B840;z-index:1}
 .whatsapp-cta h2{position:relative;z-index:1;margin:14px 0 0;color:#fff;max-width:680px}
 .whatsapp-btn{position:relative;z-index:1;flex:none;background:#fff;color:#0E9877;border:1.5px solid #fff;padding-inline:26px;box-shadow:0 16px 34px -18px rgba(11,30,58,.55)}
@@ -823,3 +821,5 @@ footer.site{padding-top:0;overflow:hidden}
 @keyframes footerWaveBob{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
 @media(max-width:760px){.footer-wave{height:54px;margin-bottom:40px}}
 @media(prefers-reduced-motion:reduce){.footer-wave-layer,.footer-wave-layer svg{animation:none!important}}
+
+.whatsapp-accent{display:none}.whatsapp-cta h2{margin-top:0}.blog-marquee-track{align-items:flex-start}
