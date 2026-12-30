@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, DONATION_PAGES, REGISTRATION, IMG } from './data.js'
 import { getProgrammes, getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
-import { Icon, DonateWidget, DonateSummary, ZakatCard, Newsletter, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
+import { Icon, DonateWidget, DonateSummary, ZakatCard, MobileAlerts, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
 import { hrefFor } from './site.js'
 
 const AREA_COLORS = [
@@ -27,7 +27,7 @@ export function Home() {
       <div className="hero-bottom">
         <div className="hero-bottom-left">
           <span className="hero-pill"><span className="dot" />{en ? 'Volunteer-led since 2012 · Barishal' : '২০১২ সাল থেকে স্বেচ্ছাসেবকদের নেতৃত্বে · বরিশাল'}</span>
-          <h1>{en ? 'When Barishal needs help, neighbours show up.' : 'বরিশালের প্রয়োজনে, প্রতিবেশীরা এগিয়ে আসে।'}</h1>
+          <h1>{(en ? 'When Barishal needs help, neighbours show up.' : 'বরিশালের প্রয়োজনে, প্রতিবেশীরা এগিয়ে আসে।').split(' ').map((word, i) => <span className="hero-word-mask" key={`${word}-${i}`}><span className="hero-word">{word}</span>{' '}</span>)}</h1>
         </div>
         <div className="hero-bottom-right">
           <p className="hero-photo-lead">{en ? 'Beyond Boundaries for Development and Change is a volunteer organisation founded in Barishal in 2012. Give food, give a livelihood, or simply give your time.' : 'বিয়ন্ড বাউন্ডারিজ ফর ডেভেলপমেন্ট অ্যান্ড চেঞ্জ বরিশালে ২০১২ সালে প্রতিষ্ঠিত একটি স্বেচ্ছাসেবী সংগঠন। খাদ্য দিন, জীবিকা দিন, অথবা আপনার সময় দিন।'}</p>
@@ -49,7 +49,7 @@ export function Home() {
       </div>
     </div></div></section>
 
-    <section className="band band-cream"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.programmes}</span><h2>{u.programmesTitle}</h2></div><a className="view-all" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></div><div className="grid4">{programmes.slice(0, 4).map((p, i) => <ProgCard key={p.slug} p={p} i={i} color={AREA_COLORS[i]} />)}</div></div></section>
+    <section className="band band-programmes-dark"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{u.programmes}</span><h2>{u.programmesTitle}</h2></div><a className="view-all" href={hrefFor('/programmes')}>{en ? 'View all programmes' : 'সব কর্মসূচি দেখুন'} →</a></div><div className="grid4">{programmes.slice(0, 4).map((p, i) => <ProgCard key={p.slug} p={p} i={i} color={AREA_COLORS[i]} />)}</div></div></section>
 
     <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Events' : 'ইভেন্ট'}</span><h2>{en ? 'BBDC activity calendar' : 'বিবিডিসি কার্যক্রমের ক্যালেন্ডার'}</h2></div><a className="view-all" href={hrefFor('/events')}>{en ? 'View all events' : 'সব ইভেন্ট দেখুন'} →</a></div><div className="grid3">{events.slice(0, 3).map(e => <div key={e.slug} className="card"><div className="card-body"><span className="tag">BBDC</span><h3>{pick(lang, e.titleEn, e.titleBn)}</h3><p className="muted">{e.startsAt ? new Date(e.startsAt).toLocaleDateString(en ? 'en-GB' : 'bn-BD') : ''}{e.metadata?.location ? ` - ${e.metadata.location}` : ''}</p><p className="muted">{pick(lang, e.excerptEn, e.excerptBn)}</p></div></div>)}</div></div></section>
 
@@ -71,6 +71,6 @@ export function Home() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}><DonateSummary onDonate={() => setSubmitSignal(s => s + 1)} /><ZakatCard /></div>
     </div></div></section>
 
-    <section className="band band-white"><div className="container-x"><Newsletter /></div></section>
+    <section className="band band-white"><div className="container-x"><MobileAlerts /></div></section>
   </>
 }
