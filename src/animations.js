@@ -250,7 +250,7 @@ export function initAnimations() {
 
     animateHeadings()
     animateBatch(gsap.utils.toArray(CARD_SELECTOR))
-    animateBatch(gsap.utils.toArray('.mobile-alert-strip, footer.site .footgrid > div, footer.site .foot-bottom'), { duration: 1.02 })
+    animateBatch(gsap.utils.toArray('.whatsapp-cta, footer.site .footgrid > div, footer.site .foot-bottom'), { duration: 1.02 })
     addPointerFx(gsap.utils.toArray(CARD_SELECTOR), cleanups)
     addMagnetic(gsap.utils.toArray('.btn, .view-all, .support-link'), cleanups)
 
@@ -287,16 +287,21 @@ export function initAnimations() {
 
     gsap.utils.toArray('.ib-value, .stat-value').forEach(countUp)
 
-    const alertStrip = document.querySelector('.mobile-alert-strip')
-    if (alertStrip) {
-      gsap.fromTo(alertStrip, { backgroundPosition: '0% 50%' }, {
-        backgroundPosition: '100% 50%', ease: 'none',
-        scrollTrigger: { trigger: alertStrip, start: 'top bottom', end: 'bottom top', scrub: true },
-      })
-      gsap.from('.mobile-alert-copy > *, .mobile-alert-form > *', {
-        opacity: 0, y: 26, duration: 0.82, stagger: 0.065, ease: 'expo.out',
+    const whatsappCta = document.querySelector('.whatsapp-cta')
+    if (whatsappCta) {
+      gsap.from('.whatsapp-copy > *:not(.whatsapp-chat), .whatsapp-card > *', {
+        opacity: 0, y: 26, duration: 0.82, stagger: 0.06, ease: 'expo.out',
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: alertStrip, start: 'top 84%', once: true },
+        scrollTrigger: { trigger: whatsappCta, start: 'top 84%', once: true },
+      })
+      gsap.from('.whatsapp-chat-head, .whatsapp-bubble', {
+        opacity: 0, y: 22, scale: 0.96, duration: 0.68, stagger: 0.16, ease: 'back.out(1.55)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: whatsappCta, start: 'top 80%', once: true },
+      })
+      gsap.to('.whatsapp-chat', {
+        y: smallScreen() ? 0 : -10, ease: 'none',
+        scrollTrigger: { trigger: whatsappCta, start: 'top bottom', end: 'bottom top', scrub: true },
       })
     }
 
