@@ -821,3 +821,36 @@ html.gsap-on .video-poster-button .film-play::before{animation:playPulse 2.2s ea
 .mega-panel-compact .mega-intro{padding:24px}
 .mega-panel-compact .mega-overview{margin-top:18px}
 .mega-panel-compact .mega-cols{padding-top:20px;padding-bottom:20px}
+
+/* Dark homepage sections, 31 Dec 2026. Homepage specific, interior pages unchanged. */
+.band-home-dark{position:relative;overflow:hidden;color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.band-home-dark::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.4px);background-size:28px 28px;opacity:.28;pointer-events:none}
+.band-home-dark::after{content:'';position:absolute;width:460px;height:460px;border-radius:50%;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 46px rgba(255,255,255,.025),0 0 0 98px rgba(255,255,255,.018);pointer-events:none}
+.band-home-dark .container-x{position:relative;z-index:1}
+.band-home-dark h2,.band-home-dark .section-head h2{color:#fff}
+.band-home-dark .eyebrow{color:#fff}
+.band-home-dark .eyebrow::before{background:#7db4ff}
+.band-home-dark .lead{color:rgba(255,255,255,.88)}
+.band-home-dark .split>.muted,.band-home-dark .split p.muted{color:rgba(255,255,255,.72)}
+.band-home-dark .section-head .view-all{color:#bcd7ff}
+.band-home-dark .section-head .view-all:hover{color:#fff}
+.band-home-dark .card,.band-home-dark .fund-card,.band-home-dark .partner-tile,.band-home-dark .take-option,.band-home-dark .donate-panel,.band-home-dark .zakat-card{border-color:rgba(255,255,255,.5);box-shadow:0 22px 46px -24px rgba(0,0,0,.62)}
+.band-home-dark .info-box{background:rgba(255,255,255,.96);border-color:rgba(255,255,255,.55);box-shadow:0 18px 38px -22px rgba(0,0,0,.6)}
+.band-home-dark .btn-secondary{background:#fff;color:var(--ink);border-color:#fff}
+.band-home-dark .btn-secondary:hover{background:#dce8fb}
+.home-dark-intro{background:radial-gradient(ellipse 52% 78% at 88% 0%,rgba(18,183,106,.24) 0%,rgba(18,183,106,0) 62%),radial-gradient(ellipse 46% 70% at 4% 18%,rgba(37,99,235,.42) 0%,rgba(37,99,235,0) 64%),linear-gradient(155deg,#0d2a5c 0%,#081c3d 52%,#05142c 100%)}
+.home-dark-intro::after{right:-170px;top:-220px}
+.home-dark-events{background:radial-gradient(ellipse 50% 76% at 8% 0%,rgba(37,99,235,.38) 0%,rgba(37,99,235,0) 64%),linear-gradient(160deg,#07263a 0%,#06202f 48%,#041824 100%)}
+.home-dark-events::after{left:-190px;bottom:-260px}
+.home-dark-blog{background:radial-gradient(ellipse 54% 80% at 92% 8%,rgba(37,99,235,.4) 0%,rgba(37,99,235,0) 64%),radial-gradient(ellipse 42% 66% at 4% 92%,rgba(180,35,24,.2) 0%,rgba(180,35,24,0) 62%),linear-gradient(155deg,#101d4d 0%,#0a173d 52%,#060f2b 100%)}
+.home-dark-blog::after{right:-180px;bottom:-250px}
+.home-dark-partners{background:radial-gradient(ellipse 52% 78% at 12% 0%,rgba(18,183,106,.26) 0%,rgba(18,183,106,0) 62%),linear-gradient(160deg,#06302b 0%,#052622 52%,#031916 100%)}
+.home-dark-partners::after{left:-170px;top:-230px}
+.home-dark-donate-cats{background:radial-gradient(ellipse 54% 80% at 90% 0%,rgba(180,35,24,.24) 0%,rgba(180,35,24,0) 62%),radial-gradient(ellipse 46% 72% at 6% 18%,rgba(37,99,235,.36) 0%,rgba(37,99,235,0) 64%),linear-gradient(155deg,#12265a 0%,#0a1c44 52%,#06122e 100%)}
+.home-dark-donate-cats::after{right:-190px;top:-240px}
+.home-dark-action{background:radial-gradient(ellipse 52% 78% at 8% 0%,rgba(18,183,106,.24) 0%,rgba(18,183,106,0) 62%),radial-gradient(ellipse 48% 74% at 94% 16%,rgba(37,99,235,.38) 0%,rgba(37,99,235,0) 64%),linear-gradient(160deg,#0a2b4d 0%,#071f3a 52%,#041426 100%)}
+.home-dark-action::after{left:-180px;bottom:-260px}
+.home-dark-alerts{background:radial-gradient(ellipse 54% 82% at 88% 0%,rgba(37,99,235,.36) 0%,rgba(37,99,235,0) 64%),linear-gradient(155deg,#081c3d 0%,#06162e 52%,#030d1f 100%)}
+.home-dark-alerts::after{right:-170px;bottom:-250px}
+/* BBDC in Action: deeper base, light circular glow preserved */
+.band-navy{background:radial-gradient(ellipse 58% 72% at 78% 0%,#17428c 0%,#12356f 34%,rgba(10,28,61,0) 72%),linear-gradient(180deg,#06162e 0%,#04101f 58%,#030b18 100%)}
