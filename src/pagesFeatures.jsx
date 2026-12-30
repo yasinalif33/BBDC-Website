@@ -48,7 +48,6 @@ function normalizeVideo(item, lang) {
   return {
     slug: item.slug || id,
     title: titleOf(lang, item) || 'BBDC video',
-    excerpt: excerptOf(lang, item),
     imageUrl: item.imageUrl || meta(item).thumbnailUrl || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''),
     youtubeId: id,
     url: meta(item).url || meta(item).videoUrl || (id ? `https://www.youtube.com/watch?v=${id}` : ''),
@@ -61,7 +60,7 @@ export function VideoCard({ video, en, onPlay }) {
       {video.imageUrl ? <SmartImage src={video.imageUrl} alt={video.title} /> : <span className="img-fallback">{video.title}</span>}
       <span className="film-play"><Icon name="play" size={26} /></span>
     </button>
-    <div className="card-body"><span className="tag">BBDC</span><h3>{video.title}</h3>{video.excerpt && <p className="muted">{video.excerpt}</p>}</div>
+    <div className="card-body"><span className="tag">BBDC</span><h3>{video.title}</h3></div>
   </article>
 }
 
@@ -70,7 +69,7 @@ export function VideosPage() {
   const { items, loaded } = useContent('video')
   const videos = useMemo(() => {
     const mapped = items.map(item => normalizeVideo(item, lang)).filter(v => v.youtubeId || v.url)
-    return mapped.length ? mapped : VIDEOS.map(v => ({ slug: v.id, title: pick(lang, v.title, v.title_bn), excerpt: en ? 'The BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্র।', imageUrl: `https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`, youtubeId: VIDEO_ID, url: `https://www.youtube.com/watch?v=${VIDEO_ID}` }))
+    return mapped.length ? mapped : VIDEOS.map(v => ({ slug: v.id, title: pick(lang, v.title, v.title_bn), imageUrl: `https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`, youtubeId: VIDEO_ID, url: `https://www.youtube.com/watch?v=${VIDEO_ID}` }))
   }, [items, lang, en])
   const [active, setActive] = useState(null)
   const [playing, setPlaying] = useState(false)
@@ -114,7 +113,7 @@ export function CampaignBlogSection() {
     <span className="eyebrow">{en ? 'Campaign stories' : 'প্রচারণার গল্প'}</span>
     <h2>{en ? 'Campaign blog posts' : 'প্রচারণা ব্লগ পোস্ট'}</h2>
     <p className="lead">{en ? 'Updates and stories connected with BBDC campaigns.' : 'বিবিডিসি প্রচারণার সঙ্গে যুক্ত আপডেট ও গল্প।'}</p>
-    {shown.length ? <div className="grid3" style={{ marginTop: 20 }}>{shown.map(post => <a key={post.slug} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={titleOf(lang, post)} /></div>}<div className="card-body"><span className="tag">{meta(post).campaignSlug || (en ? 'Campaign' : 'প্রচারণা')}</span><h3>{titleOf(lang, post)}</h3><p className="muted">{excerptOf(lang, post)}</p></div></a>)}</div>
+    {shown.length ? <div className="grid3" style={{ marginTop: 20 }}>{shown.map(post => <a key={post.slug} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={titleOf(lang, post)} /></div>}<div className="card-body"><span className="tag">{meta(post).campaignSlug || (en ? 'Campaign' : 'প্রচারণা')}</span><h3>{titleOf(lang, post)}</h3></div></a>)}</div>
       : <EmptyState en={en} titleEn={loaded ? 'No campaign post is published right now.' : 'Loading campaign posts...'} titleBn={loaded ? 'এখন কোনো প্রচারণা পোস্ট প্রকাশিত নেই।' : 'প্রচারণা পোস্ট লোড হচ্ছে...'} textEn="Campaign stories will appear here when BBDC publishes them." textBn="বিবিডিসি প্রকাশ করলে প্রচারণার গল্প এখানে দেখা যাবে।" />}
   </section>
 }
@@ -128,7 +127,7 @@ export function NewsPage() {
     <p className="lead">{en ? 'News articles, media coverage and publications featuring BBDC.' : 'বিবিডিসি নিয়ে সংবাদ, মিডিয়া কভারেজ ও প্রকাশনা।'}</p>
     {items.length ? <div className="grid3" style={{ marginTop: 24 }}>{items.map(item => {
       const m = meta(item); const url = m.sourceUrl || m.url || m.linkUrl
-      const card = <>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{m.source || m.publisher || (en ? 'Media coverage' : 'মিডিয়া কভারেজ')}</span><h3>{titleOf(lang, item)}</h3><p className="muted">{excerptOf(lang, item)}</p>{m.publishedDate && <p className="muted">{m.publishedDate}</p>}{url && <span className="text-link">{en ? 'Read coverage' : 'কভারেজ পড়ুন'} →</span>}</div></>
+      const card = <>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{m.source || m.publisher || (en ? 'Media coverage' : 'মিডিয়া কভারেজ')}</span><h3>{titleOf(lang, item)}</h3>{m.publishedDate && <p className="muted">{m.publishedDate}</p>}{url && <span className="text-link">{en ? 'Read coverage' : 'কভারেজ পড়ুন'} →</span>}</div></>
       return url ? <a key={item.slug} className="card" href={url} target="_blank" rel="noreferrer">{card}</a> : <article key={item.slug} className="card">{card}</article>
     })}</div> : <EmptyState en={en} titleEn={loaded ? 'No media coverage is published right now.' : 'Loading media coverage...'} titleBn={loaded ? 'এখন কোনো মিডিয়া কভারেজ প্রকাশিত নেই।' : 'মিডিয়া কভারেজ লোড হচ্ছে...'} textEn="Verified news and publication links will appear here when BBDC adds them." textBn="বিবিডিসি যোগ করলে যাচাই করা সংবাদ ও প্রকাশনার লিঙ্ক এখানে দেখা যাবে।" />}
   </div>
@@ -170,7 +169,7 @@ export function QuizPage() {
   if (!slug) return <div className="section gsap-item">
     <span className="eyebrow">{en ? 'Quiz' : 'কুইজ'}</span><h1>{en ? 'BBDC quizzes.' : 'বিবিডিসি কুইজ।'}</h1>
     <p className="lead">{en ? 'Choose a quiz and test your knowledge.' : 'একটি কুইজ বেছে নিয়ে আপনার জ্ঞান যাচাই করুন।'}</p>
-    {quizzes.length ? <div className="grid3" style={{ marginTop: 24 }}>{quizzes.map(item => <a key={item.slug || item.id} className="card" href={hrefFor('/quiz', { slug: item.slug })}>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{meta(item).topic || 'Quiz'}</span><h3>{titleOf(lang, item)}</h3><p className="muted">{excerptOf(lang, item)}</p><span className="text-link">{en ? 'Start quiz' : 'কুইজ শুরু করুন'} →</span></div></a>)}</div>
+    {quizzes.length ? <div className="grid3" style={{ marginTop: 24 }}>{quizzes.map(item => <a key={item.slug || item.id} className="card" href={hrefFor('/quiz', { slug: item.slug })}>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{meta(item).topic || 'Quiz'}</span><h3>{titleOf(lang, item)}</h3><span className="text-link">{en ? 'Start quiz' : 'কুইজ শুরু করুন'} →</span></div></a>)}</div>
       : <EmptyState en={en} titleEn={loaded ? 'No quiz is published right now.' : 'Loading quizzes...'} titleBn={loaded ? 'এখন কোনো কুইজ প্রকাশিত নেই।' : 'কুইজ লোড হচ্ছে...'} textEn={error || 'Published quizzes will appear here.'} textBn="প্রকাশিত কুইজ এখানে দেখা যাবে।" />}
   </div>
   const questions = quizQuestions(quiz)
@@ -283,7 +282,7 @@ export function FramesPage() {
     <p className="lead">{en ? 'Choose a campaign frame, add your photo, then download the finished image.' : 'একটি প্রচারণা ফ্রেম বেছে নিন, আপনার ছবি যোগ করুন, তারপর তৈরি ছবি ডাউনলোড করুন।'}</p>
     {items.length ? <div className="split" style={{ marginTop: 24 }}>
       <div>
-        <div className="grid3 feature-frame-grid">{items.map(item => <button key={item.slug} type="button" className={`card feature-frame-choice ${selected?.slug === item.slug ? 'on' : ''}`} onClick={() => setSelected(item)}><div className="card-img small"><SmartImage src={meta(item).frameUrl || meta(item).overlayUrl || item.imageUrl} alt={titleOf(lang, item)} /></div><div className="card-body"><h3>{titleOf(lang, item)}</h3><p className="muted">{excerptOf(lang, item)}</p></div></button>)}</div>
+        <div className="grid3 feature-frame-grid">{items.map(item => <button key={item.slug} type="button" className={`card feature-frame-choice ${selected?.slug === item.slug ? 'on' : ''}`} onClick={() => setSelected(item)}><div className="card-img small"><SmartImage src={meta(item).frameUrl || meta(item).overlayUrl || item.imageUrl} alt={titleOf(lang, item)} /></div><div className="card-body"><h3>{titleOf(lang, item)}</h3></div></button>)}</div>
       </div>
       <aside className="sidebar"><div className="card"><div className="card-body">
         <h2>{en ? 'Your photo' : 'আপনার ছবি'}</h2>
@@ -398,7 +397,7 @@ export function ShopPage() {
     {products.length ? <div className="split" style={{ marginTop: 24 }}>
       <div className="grid3 feature-shop-grid">{products.map(product => <article key={product.slug} className="card">
         {product.imageUrl && <div className="card-img"><SmartImage src={product.imageUrl} alt={titleOf(lang, product)} /></div>}
-        <div className="card-body"><span className="tag">{meta(product).category || 'BBDC'}</span><h3>{titleOf(lang, product)}</h3><p className="muted">{excerptOf(lang, product)}</p>
+        <div className="card-body"><span className="tag">{meta(product).category || 'BBDC'}</span><h3>{titleOf(lang, product)}</h3>
           <p><strong>{money(product.price)}</strong>{product.stock !== undefined && <span className="muted"> · {en ? 'Stock' : 'মজুত'}: {product.stock}</span>}</p>
           <div className="feature-quantity"><button type="button" className="btn btn-outline btn-sm" aria-label="Decrease quantity" onClick={() => setCart({ ...cart, [product.slug]: Math.max(0, (cart[product.slug] || 0) - 1) })}>-</button><strong>{cart[product.slug] || 0}</strong><button type="button" className="btn btn-outline btn-sm" aria-label="Increase quantity" onClick={() => setCart({ ...cart, [product.slug]: (cart[product.slug] || 0) + 1 })}>+</button></div>
         </div></article>)}</div>
