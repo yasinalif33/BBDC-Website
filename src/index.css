@@ -849,3 +849,4 @@ footer.site{padding-top:64px;overflow:hidden}
   .hero-photo h1{font-size:38px;line-height:1.08}
   .hero-photo-lead{font-size:16px;line-height:1.6}
 }
+@media(max-width:760px){.band.hero-photo{padding-top:196px;background-position:center 16%!important}}
