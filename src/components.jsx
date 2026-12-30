@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, BLOOD_GROUPS, donationPageForFund } from './data.js'
+import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, WHATSAPP_URL, donationPageForFund } from './data.js'
 import { hrefFor, currentPath } from './site.js'
-import { getPublishedContent, initiateDonation, submitForm } from './api.js'
+import { getPublishedContent, initiateDonation } from './api.js'
 
 export function Icon({ name, size = 20 }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true }
@@ -185,7 +185,14 @@ export function Header({ topBarH = 40 }) {
 
 export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
-  return <footer className="site"><div className="wrap footgrid">
+  const wavePath = (y) => `M0 ${y} C 180 ${y - 22}, 360 ${y + 22}, 540 ${y} S 900 ${y - 22}, 1080 ${y} S 1440 ${y + 22}, 1440 ${y} C 1620 ${y - 22}, 1800 ${y + 22}, 1980 ${y} S 2340 ${y - 22}, 2520 ${y} S 2880 ${y + 22}, 2880 ${y} L2880 120 L0 120 Z`
+  const waves = [
+    ['wave-red', '#b42318', 24],
+    ['wave-blue', '#2563eb', 44],
+    ['wave-green', '#0E9877', 64],
+    ['wave-yellow', '#F4B840', 84],
+  ]
+  return <footer className="site"><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y)} fill={fill} /></svg></div>)}</div><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
     <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/videos')}>{en ? 'Video Showcase' : 'ভিডিও প্রদর্শনী'}</a><a href={hrefFor('/news')}>{en ? 'News and Media Coverage' : 'সংবাদ ও মিডিয়া কভারেজ'}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
     <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/quiz')}>{en ? 'Quiz' : 'কুইজ'}</a><a href={hrefFor('/frames')}>{en ? 'Profile Frames' : 'প্রোফাইল ফ্রেম'}</a><a href={hrefFor('/shop')}>{en ? 'Shop' : 'শপ'}</a><a href={hrefFor('/member')}>{en ? 'Member Dashboard' : 'সদস্য ড্যাশবোর্ড'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
@@ -319,7 +326,7 @@ export function CampaignCard({ c, i = 0, color }) {
   const { lang } = useSite()
   const col = color || CAMP_COLORS[i % CAMP_COLORS.length]
   const fund = c.fund ? FUNDS.find(f => f.id === c.fund) : null
-  return <div className="camp-card"><div className="camp-top" style={{ background: col.bg, color: col.fg }}><span className="camp-status">{lang === 'bn' ? 'চলমান' : 'Running'}</span><Icon name={c.icon || 'heart'} size={56} /></div><div className="camp-body">{fund && <span className="prog-tagline">{fund[lang === 'bn' ? 'bn' : 'en']}</span>}<h3><a href={hrefFor(`/campaigns/${c.slug}`)}>{pick(lang, c.en, c.bn)}</a></h3><p>{pick(lang, c.desc_en, c.desc_bn)}</p><Progress raised={c.raised} goal={c.goal} /><div className="camp-actions"><a className="btn btn-primary" href={hrefFor(`/donate/${donationPageForFund(c.fund).slug}`)}>{lang === 'bn' ? 'এই প্রচারণায় সহায়তা করুন' : 'Support this campaign'}</a></div></div></div>
+  return <div className="camp-card"><div className="camp-top" style={{ background: col.bg, color: col.fg }}><span className="camp-status">{lang === 'bn' ? 'চলমান' : 'Running'}</span><Icon name={c.icon || 'heart'} size={56} /></div><div className="camp-body">{fund && <span className="prog-tagline">{fund[lang === 'bn' ? 'bn' : 'en']}</span>}<h3><a href={hrefFor(`/campaigns/${c.slug}`)}>{pick(lang, c.en, c.bn)}</a></h3><Progress raised={c.raised} goal={c.goal} /><div className="camp-actions"><a className="btn btn-primary" href={hrefFor(`/donate/${donationPageForFund(c.fund).slug}`)}>{lang === 'bn' ? 'এই প্রচারণায় সহায়তা করুন' : 'Support this campaign'}</a></div></div></div>
 }
 export function PartnersCarousel() {
   const { lang } = useSite()
@@ -339,54 +346,12 @@ export function PartnersCarousel() {
 }
 export function WhatsAppCTA() {
   const { lang } = useSite(); const en = lang !== 'bn'
-  const [form, setForm] = useState({ name: '', phone: '', bloodGroup: '' })
-  const [state, setState] = useState('idle')
-  const [error, setError] = useState('')
-  async function onSubmit(e) {
-    e.preventDefault()
-    const phone = form.phone.replace(/[\s-]/g, '')
-    if (!/^01[3-9][0-9]{8}$/.test(phone)) {
-      setError(en ? 'Please enter a valid Bangladeshi WhatsApp number, for example 01700000000.' : 'দয়া করে সঠিক বাংলাদেশি হোয়াটসঅ্যাপ নম্বর দিন, যেমন 01700000000।')
-      return
-    }
-    setState('sending'); setError('')
-    try {
-      await submitForm('contact', {
-        name: form.name.trim() || 'WhatsApp alert signup',
-        phone,
-        subject: 'WhatsApp alert signup',
-        message: `WhatsApp alert signup${form.bloodGroup ? `, blood group ${form.bloodGroup}` : ''}. Consent to receive WhatsApp messages for urgent blood needs, volunteer calls and community drives.`,
-        payload: { source: 'whatsapp-alerts', bloodGroup: form.bloodGroup || null, consent: true },
-        website: '',
-      })
-      setState('done')
-    } catch {
-      setState('idle')
-      setError(en ? 'We could not save your number just now. Please try again, or message BBDC on Facebook.' : 'এখন আপনার নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন, অথবা ফেসবুকে বিবিডিসিকে মেসেজ করুন।')
-    }
-  }
+  const href = WHATSAPP_URL || hrefFor('/contact')
+  const external = Boolean(WHATSAPP_URL)
   return <div className="whatsapp-cta">
-    <div className="whatsapp-copy">
-      <span className="whatsapp-kicker"><Icon name="whatsapp" size={18} />{en ? 'WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তা'}</span>
-      <h2>{en ? 'Get BBDC alerts on WhatsApp' : 'হোয়াটসঅ্যাপে বিবিডিসির সতর্কবার্তা পান'}</h2>
-      <p className="lead">{en ? 'Urgent blood requests, volunteer calls and community drives in Barishal, sent only when help is really needed. No spam.' : 'বরিশালে জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক ও কমিউনিটি ড্রাইভের খবর, শুধু সত্যিই সাহায্য দরকার হলেই পাঠানো হবে। স্প্যাম নয়।'}</p>
-      <div className="whatsapp-chat" aria-hidden="true">
-        <div className="whatsapp-chat-head"><span className="whatsapp-avatar"><Icon name="whatsapp" size={20} /></span><span><b>BBDC</b><i>{en ? 'Barishal volunteers' : 'বরিশালের স্বেচ্ছাসেবকরা'}</i></span><span className="whatsapp-online" /></div>
-        <div className="whatsapp-bubble whatsapp-bubble-in"><span className="whatsapp-urgent">{en ? 'Urgent blood needed' : 'জরুরি রক্ত প্রয়োজন'}</span><p>{en ? 'A patient in Barishal needs help today. Can you respond?' : 'বরিশালে একজন রোগীর আজ সাহায্য প্রয়োজন। আপনি কি সাড়া দিতে পারবেন?'}</p><time>09:41</time></div>
-        <div className="whatsapp-bubble whatsapp-bubble-out"><p>{en ? 'Yes, I am nearby. Please share the details.' : 'হ্যাঁ, আমি কাছেই আছি। বিস্তারিত পাঠান।'}</p><time>09:42 ✓✓</time></div>
-        <div className="whatsapp-bubble whatsapp-bubble-note"><p>{en ? 'Volunteer call this Friday, community drive in Barishal.' : 'এই শুক্রবার স্বেচ্ছাসেবক ডাক, বরিশালে কমিউনিটি ড্রাইভ।'}</p><time>09:43</time></div>
-      </div>
-      <a className="whatsapp-fb" href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer"><Icon name="facebook" size={18} />{en ? 'Follow or message BBDC on Facebook' : 'ফেসবুকে বিবিডিসিকে ফলো বা মেসেজ করুন'}</a>
-    </div>
-    {state === 'done' ? <div className="whatsapp-card whatsapp-ok" role="status"><span className="whatsapp-ok-icon"><Icon name="check" size={28} /></span><h3>{en ? 'Thank you.' : 'ধন্যবাদ।'}</h3><p>{en ? 'Your WhatsApp number is saved. The BBDC team will message you on WhatsApp when an urgent blood need, volunteer call or community drive matches.' : 'আপনার হোয়াটসঅ্যাপ নম্বর সংরক্ষিত হয়েছে। জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক বা কমিউনিটি ড্রাইভ মিললে বিবিডিসি দল হোয়াটসঅ্যাপে আপনাকে মেসেজ করবে।'}</p></div> : <form className="whatsapp-card whatsapp-form" onSubmit={onSubmit} noValidate>
-      <div className="whatsapp-form-head"><span><Icon name="whatsapp" size={24} /></span><div><h3>{en ? 'Join WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তায় যুক্ত হোন'}</h3><p>{en ? 'Share the number you use on WhatsApp.' : 'আপনি হোয়াটসঅ্যাপে যে নম্বর ব্যবহার করেন সেটি দিন।'}</p></div></div>
-      <label>{en ? 'Your name (optional)' : 'আপনার নাম (ঐচ্ছিক)'}<input name="name" autoComplete="name" className="field" placeholder={en ? 'Your name' : 'আপনার নাম'} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-      <label>{en ? 'WhatsApp number' : 'হোয়াটসঅ্যাপ নম্বর'} *<input required name="phone" autoComplete="tel" inputMode="tel" aria-label={en ? 'WhatsApp number' : 'হোয়াটসঅ্যাপ নম্বর'} type="tel" className="field" placeholder="01700000000" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
-      <label>{en ? 'Blood group (optional)' : 'রক্তের গ্রুপ (ঐচ্ছিক)'}<select name="bloodGroup" className="field" value={form.bloodGroup} onChange={e => setForm({ ...form, bloodGroup: e.target.value })}><option value="">{en ? 'Select if you know it' : 'জানলে বেছে নিন'}</option>{BLOOD_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}</select></label>
-      {error && <p className="whatsapp-error" role="alert">{error}</p>}
-      <button className="btn whatsapp-btn" disabled={state === 'sending'}><Icon name="whatsapp" size={20} />{state === 'sending' ? (en ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (en ? 'Get WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তা পান')}</button>
-      <p className="whatsapp-note">{en ? 'By submitting, you agree BBDC may message this number on WhatsApp for urgent help requests.' : 'জমা দিলে আপনি সম্মত হচ্ছেন যে জরুরি সাহায্যের প্রয়োজনে বিবিডিসি এই নম্বরে হোয়াটসঅ্যাপে মেসেজ করতে পারবে।'}</p>
-    </form>}
+    <span className="whatsapp-accent" aria-hidden="true" />
+    <h2>{en ? 'Talk to BBDC on WhatsApp' : 'হোয়াটসঅ্যাপে বিবিডিসির সঙ্গে কথা বলুন'}</h2>
+    <a className="btn whatsapp-btn" href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}><Icon name="whatsapp" size={22} />{en ? 'Chat on WhatsApp' : 'হোয়াটসঅ্যাপে চ্যাট করুন'}</a>
   </div>
 }
 /* BBDC in action: the dark navy video band. BBDC Day 2024 is the one
@@ -403,7 +368,7 @@ export function VideoSection() {
         const raw = item.metadata?.youtubeId || item.metadata?.videoId || item.metadata?.youtubeUrl || item.metadata?.videoUrl || item.metadata?.url || ''
         const match = String(raw).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/)
         const youtubeId = match ? match[1] : (/^[A-Za-z0-9_-]{6,}$/.test(String(raw)) ? String(raw) : '')
-        return { id: item.slug || youtubeId, title: item.titleEn || item.title || 'BBDC video', title_bn: item.titleBn, cat: item.metadata?.category || 'BBDC', cat_bn: item.metadata?.categoryBn || 'বিবিডিসি', excerpt: item.excerptEn, excerpt_bn: item.excerptBn, youtubeId }
+        return { id: item.slug || youtubeId, title: item.titleEn || item.title || 'BBDC video', title_bn: item.titleBn, cat: item.metadata?.category || 'BBDC', cat_bn: item.metadata?.categoryBn || 'বিবিডিসি', youtubeId }
       }).filter(v => v.youtubeId)
       if (items.length) { setVideos(items); setActiveId(items[0].id); setPlaying(false) }
     }).catch(() => {})
@@ -420,7 +385,7 @@ export function VideoSection() {
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
         <h3>{pick(lang, active.title, active.title_bn)}</h3>
-        <p>{pick(lang, active.excerpt, active.excerpt_bn) || (en ? 'Watch BBDC at work in Barishal.' : 'বরিশালে বিবিডিসির কাজ দেখুন।')}</p>
+        
         <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${active.youtubeId || VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>
       </div>
     </div>
