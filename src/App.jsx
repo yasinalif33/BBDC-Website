@@ -9,6 +9,7 @@ import { VideosPage, NewsPage, QuizPage, LandingPage, FramesPage, MemberPage, Sh
 import { DonationCategoryPage } from './pagesDonate.jsx'
 import { initAnimations } from './animations.js'
 import { currentPath, matchRoute, hrefFor } from './site.js'
+import { isMenuUrlHidden, isPageHidden } from './menus.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
 // browser does a full page load. The bundle only decides which page
@@ -25,7 +26,23 @@ function NotFound() {
     </div>
   </div>
 }
+
+function PageUnavailable() {
+  const { lang, menuConfig } = useSite(); const en = lang !== 'bn'
+  return <div className="section gsap-item" style={{ textAlign: 'center', paddingBlock: 96 }}>
+    <span className="eyebrow">{en ? 'Unavailable' : 'উপলব্ধ নয়'}</span>
+    <h1>{en ? 'This page is not available right now.' : 'এই পৃষ্ঠাটি এখন উপলব্ধ নয়।'}</h1>
+    <p className="lead" style={{ marginInline: 'auto' }}>{en ? 'BBDC has hidden this page for now. You can return home or support our work.' : 'বিবিডিসি আপাতত এই পৃষ্ঠাটি লুকিয়ে রেখেছে। আপনি হোমে ফিরতে বা আমাদের কাজে সহায়তা করতে পারেন।'}</p>
+    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>
+      <a className="btn btn-primary" href={hrefFor('/')}>{en ? 'Go to home' : 'হোমে যান'}</a>
+      {!isMenuUrlHidden(menuConfig, '/donate') && <a className="btn btn-outline" href={hrefFor('/donate')}>{en ? 'Donate' : 'দান করুন'}</a>}
+    </div>
+  </div>
+}
 function Page() {
+  const { menuConfig, menuReady } = useSite()
+  if (!menuReady) return <div className="section" style={{ textAlign: 'center', paddingBlock: 96 }} aria-busy="true"><p className="lead">BBDC</p></div>
+  if (isPageHidden(menuConfig, currentPath())) return <PageUnavailable />
   const route = matchRoute(currentPath())
   switch (route.page) {
     case 'home': return <Home />
