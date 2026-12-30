@@ -187,14 +187,14 @@ export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const wavePath = (y, phase) => {
     const pts = []
-    for (let x = 0; x <= 2880; x += 15) pts.push(`${x} ${(y + Math.sin((x / 720) * Math.PI * 2 + phase) * 12).toFixed(2)}`)
+    for (let x = 0; x <= 2880; x += 15) pts.push(`${x} ${(y + Math.sin((x / 720) * Math.PI * 2 + phase) * 15).toFixed(2)}`)
     return `M${pts.join(' L')} L2880 120 L0 120 Z`
   }
   const waves = [
-    ['wave-red', '#b42318', 22, 0],
-    ['wave-blue', '#2563eb', 42, 0.7],
-    ['wave-green', '#0E9877', 62, 1.4],
-    ['wave-yellow', '#F4B840', 82, 2.1],
+    ['wave-red', '#CC2127', 20, 0],
+    ['wave-blue', '#20235A', 40, 0.45],
+    ['wave-green', '#0E9877', 60, 0.9],
+    ['wave-yellow', '#F4B840', 80, 1.35],
   ]
   return <footer className="site"><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
@@ -258,7 +258,7 @@ export function DonateWidget({ initialFund, lockedFund, categoryLabel, submitSig
     <div className="chips">{Object.entries(TYPE_LABELS).map(([id, labels]) => <button key={id} type="button" className={`chip ${donateType === id ? 'on' : ''}`} aria-pressed={donateType === id} onClick={() => setDonateType(id)}>{labels[lang === 'bn' ? 1 : 0]}</button>)}</div>
     <label>{en ? 'Payment method' : 'পেমেন্ট মাধ্যম'}</label>
     <div className="chips">{['bKash', 'Nagad', 'Rocket', 'Card', 'Bank'].map(p => <button key={p} type="button" className={`chip ${donatePay === p ? 'on' : ''}`} aria-pressed={donatePay === p} onClick={() => setDonatePay(p)}>{p}</button>)}</div>
-    {error && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{error}</p>}<button className="btn btn-primary" style={{ marginTop: 20, width: '100%' }} disabled={loading} onClick={startDonation}>{u.donate} {amt ? `৳${amt.toLocaleString()}` : ''} {donatePay ? `· ${donatePay}` : ''}</button>
+    {error && <p role="alert" style={{ color: '#b42318', fontSize: 14 }}>{error}</p>}<button className="btn btn-primary" style={{ marginTop: 20, width: '100%' }} disabled={loading} onClick={startDonation}>{u.donate} {amt ? `৳${amt.toLocaleString()}` : ''}</button>
     <p className="muted" style={{ fontSize: 13, marginTop: 12, textAlign: 'center' }}>{u.paymentNote}</p>
   </div>
 }
@@ -298,7 +298,7 @@ export function DonateSummary({ onDonate, categoryLabel }) {
     <span className="gc-label">{en ? 'Your gift' : 'আপনার উপহার'}</span>
     <div className="gc-amount">৳{amt.toLocaleString()}</div>
     <div className="gc-meta">{categoryLabel || fund[lang === 'bn' ? 'bn' : 'en']}</div>
-    <div className="gc-meta">{typeLabel} · {donatePay}</div>
+    <div className="gc-meta">{typeLabel}</div>
     <p className="gc-impact">{impactLine(donateFund, amt, en)}</p>
     {onDonate && <button className="btn btn-primary" onClick={onDonate}>{en ? `Donate ৳${amt.toLocaleString()}` : `৳${amt.toLocaleString()} দান করুন`}</button>}
     <p className="gc-note">{u.paymentNote}</p>
