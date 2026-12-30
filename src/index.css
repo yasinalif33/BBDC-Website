@@ -825,4 +825,4 @@ footer.site{padding-top:64px;overflow:hidden}
 .whatsapp-accent{display:none}.whatsapp-cta h2{margin-top:0}.blog-marquee-track{align-items:flex-start}
 
 /* Floating header: four-colour border, top red, right blue, bottom green, left yellow */
-.site-header-bar{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 45deg,#2563eb 0deg 90deg,#0E9877 90deg 180deg,#F4B840 180deg 270deg,#b42318 270deg 360deg) border-box}
+.site-header-bar{border:3px solid #b42318;border-right-color:#2563eb;border-bottom-color:#0E9877;border-left-color:#F4B840;background:#fff}.site-header-bar.stuck{top:10px;border-radius:10px}.to-top{bottom:92px}
