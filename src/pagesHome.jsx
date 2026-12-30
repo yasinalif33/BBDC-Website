@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { PROGRAMMES, FUNDS, REGISTRATION, IMG } from './data.js'
+import { PROGRAMMES, DONATION_PAGES, REGISTRATION, IMG } from './data.js'
 import { getProgrammes, getPublicStats, getPublishedContent, getPublishedPosts } from './api.js'
 import { Icon, DonateWidget, DonateSummary, ZakatCard, Newsletter, PartnersCarousel, ProgCard, CampaignCard, VideoSection, SmartImage, t } from './components.jsx'
 import { hrefFor } from './site.js'
@@ -8,7 +8,7 @@ import { hrefFor } from './site.js'
 const AREA_COLORS = [
   { bg: '#fde8e4', fg: '#b42318' },
   { bg: '#dce8fb', fg: '#1d4ed8' },
-  { bg: '#fdefc9', fg: '#7a5b00' },
+  { bg: '#d9f2e3', fg: '#0f5c50' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
 ]
 
@@ -59,7 +59,7 @@ export function Home() {
 
     <section className="band band-cream" id="partners"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Our partners' : 'আমাদের অংশীদার'}</span><h2>{en ? 'We have worked with' : 'আমরা যাদের সঙ্গে কাজ করেছি'}</h2></div></div><PartnersCarousel /></div></section>
 
-    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Donation categories' : 'দানের বিভাগ'}</span><h2>{en ? 'Choose where your gift goes' : 'আপনার উপহার কোথায় যাবে বেছে নিন'}</h2></div><a className="view-all" href={hrefFor('/donate')}>{en ? 'Make a donation' : 'দান করুন'} →</a></div><div className="fund-grid">{FUNDS.map((f, i) => { const c = AREA_COLORS[i % AREA_COLORS.length]; return <a key={f.id} className="fund-card" href={hrefFor('/donate', { fund: f.id })}><span className="fund-icon" style={{ background: c.bg, color: c.fg }}><Icon name={f.icon} size={26} /></span><h3>{f[lang === 'bn' ? 'bn' : 'en']}</h3><p>{pick(lang, f.desc_en, f.desc_bn)}</p><span className="view-all">{en ? 'Give to this fund' : 'এই তহবিলে দিন'} →</span></a> })}</div></div></section>
+    <section className="band band-white"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Donation categories' : 'দানের বিভাগ'}</span><h2>{en ? 'Choose where your gift goes' : 'আপনার উপহার কোথায় যাবে বেছে নিন'}</h2></div><a className="view-all" href={hrefFor('/donate')}>{en ? 'Make a donation' : 'দান করুন'} →</a></div><div className="fund-grid">{DONATION_PAGES.map((f, i) => { const c = AREA_COLORS[i % AREA_COLORS.length]; return <a key={f.slug} className="fund-card" href={hrefFor(`/donate/${f.slug}`)}><span className="fund-icon" style={{ background: c.bg, color: c.fg }}><Icon name={f.icon} size={26} /></span><h3>{f[lang === 'bn' ? 'bn' : 'en']}</h3><p>{pick(lang, f.desc_en, f.desc_bn)}</p><span className="view-all">{en ? 'Open donation page' : 'অনুদানের পাতা খুলুন'} →</span></a> })}</div></div></section>
 
     <section className="band take-action"><div className="container-x"><div className="section-head"><div><span className="eyebrow">{en ? 'Take action' : 'পদক্ষেপ নিন'}</span><h2>{en ? 'Choose how you want to help' : 'কীভাবে সাহায্য করতে চান বেছে নিন'}</h2></div></div><div className="take-grid">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
