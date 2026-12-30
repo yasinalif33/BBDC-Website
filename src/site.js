@@ -29,6 +29,7 @@ const STATIC_PAGES = new Set([
   '/where-we-work', '/how-we-work', '/impact', '/events', '/get-involved',
   '/sdgs', '/zakat', '/reports', '/find-blood', '/leave-a-review',
   '/privacy-policy', '/terms-and-conditions', '/refund-policy',
+  '/videos', '/news', '/quiz', '/landing', '/frames', '/member', '/shop', '/thank-you',
 ])
 
 export function matchRoute(path) {
