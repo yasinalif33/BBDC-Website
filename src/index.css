@@ -781,7 +781,7 @@ html.gsap-on .video-poster-button .film-play::before{animation:playPulse 2.2s ea
 .mega-panel-compact .mega-cols{padding-top:20px;padding-bottom:20px}
 
 /* BBDC in Action: deeper base, light circular glow preserved */
-.band-navy{background:radial-gradient(ellipse 58% 72% at 78% 0%,#17428c 0%,#12356f 34%,rgba(10,28,61,0) 72%),linear-gradient(180deg,#06162e 0%,#04101f 58%,#030b18 100%)}
+.band-navy{background:radial-gradient(ellipse 58% 72% at 78% 0%,#17428c 0%,#12356f 34%,rgba(10,28,61,0) 72%),linear-gradient(180deg,#00135E 0%,#00135E 100%)}
 html{background:#FAFAFA}
 footer.site{padding-bottom:0}
 .foot-bottom{margin-bottom:0}
@@ -800,13 +800,13 @@ footer.site{padding-bottom:0}
 .whatsapp-cta{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:28px;background:#0E9877;border-radius:10px;padding:42px 46px;color:#fff;box-shadow:0 24px 54px -28px rgba(11,30,58,.45)}
 .whatsapp-accent{position:absolute;left:46px;top:34px;width:54px;height:5px;border-radius:999px;background:#F4B840;z-index:1}
 .whatsapp-cta h2{position:relative;z-index:1;margin:14px 0 0;color:#fff;max-width:680px}
-.whatsapp-btn{position:relative;z-index:1;flex:none;background:#fff;color:#0E9877;border:1.5px solid #fff;padding-inline:26px;box-shadow:0 16px 34px -18px rgba(11,30,58,.55)}
-.whatsapp-btn:hover{background:#F4B840;color:#0b1e3a;border-color:#F4B840}
+.whatsapp-btn{position:relative;z-index:1;flex:none;background:#00135E;color:#fff;border:1.5px solid #00135E;padding-inline:26px;box-shadow:0 16px 34px -18px rgba(11,30,58,.55)}
+.whatsapp-btn:hover{background:#F4B840;color:#00135E;border-color:#F4B840}
 @media(max-width:760px){.whatsapp-cta{flex-direction:column;align-items:flex-start;padding:36px 22px 30px}.whatsapp-accent{left:22px;top:26px}.whatsapp-btn{width:100%;justify-content:center}}
 
 /* Animated four-colour wave at the top of the footer */
-footer.site{padding-top:0;overflow:hidden}
-.footer-wave{position:relative;height:76px;overflow:hidden;background:var(--navy);margin-bottom:52px}
+footer.site{padding-top:64px;overflow:hidden}
+.footer-wave{position:relative;height:72px;overflow:hidden;background:var(--navy);margin-top:44px}
 .footer-wave-layer{position:absolute;inset:0 auto 0 0;width:200%;will-change:transform}
 .footer-wave-layer svg{display:block;width:100%;height:100%;will-change:transform}
 .wave-red{animation:footerWaveDrift 18s linear infinite}
@@ -819,7 +819,10 @@ footer.site{padding-top:0;overflow:hidden}
 .wave-yellow svg{animation:footerWaveBob 8.5s ease-in-out -3s infinite alternate-reverse}
 @keyframes footerWaveDrift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes footerWaveBob{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
-@media(max-width:760px){.footer-wave{height:54px;margin-bottom:40px}}
+@media(max-width:760px){.footer-wave{height:52px;margin-top:36px}}
 @media(prefers-reduced-motion:reduce){.footer-wave-layer,.footer-wave-layer svg{animation:none!important}}
 
 .whatsapp-accent{display:none}.whatsapp-cta h2{margin-top:0}.blog-marquee-track{align-items:flex-start}
+
+/* Floating header: four-colour border, top red, right blue, bottom green, left yellow */
+.site-header-bar{border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from 45deg,#2563eb 0deg 90deg,#0E9877 90deg 180deg,#F4B840 180deg 270deg,#b42318 270deg 360deg) border-box}
