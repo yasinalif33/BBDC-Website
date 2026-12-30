@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { VIDEO_ID, VIDEOS } from './data.js'
+import { VIDEO_ID, VIDEOS, IMG, IMG_ALT } from './data.js'
 import { SmartImage, DonateWidget, Icon, t } from './components.jsx'
 import { hrefFor } from './site.js'
 import {
@@ -29,8 +29,8 @@ function useContent(type) {
   return { items, loaded }
 }
 
-function EmptyState({ en, titleEn, titleBn, textEn, textBn }) {
-  return <div className="card feature-empty"><div className="card-body">
+function EmptyState({ en, titleEn, titleBn, textEn, textBn, image, altEn, altBn }) {
+  return <div className="card feature-empty">{image && <div className="card-img"><SmartImage src={image} alt={en ? altEn : altBn} /></div>}<div className="card-body">
     <h3>{en ? titleEn : titleBn}</h3>
     <p className="muted">{en ? textEn : textBn}</p>
   </div></div>
@@ -114,7 +114,7 @@ export function CampaignBlogSection() {
     <h2>{en ? 'Campaign blog posts' : 'প্রচারণা ব্লগ পোস্ট'}</h2>
     <p className="lead">{en ? 'Updates and stories connected with BBDC campaigns.' : 'বিবিডিসি প্রচারণার সঙ্গে যুক্ত আপডেট ও গল্প।'}</p>
     {shown.length ? <div className="grid3" style={{ marginTop: 20 }}>{shown.map(post => <a key={post.slug} className="card" href={hrefFor('/blog-post', { slug: post.slug })}>{post.imageUrl && <div className="card-img"><SmartImage src={post.imageUrl} alt={titleOf(lang, post)} /></div>}<div className="card-body"><span className="tag">{meta(post).campaignSlug || (en ? 'Campaign' : 'প্রচারণা')}</span><h3>{titleOf(lang, post)}</h3></div></a>)}</div>
-      : <EmptyState en={en} titleEn={loaded ? 'No campaign post is published right now.' : 'Loading campaign posts...'} titleBn={loaded ? 'এখন কোনো প্রচারণা পোস্ট প্রকাশিত নেই।' : 'প্রচারণা পোস্ট লোড হচ্ছে...'} textEn="Campaign stories will appear here when BBDC publishes them." textBn="বিবিডিসি প্রকাশ করলে প্রচারণার গল্প এখানে দেখা যাবে।" />}
+      : <EmptyState en={en} image={IMG.campaigns} altEn={IMG_ALT.eid[0]} altBn={IMG_ALT.eid[1]} titleEn={loaded ? 'No campaign post is published right now.' : 'Loading campaign posts...'} titleBn={loaded ? 'এখন কোনো প্রচারণা পোস্ট প্রকাশিত নেই।' : 'প্রচারণা পোস্ট লোড হচ্ছে...'} textEn="Campaign stories will appear here when BBDC publishes them." textBn="বিবিডিসি প্রকাশ করলে প্রচারণার গল্প এখানে দেখা যাবে।" />}
   </section>
 }
 
@@ -129,7 +129,7 @@ export function NewsPage() {
       const m = meta(item); const url = m.sourceUrl || m.url || m.linkUrl
       const card = <>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{m.source || m.publisher || (en ? 'Media coverage' : 'মিডিয়া কভারেজ')}</span><h3>{titleOf(lang, item)}</h3>{m.publishedDate && <p className="muted">{m.publishedDate}</p>}{url && <span className="text-link">{en ? 'Read coverage' : 'কভারেজ পড়ুন'} →</span>}</div></>
       return url ? <a key={item.slug} className="card" href={url} target="_blank" rel="noreferrer">{card}</a> : <article key={item.slug} className="card">{card}</article>
-    })}</div> : <EmptyState en={en} titleEn={loaded ? 'No media coverage is published right now.' : 'Loading media coverage...'} titleBn={loaded ? 'এখন কোনো মিডিয়া কভারেজ প্রকাশিত নেই।' : 'মিডিয়া কভারেজ লোড হচ্ছে...'} textEn="Verified news and publication links will appear here when BBDC adds them." textBn="বিবিডিসি যোগ করলে যাচাই করা সংবাদ ও প্রকাশনার লিঙ্ক এখানে দেখা যাবে।" />}
+    })}</div> : <EmptyState en={en} image={IMG.news} altEn={IMG_ALT.research[0]} altBn={IMG_ALT.research[1]} titleEn={loaded ? 'No media coverage is published right now.' : 'Loading media coverage...'} titleBn={loaded ? 'এখন কোনো মিডিয়া কভারেজ প্রকাশিত নেই।' : 'মিডিয়া কভারেজ লোড হচ্ছে...'} textEn="Verified news and publication links will appear here when BBDC adds them." textBn="বিবিডিসি যোগ করলে যাচাই করা সংবাদ ও প্রকাশনার লিঙ্ক এখানে দেখা যাবে।" />}
   </div>
 }
 
@@ -170,7 +170,7 @@ export function QuizPage() {
     <span className="eyebrow">{en ? 'Quiz' : 'কুইজ'}</span><h1>{en ? 'BBDC quizzes.' : 'বিবিডিসি কুইজ।'}</h1>
     <p className="lead">{en ? 'Choose a quiz and test your knowledge.' : 'একটি কুইজ বেছে নিয়ে আপনার জ্ঞান যাচাই করুন।'}</p>
     {quizzes.length ? <div className="grid3" style={{ marginTop: 24 }}>{quizzes.map(item => <a key={item.slug || item.id} className="card" href={hrefFor('/quiz', { slug: item.slug })}>{item.imageUrl && <div className="card-img"><SmartImage src={item.imageUrl} alt={titleOf(lang, item)} /></div>}<div className="card-body"><span className="tag">{meta(item).topic || 'Quiz'}</span><h3>{titleOf(lang, item)}</h3><span className="text-link">{en ? 'Start quiz' : 'কুইজ শুরু করুন'} →</span></div></a>)}</div>
-      : <EmptyState en={en} titleEn={loaded ? 'No quiz is published right now.' : 'Loading quizzes...'} titleBn={loaded ? 'এখন কোনো কুইজ প্রকাশিত নেই।' : 'কুইজ লোড হচ্ছে...'} textEn={error || 'Published quizzes will appear here.'} textBn="প্রকাশিত কুইজ এখানে দেখা যাবে।" />}
+      : <EmptyState en={en} image={IMG.quiz} altEn={IMG_ALT.education[0]} altBn={IMG_ALT.education[1]} titleEn={loaded ? 'No quiz is published right now.' : 'Loading quizzes...'} titleBn={loaded ? 'এখন কোনো কুইজ প্রকাশিত নেই।' : 'কুইজ লোড হচ্ছে...'} textEn={error || 'Published quizzes will appear here.'} textBn="প্রকাশিত কুইজ এখানে দেখা যাবে।" />}
   </div>
   const questions = quizQuestions(quiz)
   async function onSubmit(event) {
@@ -296,7 +296,7 @@ export function FramesPage() {
         <button type="button" className="btn btn-primary" style={{ width: '100%', marginTop: 16 }} onClick={download}>{en ? 'Download framed photo' : 'ফ্রেমসহ ছবি ডাউনলোড করুন'}</button>
         <canvas ref={canvasRef} hidden />
       </div></div></aside>
-    </div> : <EmptyState en={en} titleEn={loaded ? 'No profile frame is published right now.' : 'Loading profile frames...'} titleBn={loaded ? 'এখন কোনো প্রোফাইল ফ্রেম প্রকাশিত নেই।' : 'প্রোফাইল ফ্রেম লোড হচ্ছে...'} textEn="Campaign and occasion frames will appear here when BBDC publishes them." textBn="বিবিডিসি প্রকাশ করলে প্রচারণা ও উপলক্ষের ফ্রেম এখানে দেখা যাবে।" />}
+    </div> : <EmptyState en={en} image={IMG.frames} altEn={IMG_ALT.mehendi[0]} altBn={IMG_ALT.mehendi[1]} titleEn={loaded ? 'No profile frame is published right now.' : 'Loading profile frames...'} titleBn={loaded ? 'এখন কোনো প্রোফাইল ফ্রেম প্রকাশিত নেই।' : 'প্রোফাইল ফ্রেম লোড হচ্ছে...'} textEn="Campaign and occasion frames will appear here when BBDC publishes them." textBn="বিবিডিসি প্রকাশ করলে প্রচারণা ও উপলক্ষের ফ্রেম এখানে দেখা যাবে।" />}
   </div>
 }
 
@@ -414,6 +414,6 @@ export function ShopPage() {
         <button className="btn btn-primary" style={{ width: '100%', marginTop: 16 }} disabled={submitting}>{submitting ? (en ? 'Placing order...' : 'অর্ডার হচ্ছে...') : (en ? 'Place order' : 'অর্ডার করুন')}</button>
         <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{u.paymentNote}</p>
       </div></form></aside>
-    </div> : <EmptyState en={en} titleEn={loaded ? 'No product is published right now.' : 'Loading products...'} titleBn={loaded ? 'এখন কোনো পণ্য প্রকাশিত নেই।' : 'পণ্য লোড হচ্ছে...'} textEn="BBDC products will appear here when they are published." textBn="বিবিডিসি পণ্য প্রকাশিত হলে এখানে দেখা যাবে।" />}
+    </div> : <EmptyState en={en} image={IMG.shop} altEn={IMG_ALT.livelihood[0]} altBn={IMG_ALT.livelihood[1]} titleEn={loaded ? 'No product is published right now.' : 'Loading products...'} titleBn={loaded ? 'এখন কোনো পণ্য প্রকাশিত নেই।' : 'পণ্য লোড হচ্ছে...'} textEn="BBDC products will appear here when they are published." textBn="বিবিডিসি পণ্য প্রকাশিত হলে এখানে দেখা যাবে।" />}
   </div>
 }
