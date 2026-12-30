@@ -185,20 +185,24 @@ export function Header({ topBarH = 40 }) {
 
 export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
-  const wavePath = (y) => `M0 ${y} C 180 ${y - 22}, 360 ${y + 22}, 540 ${y} S 900 ${y - 22}, 1080 ${y} S 1440 ${y + 22}, 1440 ${y} C 1620 ${y - 22}, 1800 ${y + 22}, 1980 ${y} S 2340 ${y - 22}, 2520 ${y} S 2880 ${y + 22}, 2880 ${y} L2880 120 L0 120 Z`
+  const wavePath = (y, phase) => {
+    const pts = []
+    for (let x = 0; x <= 2880; x += 15) pts.push(`${x} ${(y + Math.sin((x / 720) * Math.PI * 2 + phase) * 12).toFixed(2)}`)
+    return `M${pts.join(' L')} L2880 120 L0 120 Z`
+  }
   const waves = [
-    ['wave-red', '#b42318', 24],
-    ['wave-blue', '#2563eb', 44],
-    ['wave-green', '#0E9877', 64],
-    ['wave-yellow', '#F4B840', 84],
+    ['wave-red', '#b42318', 22, 0],
+    ['wave-blue', '#2563eb', 42, 0.7],
+    ['wave-green', '#0E9877', 62, 1.4],
+    ['wave-yellow', '#F4B840', 82, 2.1],
   ]
-  return <footer className="site"><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y)} fill={fill} /></svg></div>)}</div><div className="wrap footgrid">
+  return <footer className="site"><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
     <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/videos')}>{en ? 'Video Showcase' : 'ভিডিও প্রদর্শনী'}</a><a href={hrefFor('/news')}>{en ? 'News and Media Coverage' : 'সংবাদ ও মিডিয়া কভারেজ'}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
     <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/quiz')}>{en ? 'Quiz' : 'কুইজ'}</a><a href={hrefFor('/frames')}>{en ? 'Profile Frames' : 'প্রোফাইল ফ্রেম'}</a><a href={hrefFor('/shop')}>{en ? 'Shop' : 'শপ'}</a><a href={hrefFor('/member')}>{en ? 'Member Dashboard' : 'সদস্য ড্যাশবোর্ড'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
     <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
     <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
-  </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal"><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div></footer>
+  </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal"><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y, phase]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y, phase)} fill={fill} /></svg></div>)}</div></footer>
 }
 export function Progress({ raised, goal }) {
   const pct = Math.min(100, Math.round(raised / goal * 100))
