@@ -854,3 +854,9 @@ html.gsap-on .video-poster-button .film-play::before{animation:playPulse 2.2s ea
 .home-dark-alerts::after{right:-170px;bottom:-250px}
 /* BBDC in Action: deeper base, light circular glow preserved */
 .band-navy{background:radial-gradient(ellipse 58% 72% at 78% 0%,#17428c 0%,#12356f 34%,rgba(10,28,61,0) 72%),linear-gradient(180deg,#06162e 0%,#04101f 58%,#030b18 100%)}
+.band-home-dark .info-box{color:var(--ink)}
+.band-home-dark .info-box .ib-value{color:var(--ink)}
+.band-home-dark .info-box .ib-label{color:var(--muted)}
+html{background:#071633}
+footer.site{padding-bottom:0}
+.foot-bottom{margin-bottom:0}
