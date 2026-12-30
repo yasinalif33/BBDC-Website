@@ -83,3 +83,7 @@ export async function getMemberDashboard(token) {
   }
 }
 export function createShopOrder(payload) { return request('/public/shop/orders', { method: 'POST', body: JSON.stringify(payload) }) }
+
+export function getPublicSettings(signal) {
+  return request('/public/settings', signal ? { signal } : {})
+}
