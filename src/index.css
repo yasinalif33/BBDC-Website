@@ -818,3 +818,6 @@ html.gsap-on .video-poster-button .film-play::before{animation:playPulse 2.2s ea
   .mobile-alert-form label:nth-child(3){grid-column:span 1}
   .mobile-alert-form .btn{grid-column:span 1;align-self:end;min-height:48px}
 }
+.mega-panel-compact .mega-intro{padding:24px}
+.mega-panel-compact .mega-overview{margin-top:18px}
+.mega-panel-compact .mega-cols{padding-top:20px;padding-bottom:20px}
