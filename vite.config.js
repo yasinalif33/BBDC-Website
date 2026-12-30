@@ -36,6 +36,14 @@ function routes() {
     { path: '/privacy-policy', title: 'Privacy Policy - BBDC' },
     { path: '/terms-and-conditions', title: 'Terms and Conditions - BBDC' },
     { path: '/refund-policy', title: 'Refund Policy - BBDC' },
+    { path: '/videos', title: 'Video Showcase - BBDC' },
+    { path: '/news', title: 'News and Media Coverage - BBDC' },
+    { path: '/quiz', title: 'Quiz - BBDC' },
+    { path: '/landing', title: 'BBDC Campaign' },
+    { path: '/frames', title: 'Profile Frames - BBDC' },
+    { path: '/member', title: 'Member Dashboard - BBDC' },
+    { path: '/shop', title: 'Shop - BBDC' },
+    { path: '/thank-you', title: 'Thank You - BBDC' },
     { path: '/404', title: 'Page not found - BBDC' },
   ]
   for (const p of PROGRAMMES) list.push({ path: `/programmes/${p.slug}`, title: `${p.en} - BBDC`, desc: p.desc_en })
@@ -73,6 +81,14 @@ const DESCRIPTIONS = {
   '/privacy-policy': 'BBDC privacy policy.',
   '/terms-and-conditions': 'BBDC terms and conditions.',
   '/refund-policy': 'BBDC refund policy.',
+  '/videos': 'Watch BBDC videos and films from Barishal.',
+  '/news': 'News articles, media coverage and publications featuring BBDC.',
+  '/quiz': 'Take part in BBDC quizzes.',
+  '/landing': 'Support a BBDC campaign.',
+  '/frames': 'Create a BBDC campaign profile frame with your photo.',
+  '/member': 'BBDC member login and personal dashboard.',
+  '/shop': 'Shop BBDC products and support community work in Barishal.',
+  '/thank-you': 'Thank you from BBDC.',
   '/404': 'This BBDC page could not be found.',
 }
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
