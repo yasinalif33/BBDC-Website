@@ -133,7 +133,7 @@ export const DONATION_PAGES = [
   },
   {
     slug: 'eid-joy', legacy: 'bbdc-d-3', fund: 'celebrate', icon: 'sun', img: IMG.eid,
-    en: 'Eid Joy', bn: 'ঈদ আনন্দ',
+    en: 'Eid Joy', bn: 'ঈদ আনন্দ', imgPosition: 'center 72%',
     desc_en: 'Share the joy of Eid with children and families in Barishal.',
     desc_bn: 'বরিশালের শিশু ও পরিবারের সঙ্গে ঈদের আনন্দ ভাগ করুন।',
     body_en: 'Eid Joy helps children and families celebrate Eid with new clothes, food and small moments of happiness. Your gift supports BBDC seasonal giving, including Eid-er Hashi activities for families who would otherwise miss out.',
