@@ -90,3 +90,6 @@ export function createShopOrder(payload) { return request('/public/shop/orders',
 export function getPublicSettings(signal) {
   return request('/public/settings', signal ? { signal } : {})
 }
+
+export function getPostComments(legacyPostId) { return request(`/app/comments?legacyPostId=${encodeURIComponent(legacyPostId)}`) }
+export function postPostComment(payload) { return request('/app/comments', { method: 'POST', body: JSON.stringify(payload) }) }
