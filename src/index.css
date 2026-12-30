@@ -832,3 +832,11 @@ footer.site{padding-top:64px;overflow:hidden}
 .section-photo{height:340px;border-radius:10px;object-position:center 38%}
 .band.hero-photo{background-position:center 38%}
 @media(max-width:760px){.prog-card-img{height:150px}.fund-card-img{height:140px}.band.hero-photo{background-position:center 30%}}
+
+/* Volunteer CTA spacing fix */
+.vol-cta{grid-template-columns:1.05fr .95fr;align-items:stretch;background:#eef4fb}
+.vol-cta-img{min-height:460px}
+.vol-cta-body{display:flex;flex-direction:column;justify-content:center;padding:48px 44px}
+.vol-cta-body h2{font-size:42px;line-height:1.12;margin-bottom:16px}
+.vol-cta-body p{font-size:17px;line-height:1.65}
+@media(max-width:900px){.vol-cta{grid-template-columns:1fr}.vol-cta-img{min-height:300px}.vol-cta-body{padding:32px 28px}.vol-cta-body h2{font-size:34px}}
