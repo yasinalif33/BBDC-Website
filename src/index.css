@@ -840,3 +840,12 @@ footer.site{padding-top:64px;overflow:hidden}
 .vol-cta-body h2{font-size:42px;line-height:1.12;margin-bottom:16px}
 .vol-cta-body p{font-size:17px;line-height:1.65}
 @media(max-width:900px){.vol-cta{grid-template-columns:1fr}.vol-cta-img{min-height:300px}.vol-cta-body{padding:32px 28px}.vol-cta-body h2{font-size:34px}}
+
+/* Mobile hero no-repeat fix */
+.band.hero-photo{background-repeat:no-repeat;background-size:cover}
+@media(max-width:760px){
+  .band.hero-photo{min-height:auto;padding:138px 0 28px;background-repeat:no-repeat!important;background-size:cover!important;background-position:center 32%!important}
+  .hero-bottom{padding:22px 20px}
+  .hero-photo h1{font-size:38px;line-height:1.08}
+  .hero-photo-lead{font-size:16px;line-height:1.6}
+}
