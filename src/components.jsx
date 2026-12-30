@@ -293,23 +293,23 @@ export function DonateSummary({ onDonate, categoryLabel }) {
   </div>
 }
 const PROG_COLORS = [
-  { bg: '#fbe4e6', fg: '#b42318' },
-  { bg: '#dce8fb', fg: '#1d4ed8' },
-  { bg: '#d9f2e3', fg: '#0f5c50' },
-  { bg: '#d9f2e3', fg: '#0f5c50' },
+  { bg: 'rgba(180,35,24,.10)', fg: '#b42318', icon: '#b42318' },
+  { bg: 'rgba(37,99,235,.12)', fg: '#1d4ed8', icon: '#2563eb' },
+  { bg: 'rgba(244,184,64,.24)', fg: '#0b1e3a', icon: '#0b1e3a' },
+  { bg: 'rgba(14,152,119,.13)', fg: '#0b1e3a', icon: '#0E9877' },
 ]
 const CAMP_COLORS = [
-  { bg: 'linear-gradient(135deg,#b42318,#7a271a)', fg: '#ffffff' },
-  { bg: 'linear-gradient(135deg,#0f5c50,#12b76a)', fg: '#ffffff' },
-  { bg: 'linear-gradient(135deg,#34d399,#059669)', fg: '#ffffff' },
-  { bg: 'linear-gradient(135deg,#60a5fa,#2563eb)', fg: '#ffffff' },
+  { bg: 'linear-gradient(135deg,#b42318,#912018)', fg: '#ffffff' },
+  { bg: 'linear-gradient(135deg,#2563eb,#1d4ed8)', fg: '#ffffff' },
+  { bg: 'linear-gradient(135deg,#F4B840,#F4B840)', fg: '#0b1e3a' },
+  { bg: 'linear-gradient(135deg,#0E9877,#0E9877)', fg: '#ffffff' },
 ]
 /* Programme card: pastel body, icon in a white rounded square. `color` is an
    explicit {bg, fg} from the caller; `i` falls back to the palette order. */
 export function ProgCard({ p, i = 0, color }) {
   const { lang } = useSite()
   const c = color || PROG_COLORS[i % PROG_COLORS.length]
-  return <div className="prog-card" style={{ background: c.bg }}><div className="prog-icon" style={{ color: c.fg }}><Icon name={p.icon} size={32} /></div><div className="prog-body"><span className="prog-tagline" style={{ color: c.fg }}>{p.tag} · Barishal</span><h3>{pick(lang, p.en, p.bn)}</h3><p>{pick(lang, p.desc_en, p.desc_bn)}</p><a className="support-link" href={hrefFor(`/programmes/${p.slug}`)}>{lang === 'bn' ? 'এই ক্ষেত্রের প্রচারণা' : 'Campaigns for this area'} <Icon name="arrow" size={16} /></a></div></div>
+  return <div className="prog-card" style={{ background: c.bg }}><div className="prog-icon" style={{ color: c.icon || c.fg }}><Icon name={p.icon} size={32} /></div><div className="prog-body"><span className="prog-tagline" style={{ color: c.fg }}>{p.tag} · Barishal</span><h3>{pick(lang, p.en, p.bn)}</h3><p>{pick(lang, p.desc_en, p.desc_bn)}</p><a className="support-link" href={hrefFor(`/programmes/${p.slug}`)}>{lang === 'bn' ? 'এই ক্ষেত্রের প্রচারণা' : 'Campaigns for this area'} <Icon name="arrow" size={16} /></a></div></div>
 }
 /* Campaign card: gradient top panel with a Running pill and icon, body with a
    fund tag, a title linking to the detail page, compact progress and a
