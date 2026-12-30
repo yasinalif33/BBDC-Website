@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID } from './data.js'
 import { hrefFor, currentPath } from './site.js'
-import { initiateDonation, submitForm } from './api.js'
+import { getPublishedContent, initiateDonation, submitForm } from './api.js'
 
 export function Icon({ name, size = 20 }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true }
@@ -112,22 +112,22 @@ export function Header({ topBarH = 40 }) {
       cols: [
         [ml('/donate', 'heart', u.donate, en ? 'Give once or every month' : 'একবার বা প্রতি মাসে দিন'), ml('/volunteer', 'hand', u.volunteer, en ? 'Give your time in Barishal' : 'বরিশালে সময় দিন'), ml('/celebrate', 'sun', u.celebrate, en ? 'Turn a special day into a gift' : 'বিশেষ দিনকে উপহারে রূপ দিন')],
         [ml('/zakat', 'book', en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর', en ? 'Work out your Zakat in minutes' : 'মিনিটেই যাকাত হিসাব করুন'), ml('/leave-a-review', 'quote', en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন', en ? 'Leave a review for BBDC' : 'বিবিডিসির জন্য মতামত দিন'), ml('/find-blood', 'drop', en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন', en ? 'Search donors by blood group' : 'রক্তের গ্রুপ অনুযায়ী দাতা খুঁজুন')],
-        [ml('/get-involved', 'users', en ? 'Ways to Help' : 'সাহায্যের উপায়', en ? 'Every way to support BBDC' : 'বিবিডিসিকে সাহায্যের সব উপায়'), ml('/contact', 'share', en ? 'Partner with us' : 'অংশীদার হোন', en ? 'Companies and organisations' : 'কোম্পানি ও সংগঠন'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Join an event near you' : 'কাছের ইভেন্টে যোগ দিন')],
+        [ml('/get-involved', 'users', en ? 'Ways to Help' : 'সাহায্যের উপায়', en ? 'Every way to support BBDC' : 'বিবিডিসিকে সাহায্যের সব উপায়'), ml('/contact', 'share', en ? 'Partner with us' : 'অংশীদার হোন', en ? 'Companies and organisations' : 'কোম্পানি ও সংগঠন'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Join an event near you' : 'কাছের ইভেন্টে যোগ দিন'), ml('/quiz', 'book', en ? 'Quiz' : 'কুইজ', en ? 'Take part in a BBDC quiz' : 'বিবিডিসি কুইজে অংশ নিন'), ml('/frames', 'share', en ? 'Profile Frames' : 'প্রোফাইল ফ্রেম', en ? 'Create a campaign profile photo' : 'প্রচারণা প্রোফাইল ছবি তৈরি করুন'), ml('/shop', 'heart', en ? 'Shop' : 'শপ', en ? 'Buy BBDC products' : 'বিবিডিসি পণ্য কিনুন'), ml('/member', 'users', en ? 'Member Dashboard' : 'সদস্য ড্যাশবোর্ড', en ? 'Your profile and BBDC record' : 'আপনার প্রোফাইল ও বিবিডিসি রেকর্ড')],
       ],
     },
     media: {
       label: en ? 'Media' : 'মিডিয়া',
       desc: en ? 'Stories, photos and videos from BBDC’s work in Barishal.' : 'বরিশালে বিবিডিসির কাজের গল্প, ছবি ও ভিডিও।',
-      overview: '/blog', kind: 'cols',
+      overview: '/videos', kind: 'cols',
       cols: [
-        [ml('/blog', 'book', u.blog, en ? 'Stories and updates from the field' : 'মাঠের গল্প ও আপডেট'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Upcoming and past events' : 'আসন্ন ও অতীত ইভেন্ট')],
+        [ml('/blog', 'book', u.blog, en ? 'Stories and updates from the field' : 'মাঠের গল্প ও আপডেট'), ml('/videos', 'play', en ? 'Video Showcase' : 'ভিডিও প্রদর্শনী', en ? 'Watch BBDC films' : 'বিবিডিসি চলচ্চিত্র দেখুন')], [ml('/news', 'share', en ? 'News and Media Coverage' : 'সংবাদ ও মিডিয়া কভারেজ', en ? 'Publications featuring BBDC' : 'বিবিডিসি নিয়ে প্রকাশনা'), ml('/events', 'play', en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট', en ? 'Upcoming and past events' : 'আসন্ন ও অতীত ইভেন্ট')],
       ],
     },
   }
   const activeSection = ['/about', '/how-we-work', '/where-we-work', '/impact', '/transparency', '/reports'].includes(path) ? 'about'
     : path.startsWith('/programmes') || path.startsWith('/campaigns') || path === '/sdgs' ? 'programmes'
     : ['/get-involved', '/donate', '/volunteer', '/celebrate', '/zakat', '/leave-a-review'].includes(path) ? 'involved'
-    : ['/blog', '/events'].includes(path) || path.startsWith('/blog/') || path.startsWith('/events/') ? 'media'
+    : ['/blog', '/videos', '/news', '/events'].includes(path) || path.startsWith('/blog/') || path.startsWith('/events/') ? 'media'
     : null
   const topItem = (key, to, label) => {
     const active = openMenu === key || activeSection === key
@@ -157,7 +157,7 @@ export function Header({ topBarH = 40 }) {
             {topItem('programmes', '/programmes', en ? 'What we do' : 'আমরা যা করি')}
             {link('/find-blood', en ? 'Find Blood' : 'রক্ত খুঁজুন')}
             {topItem('involved', '/get-involved', en ? 'Get Involved' : 'যুক্ত হোন')}
-            {topItem('media', '/blog', en ? 'Media' : 'মিডিয়া')}
+            {topItem('media', '/videos', en ? 'Media' : 'মিডিয়া')}
             {link('/contact', u.contact)}
           </div>
         </nav>
@@ -186,8 +186,8 @@ export function Footer() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   return <footer className="site"><div className="wrap footgrid">
     <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
-    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
-    <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
+    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/videos')}>{en ? 'Video Showcase' : 'ভিডিও প্রদর্শনী'}</a><a href={hrefFor('/news')}>{en ? 'News and Media Coverage' : 'সংবাদ ও মিডিয়া কভারেজ'}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
+    <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/find-blood')}>{en ? 'Find a Blood Donor' : 'রক্তদাতা খুঁজুন'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/quiz')}>{en ? 'Quiz' : 'কুইজ'}</a><a href={hrefFor('/frames')}>{en ? 'Profile Frames' : 'প্রোফাইল ফ্রেম'}</a><a href={hrefFor('/shop')}>{en ? 'Shop' : 'শপ'}</a><a href={hrefFor('/member')}>{en ? 'Member Dashboard' : 'সদস্য ড্যাশবোর্ড'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
     <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
     <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
   </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal"><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div></footer>
@@ -211,7 +211,8 @@ export function DonateWidget({ initialFund, submitSignal = 0 }) {
   const [donor, setDonor] = useState({ name: '', phone: '', email: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const fund = initialFund || donateFund
+  const fund = donateFund
+  useEffect(() => { if (initialFund) setDonateFund(initialFund) }, [initialFund])
   const amt = donateCustom ? Number(donateCustom) || 0 : donateAmount
   /* The gift-summary card on the Take Action row calls onDonate, which bumps
      submitSignal; the form then completes without a second submit button. */
@@ -322,10 +323,17 @@ export function CampaignCard({ c, i = 0, color }) {
 export function PartnersCarousel() {
   const { lang } = useSite()
   const en = lang !== 'bn'
+  const [partners, setPartners] = useState(PARTNERS)
+  useEffect(() => {
+    getPublishedContent('partner').then(data => {
+      const items = (data.items || []).map(item => ({ name: pick(lang, item.titleEn || item.nameEn || item.name, item.titleBn || item.nameBn), logo: item.imageUrl || item.metadata?.logoUrl || item.metadata?.logo })).filter(p => p.name && p.logo)
+      if (items.length) setPartners(items)
+    }).catch(() => {})
+  }, [lang])
   /* Two identical sets; the track slides by exactly one set (-50%), so the
      loop is seamless. Items carry their own right margin (no track gap) so
      -50% lands exactly on the second set. */
-  const tiles = [...PARTNERS, ...PARTNERS]
+  const tiles = [...partners, ...partners]
   return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" referrerPolicy="no-referrer" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
 }
 export function Newsletter() {
@@ -338,22 +346,37 @@ export function Newsletter() {
 export function VideoSection() {
   const { lang } = useSite(); const en = lang !== 'bn'
   const [playing, setPlaying] = useState(false)
-  const active = VIDEOS[0]
+  const [videos, setVideos] = useState(VIDEOS)
+  const [activeId, setActiveId] = useState(VIDEOS[0].id)
+  useEffect(() => {
+    getPublishedContent('video').then(data => {
+      const items = (data.items || []).map(item => {
+        const raw = item.metadata?.youtubeId || item.metadata?.videoId || item.metadata?.youtubeUrl || item.metadata?.videoUrl || item.metadata?.url || ''
+        const match = String(raw).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,})/)
+        const youtubeId = match ? match[1] : (/^[A-Za-z0-9_-]{6,}$/.test(String(raw)) ? String(raw) : '')
+        return { id: item.slug || youtubeId, title: item.titleEn || item.title || 'BBDC video', title_bn: item.titleBn, cat: item.metadata?.category || 'BBDC', cat_bn: item.metadata?.categoryBn || 'বিবিডিসি', excerpt: item.excerptEn, excerpt_bn: item.excerptBn, youtubeId }
+      }).filter(v => v.youtubeId)
+      if (items.length) { setVideos(items); setActiveId(items[0].id); setPlaying(false) }
+    }).catch(() => {})
+  }, [])
+  const active = videos.find(v => v.id === activeId) || videos[0]
   return <section className="band band-navy video-section" id="video"><div className="container-x">
     <span className="eyebrow eyebrow-dark">{en ? 'BBDC in action' : 'বিবিডিসি কাজে'}</span>
     <h2 style={{ marginTop: 12 }}>{en ? 'Watch BBDC at work in Barishal.' : 'বরিশালে বিবিডিসির কাজ দেখুন।'}</h2>
     <p className="lead">{en ? 'The BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্র।'}</p>
     <div className="video-main">
       <div className="video-player">
-        {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
+        {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${active.youtubeId || VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${active.youtubeId || VIDEO_ID}/hqdefault.jpg`} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
       </div>
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
         <h3>{pick(lang, active.title, active.title_bn)}</h3>
-        <p>{en ? 'Watch the BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্রটি দেখুন।'}</p>
-        <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>
+        <p>{pick(lang, active.excerpt, active.excerpt_bn) || (en ? 'Watch BBDC at work in Barishal.' : 'বরিশালে বিবিডিসির কাজ দেখুন।')}</p>
+        <a className="btn btn-outline-light" href={`https://www.youtube.com/watch?v=${active.youtubeId || VIDEO_ID}`} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>
       </div>
     </div>
+    {videos.length > 1 && <div className="video-thumbs">{videos.slice(0, 5).map(v => <button key={v.id} type="button" className={`video-thumb ${v.id === active.id ? 'on' : ''}`} aria-pressed={v.id === active.id} onClick={() => { setActiveId(v.id); setPlaying(false) }}><span className="vt-play"><Icon name="play" size={16} /></span><span className="vt-cat">{pick(lang, v.cat, v.cat_bn)}</span><span className="vt-title">{pick(lang, v.title, v.title_bn)}</span></button>)}</div>}
+    <p style={{ marginTop: 20 }}><a className="btn btn-outline-light" href={hrefFor('/videos')}>{en ? 'View all videos' : 'সব ভিডিও দেখুন'}</a></p>
   </div></section>
 }
 export function BackToTop() {
