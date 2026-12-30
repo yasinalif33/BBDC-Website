@@ -7,13 +7,13 @@
    --yellow is now the soft pink highlighter, --teal-mid is now blue. */
 /* BBDC: SNDC-style photo hero, 10px radius, #FAFAFA background, 1440px widths */
 :root{
-  --red:#b42318; --red-700:#912018; --red-50:#fde8e4;
+  --red:#b42318; --red-700:#912018; --red-50:#fbe4e6;
   --blue:#2563eb; --blue-700:#1d4ed8; --blue-soft:#e8effd;
   --navy:#0b1e3a; --navy-2:#12294d;
   --yellow:#dce8fb; --yellow-soft:#eef4fb; --yellow-line:#bfd2f5;
   --teal:#0b1e3a; --teal-2:#12294d; --teal-mid:#2563eb; --teal-soft:#FAFAFA;
   --cream:#FAFAFA; --lav:#FAFAFA; --lav-2:#FAFAFA;
-  --pink:#fde8e4; --mint:#d9f2e3; --sky:#dce8fb; --cream-y:#d9f2e3;
+  --pink:#fbe4e6; --mint:#d9f2e3; --sky:#dce8fb; --cream-y:#d9f2e3;
   --ink:#0b1e3a; --muted:#5b6478; --muted-2:#8a93a6;
   --line:#e3e8f2; --line-strong:#cdd5e4;
   --surface:#ffffff; --bg:#FAFAFA;
@@ -147,7 +147,7 @@ nav.main a.active{color:var(--red);font-weight:700}
 .trust-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .trust-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600}
 .sdg-num{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:#fff;font-weight:800;font-size:18px;margin-bottom:12px}
-.blood-group{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:56px;padding:0 14px;border-radius:10px;background:#fde8e4;color:#b42318;font-weight:800;font-size:24px;margin-bottom:12px}
+.blood-group{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:56px;padding:0 14px;border-radius:10px;background:#fbe4e6;color:#b42318;font-weight:800;font-size:24px;margin-bottom:12px}
 .stars{display:flex;gap:4px;margin:4px 0 14px}
 .star{background:none;border:0;padding:0;font-size:30px;line-height:1;color:#d5dae6;cursor:pointer}
 .star.on{color:#b42318}
