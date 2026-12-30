@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSite, pick } from './context.jsx'
-import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID } from './data.js'
+import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, donationPageForFund } from './data.js'
 import { hrefFor, currentPath } from './site.js'
 import { getPublishedContent, initiateDonation, submitForm } from './api.js'
 
@@ -49,7 +49,7 @@ export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
   const { lang, setLang } = useSite()
   return <div className="utility-bar"><div className="container-x">
-    <div className="util-left"><b>Barishal, Bangladesh</b><span>·</span><span className="util-reg">Registered volunteer organisation · Reg. No. Bari – 1836/17</span></div>
+    <div className="util-left"><b>Barishal, Bangladesh</b><span>·</span><span className="util-reg">Registered volunteer organisation · Reg. No. Bari - 1836/17</span></div>
     <div className="util-right">
       <button className="util-lang" aria-label="Toggle language" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}>{lang === 'en' ? <><b>EN</b> / বাং</> : <>EN / <b>বাং</b></>}</button>
       <a href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer">Facebook</a>
@@ -205,14 +205,14 @@ export function Faq({ q, a, defaultOpen }) {
 }
 /* Donation type ids stay language-neutral; labels are rendered per language. */
 export const TYPE_LABELS = { 'one-time': ['One-time', 'একবার'], monthly: ['Monthly', 'প্রতি মাসে'], ramadan: ['Ramadan', 'রমজান'], emergency: ['Emergency', 'জরুরি'] }
-export function DonateWidget({ initialFund, submitSignal = 0 }) {
+export function DonateWidget({ initialFund, lockedFund, categoryLabel, submitSignal = 0 }) {
   const { lang, donateFund, setDonateFund, donateAmount, setDonateAmount, donateCustom, setDonateCustom, donateType, setDonateType, donatePay, setDonatePay } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const [done, setDone] = useState(false)
   const [donor, setDonor] = useState({ name: '', phone: '', email: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const fund = donateFund
-  useEffect(() => { if (initialFund) setDonateFund(initialFund) }, [initialFund])
+  const fund = lockedFund || donateFund
+  useEffect(() => { if (lockedFund) setDonateFund(lockedFund); else if (initialFund) setDonateFund(initialFund) }, [initialFund, lockedFund])
   const amt = donateCustom ? Number(donateCustom) || 0 : donateAmount
   /* The gift-summary card on the Take Action row calls onDonate, which bumps
      submitSignal; the form then completes without a second submit button. */
@@ -222,7 +222,7 @@ export function DonateWidget({ initialFund, submitSignal = 0 }) {
     if (!donor.name || !/^01[3-9][0-9]{8}$/.test(donor.phone) || !donor.email || amt < 10) { setError(en ? 'Please enter your name, a valid Bangladeshi mobile number, email and at least ৳10.' : 'দয়া করে আপনার নাম, সঠিক বাংলাদেশি মোবাইল নম্বর, ইমেইল এবং কমপক্ষে ৳১০ দিন।'); return }
     setLoading(true)
     try {
-      const result = await initiateDonation({ fundSlug: fund, donorName: donor.name, donorPhone: donor.phone, donorEmail: donor.email, amount: Math.round(amt), donationType: donateType === 'monthly' ? 'monthly' : 'one_time', message: donatePay })
+      const result = await initiateDonation({ fundSlug: fund, donorName: donor.name, donorPhone: donor.phone, donorEmail: donor.email, amount: Math.round(amt), donationType: donateType === 'monthly' ? 'monthly' : 'one_time', message: categoryLabel ? `${donatePay} | ${categoryLabel}` : donatePay })
       window.location.href = result.paymentUrl
     } catch (err) { setError(err.message); setLoading(false) }
   }
@@ -241,7 +241,7 @@ export function DonateWidget({ initialFund, submitSignal = 0 }) {
     <label>Email</label>
     <input className="field" name="email" autoComplete="email" aria-label="Email" type="email" placeholder="Email" value={donor.email} onChange={e => setDonor({ ...donor, email: e.target.value })} />
     <label>{en ? 'Give to' : 'কোথায় দেবেন'}</label>
-    <div className="chips">{FUNDS.map(f => <button key={f.id} type="button" className={`chip ${fund === f.id ? 'on' : ''}`} aria-pressed={fund === f.id} onClick={() => setDonateFund(f.id)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>
+    {lockedFund ? <div className="locked-fund"><Icon name="check" size={18} /><span>{categoryLabel || (FUNDS.find(f => f.id === lockedFund)?.[lang === 'bn' ? 'bn' : 'en'])}</span></div> : <div className="chips">{FUNDS.map(f => <button key={f.id} type="button" className={`chip ${fund === f.id ? 'on' : ''}`} aria-pressed={fund === f.id} onClick={() => setDonateFund(f.id)}>{f[lang === 'bn' ? 'bn' : 'en']}</button>)}</div>}
     <label>{en ? 'Donation type' : 'দানের ধরন'}</label>
     <div className="chips">{Object.entries(TYPE_LABELS).map(([id, labels]) => <button key={id} type="button" className={`chip ${donateType === id ? 'on' : ''}`} aria-pressed={donateType === id} onClick={() => setDonateType(id)}>{labels[lang === 'bn' ? 1 : 0]}</button>)}</div>
     <label>{en ? 'Payment method' : 'পেমেন্ট মাধ্যম'}</label>
@@ -277,7 +277,7 @@ export function impactLine(fundId, amt, en) {
   if (fundId === 'celebrate') return en ? 'Turns a special day into support for a family in Barishal.' : 'একটি বিশেষ দিনকে বরিশালের একটি পরিবারের সহায়তায় পরিণত করে।'
   return en ? 'Goes where the need is greatest, right now.' : 'এই মুহূর্তে যেখানে সবচেয়ে বেশি প্রয়োজন, সেখানে যায়।'
 }
-export function DonateSummary({ onDonate }) {
+export function DonateSummary({ onDonate, categoryLabel }) {
   const { lang, donateFund, donateAmount, donateCustom, donateType, donatePay } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const amt = donateCustom ? Number(donateCustom) || 0 : donateAmount
   const fund = FUNDS.find(f => f.id === donateFund) || FUNDS[0]
@@ -285,22 +285,22 @@ export function DonateSummary({ onDonate }) {
   return <div className="gift-card">
     <span className="gc-label">{en ? 'Your gift' : 'আপনার উপহার'}</span>
     <div className="gc-amount">৳{amt.toLocaleString()}</div>
-    <div className="gc-meta">{fund[lang === 'bn' ? 'bn' : 'en']}</div>
+    <div className="gc-meta">{categoryLabel || fund[lang === 'bn' ? 'bn' : 'en']}</div>
     <div className="gc-meta">{typeLabel} · {donatePay}</div>
     <p className="gc-impact">{impactLine(donateFund, amt, en)}</p>
-    <button className="btn btn-primary" onClick={onDonate}>{en ? `Donate ৳${amt.toLocaleString()}` : `৳${amt.toLocaleString()} দান করুন`}</button>
+    {onDonate && <button className="btn btn-primary" onClick={onDonate}>{en ? `Donate ৳${amt.toLocaleString()}` : `৳${amt.toLocaleString()} দান করুন`}</button>}
     <p className="gc-note">{u.paymentNote}</p>
   </div>
 }
 const PROG_COLORS = [
   { bg: '#fde8e4', fg: '#b42318' },
   { bg: '#dce8fb', fg: '#1d4ed8' },
-  { bg: '#fdefc9', fg: '#7a5b00' },
+  { bg: '#d9f2e3', fg: '#0f5c50' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
 ]
 const CAMP_COLORS = [
-  { bg: 'linear-gradient(135deg,#ff7a59,#f43f5e)', fg: '#ffffff' },
-  { bg: 'linear-gradient(135deg,#fbbf24,#f59e0b)', fg: '#ffffff' },
+  { bg: 'linear-gradient(135deg,#b42318,#7a271a)', fg: '#ffffff' },
+  { bg: 'linear-gradient(135deg,#0f5c50,#12b76a)', fg: '#ffffff' },
   { bg: 'linear-gradient(135deg,#34d399,#059669)', fg: '#ffffff' },
   { bg: 'linear-gradient(135deg,#60a5fa,#2563eb)', fg: '#ffffff' },
 ]
@@ -318,7 +318,7 @@ export function CampaignCard({ c, i = 0, color }) {
   const { lang } = useSite()
   const col = color || CAMP_COLORS[i % CAMP_COLORS.length]
   const fund = c.fund ? FUNDS.find(f => f.id === c.fund) : null
-  return <div className="camp-card"><div className="camp-top" style={{ background: col.bg, color: col.fg }}><span className="camp-status">{lang === 'bn' ? 'চলমান' : 'Running'}</span><Icon name={c.icon || 'heart'} size={56} /></div><div className="camp-body">{fund && <span className="prog-tagline">{fund[lang === 'bn' ? 'bn' : 'en']}</span>}<h3><a href={hrefFor(`/campaigns/${c.slug}`)}>{pick(lang, c.en, c.bn)}</a></h3><p>{pick(lang, c.desc_en, c.desc_bn)}</p><Progress raised={c.raised} goal={c.goal} /><div className="camp-actions"><a className="btn btn-primary" href={hrefFor('/donate', { fund: c.fund })}>{lang === 'bn' ? 'এই প্রচারণায় সহায়তা করুন' : 'Support this campaign'}</a></div></div></div>
+  return <div className="camp-card"><div className="camp-top" style={{ background: col.bg, color: col.fg }}><span className="camp-status">{lang === 'bn' ? 'চলমান' : 'Running'}</span><Icon name={c.icon || 'heart'} size={56} /></div><div className="camp-body">{fund && <span className="prog-tagline">{fund[lang === 'bn' ? 'bn' : 'en']}</span>}<h3><a href={hrefFor(`/campaigns/${c.slug}`)}>{pick(lang, c.en, c.bn)}</a></h3><p>{pick(lang, c.desc_en, c.desc_bn)}</p><Progress raised={c.raised} goal={c.goal} /><div className="camp-actions"><a className="btn btn-primary" href={hrefFor(`/donate/${donationPageForFund(c.fund).slug}`)}>{lang === 'bn' ? 'এই প্রচারণায় সহায়তা করুন' : 'Support this campaign'}</a></div></div></div>
 }
 export function PartnersCarousel() {
   const { lang } = useSite()
