@@ -1,20 +1,19 @@
 /* BBDC design system, second creative direction (from Alif's mockup, 16 Nov 2026).
-   Light lavender page, white cards, dark navy, coral orange, bright blue.
+   Light page, white cards, dark navy, deep red, bright blue.
    Soft pink highlighter, pastel area cards, gradient campaign tops.
    Font is Geist (800 for display headings); Bengali mode is Hind Siliguri.
    Legacy variable names are kept (they map to the new palette) so every
-   component re-skins: --red is now the coral orange, --teal is now navy,
+   component re-skins: --red is deep red, --teal is navy,
    --yellow is now the soft pink highlighter, --teal-mid is now blue. */
 /* BBDC: SNDC-style photo hero, 10px radius, #FAFAFA background, 1440px widths */
 :root{
-  --red:#ff5a3c; --red-700:#e64a2e; --red-50:#ffede8;
-  --orange:#ff5a3c; --orange-700:#e64a2e;
+  --red:#b42318; --red-700:#912018; --red-50:#fde8e4;
   --blue:#2563eb; --blue-700:#1d4ed8; --blue-soft:#e8effd;
   --navy:#0b1e3a; --navy-2:#12294d;
-  --yellow:#ffd9d0; --yellow-soft:#ffede8; --yellow-line:#f5b8a6;
+  --yellow:#dce8fb; --yellow-soft:#eef4fb; --yellow-line:#bfd2f5;
   --teal:#0b1e3a; --teal-2:#12294d; --teal-mid:#2563eb; --teal-soft:#FAFAFA;
   --cream:#FAFAFA; --lav:#FAFAFA; --lav-2:#FAFAFA;
-  --pink:#fde8e4; --mint:#d9f2e3; --sky:#dce8fb; --cream-y:#fdefc9;
+  --pink:#fde8e4; --mint:#d9f2e3; --sky:#dce8fb; --cream-y:#d9f2e3;
   --ink:#0b1e3a; --muted:#5b6478; --muted-2:#8a93a6;
   --line:#e3e8f2; --line-strong:#cdd5e4;
   --surface:#ffffff; --bg:#FAFAFA;
@@ -151,8 +150,8 @@ nav.main a.active{color:var(--red);font-weight:700}
 .blood-group{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:56px;padding:0 14px;border-radius:10px;background:#fde8e4;color:#b42318;font-weight:800;font-size:24px;margin-bottom:12px}
 .stars{display:flex;gap:4px;margin:4px 0 14px}
 .star{background:none;border:0;padding:0;font-size:30px;line-height:1;color:#d5dae6;cursor:pointer}
-.star.on{color:#f5a623}
-.star:hover{color:#f5a623}
+.star.on{color:#b42318}
+.star:hover{color:#b42318}
 header.site{z-index:60}
 .header-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .actions{display:flex;align-items:center;gap:8px;flex:none}
@@ -183,7 +182,7 @@ header.site{z-index:60}
 .btn-dark{background:var(--teal);color:#fff}
 .btn-dark:hover{background:var(--teal-2)}
 .btn-yellow{background:var(--yellow);color:var(--ink)}
-.btn-yellow:hover{background:#f5b8a6}
+.btn-yellow:hover{background:#bfd2f5}
 .btn-outline-light{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff}
 .btn-outline-light:hover{background:rgba(255,255,255,.12)}
 
@@ -356,7 +355,7 @@ header.site{z-index:60}
 .story-pills{display:flex;align-items:center;gap:10px}
 .pill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
 .pill-teal{background:#d9f2e3;color:#0f5c50}
-.pill-yellow{background:#fdefc9;color:#7a5b00}
+.pill-yellow{background:#d9f2e3;color:#0f5c50}
 .pill-red{background:var(--red-50);color:#b42318}
 .pill-note{font-size:13px;color:var(--muted);font-weight:600}
 .story-card h3{font-size:22px;line-height:1.3;margin:0}
@@ -527,7 +526,7 @@ th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes menuIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-html.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,.61,.36,1)}
+html.js .reveal{opacity:1;transform:none}
 html.js .reveal.in-view{opacity:1;transform:none}
 /* Stagger for grid children */
 .grid2>.reveal:nth-child(2){transition-delay:.08s}
@@ -541,7 +540,7 @@ html.js .reveal.in-view{opacity:1;transform:none}
 .hero-lead{transition-delay:.25s}
 .hero-cta{transition-delay:.35s}
 .hero-media{transition-delay:.25s}
-/* Nav links: coral underline slides in on hover */
+/* Nav links: underline slides in on hover */
 .nav-pill>a{position:relative}
 .nav-pill>a::after{content:'';position:absolute;left:0;bottom:-5px;height:2px;width:0;background:var(--red);border-radius:2px;transition:width .25s ease}
 .nav-pill>a:hover::after,.nav-pill>a.active::after{width:100%}
@@ -709,4 +708,36 @@ html.js .reveal.in-view{opacity:1;transform:none}
   .feature-shop-grid{grid-template-columns:1fr}
   .feature-video-thumb{height:200px}
   .donate-fund-grid{grid-template-columns:1fr}
+}
+
+/* GSAP polish, mobile hero glass, separate donation pages */
+.locked-fund{display:flex;align-items:center;gap:10px;background:#eef4fb;border:1px solid #bfd2f5;color:var(--navy);border-radius:10px;padding:13px 15px;font-weight:800;margin:6px 0 14px}
+.locked-fund svg{color:var(--blue);flex:none}
+.donation-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;margin:18px 0 36px}
+.donation-hero h1{margin-top:14px}
+.donation-hero-img{border-radius:10px;overflow:hidden;box-shadow:var(--shadow-lift)}
+.donation-hero-img img{width:100%;height:100%;object-fit:cover}
+.donation-split{align-items:start}
+.donation-sidebar{display:grid;gap:20px}
+.donation-page .faq-sec{margin-top:36px}
+@media(max-width:900px){
+  .donation-hero{grid-template-columns:1fr;gap:22px}
+  .donation-hero-img img{max-height:320px}
+}
+@media(max-width:760px){
+  .band.hero-photo{padding:150px 0 36px}
+  .hero-bottom{
+    background:rgba(11,30,58,.44);
+    -webkit-backdrop-filter:blur(10px) saturate(1.15);
+    backdrop-filter:blur(10px) saturate(1.15);
+    border:1px solid rgba(255,255,255,.24);
+    border-radius:10px;
+    padding:20px;
+    box-shadow:0 18px 45px rgba(11,30,58,.28);
+  }
+  .hero-photo .hero-pill{background:rgba(255,255,255,.92)}
+  .hero-photo-lead{margin-bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
