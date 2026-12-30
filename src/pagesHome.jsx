@@ -45,7 +45,7 @@ export function Home() {
         <div className="info-box"><span className="ib-label">{en ? 'Founded' : 'প্রতিষ্ঠিত'}</span><div className="ib-value">2012, Barishal</div></div>
         <div className="info-box"><span className="ib-label">{en ? 'Led by' : 'নেতৃত্বে'}</span><div className="ib-value">{en ? 'Volunteers' : 'স্বেচ্ছাসেবক'}</div></div>
         <div className="info-box"><span className="ib-label">{en ? 'Programme areas' : 'কর্মসূচি ক্ষেত্র'}</span><div className="ib-value">{en ? '4 areas' : '৪টি ক্ষেত্র'}</div></div>
-        <div className="info-box"><span className="ib-label">{en ? 'Activity calendar' : 'কার্যক্রমের ক্যালেন্ডার'}</span><div className="ib-value">{stats ? `${stats.events} ${en ? 'events' : 'ইভেন্ট'}` : (en ? 'Backend connected' : 'ব্যাকএন্ড যুক্ত')}</div></div>
+        <div className="info-box"><span className="ib-label">{en ? 'Activity calendar' : 'কার্যক্রমের ক্যালেন্ডার'}</span><div className="ib-value">{stats ? `${stats.events} ${en ? 'events' : 'ইভেন্ট'}` : (en ? 'Community events' : 'কমিউনিটি ইভেন্ট')}</div></div>
       </div></div>
     </div></div></section>
 
