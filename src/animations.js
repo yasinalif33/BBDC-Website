@@ -222,7 +222,6 @@ export function initAnimations() {
     if (hero) {
       const words = gsap.utils.toArray('.hero-photo .hero-word')
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
-      if (!smallScreen()) tl.fromTo(hero, { backgroundSize: '112% auto' }, { backgroundSize: '104% auto', duration: 2.1, ease: 'power3.out' }, 0)
         .from('.hero-photo .hero-pill', { opacity: 0, y: 22, scale: 0.94, duration: 0.72, clearProps: 'transform,opacity' }, 0.18)
       if (words.length) {
         tl.fromTo(words, { yPercent: 118, rotate: 2.5, opacity: 0, filter: smallScreen() ? 'blur(0px)' : 'blur(7px)' }, {
