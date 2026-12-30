@@ -1,3 +1,5 @@
+import { IMG } from './data.js'
+
 export const API_BASE = 'https://api.bbdc.org.bd/api/v1'
 
 async function request(path, options = {}) {
@@ -57,8 +59,9 @@ export function getPublicBoard() { return request('/public/board') }
 export function getPublicFunds() { return request('/public/funds') }
 
 
+const PROGRAMME_IMAGES = { 'health-camps': IMG.health, education: IMG.education, 'food-relief': IMG.food, livelihoods: IMG.livelihood, 'climate-environment': IMG.climate, 'disaster-response': IMG.disaster, 'social-awareness': IMG.awareness }
 export function normalizeProgramme(item) {
-  return { slug: item.slug, icon: item.metadata?.icon || 'heart', fund: item.metadata?.fund || 'general', tag: item.metadata?.tag || 'BBDC', en: item.titleEn, bn: item.titleBn, desc_en: item.excerptEn, desc_bn: item.excerptBn, body_en: (item.bodyEn || '').split(/\n\n+/).filter(Boolean), body_bn: (item.bodyBn || '').split(/\n\n+/).filter(Boolean), img: item.imageUrl }
+  return { slug: item.slug, icon: item.metadata?.icon || 'heart', fund: item.metadata?.fund || 'general', tag: item.metadata?.tag || 'BBDC', en: item.titleEn, bn: item.titleBn, desc_en: item.excerptEn, desc_bn: item.excerptBn, body_en: (item.bodyEn || '').split(/\n\n+/).filter(Boolean), body_bn: (item.bodyBn || '').split(/\n\n+/).filter(Boolean), img: PROGRAMME_IMAGES[item.slug] || item.imageUrl }
 }
 export async function getProgrammes() { const data = await getPublishedContent('programme'); return (data.items || []).map(normalizeProgramme) }
 
