@@ -802,3 +802,19 @@ html.gsap-on .video-poster-button .film-play::before{animation:playPulse 2.2s ea
 @keyframes playPulse{0%{opacity:.75;transform:scale(.86)}70%{opacity:0;transform:scale(1.28)}100%{opacity:0;transform:scale(1.28)}}
 @media(hover:none),(max-width:760px){.gsap-card::after{display:none}}
 @media(prefers-reduced-motion:reduce){.mega-panel,.mega-col .mega-link,.mega-grid2 .mega-link,.mega-list .mega-link,html.gsap-on .video-poster-button .film-play::before{animation:none!important}}
+
+/* Visual QA fixes, 31 Dec 2026 */
+.hero-word-mask{margin-right:.24em}
+.hero-word-mask:last-child{margin-right:0}
+.mega-panel{min-height:0}
+.mega-panel-compact{align-items:stretch}
+.mega-panel-compact .mega-intro{justify-content:flex-start}
+.mega-panel-compact .mega-overview{margin-top:28px}
+.mega-panel-compact .mega-cols{padding-top:24px;padding-bottom:24px}
+.mega-panel:has(.mega-focus){grid-template-columns:270px minmax(0,1fr) 260px}
+.mega-link b,.mega-link i{overflow-wrap:normal;word-break:normal}
+.mega-explore .mega-link{padding-left:12px;padding-right:12px}
+@media(min-width:761px){
+  .mobile-alert-form label:nth-child(3){grid-column:span 1}
+  .mobile-alert-form .btn{grid-column:span 1;align-self:end;min-height:48px}
+}
