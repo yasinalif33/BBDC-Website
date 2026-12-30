@@ -5,6 +5,7 @@ import { Home } from './pagesHome.jsx'
 import { About, ProgrammesIndex, ProgrammeDetail, CampaignsIndex, CampaignDetail, DonatePage, BlogIndex, PostDetail, CelebratePage } from './pages1.jsx'
 import { VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
 import { WhereWeWorkPage, HowWeWorkPage, ImpactPage, EventsIndex, EventDetail, GetInvolvedPage, SdgsPage, ZakatPage, ReportsPage, FindBloodPage, LeaveReviewPage, PrivacyPage, TermsPage, RefundPage } from './pages3.jsx'
+import { VideosPage, NewsPage, QuizPage, LandingPage, FramesPage, MemberPage, ShopPage, ThankYouPage } from './pagesFeatures.jsx'
 import { currentPath, matchRoute, hrefFor } from './site.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
@@ -53,6 +54,14 @@ function Page() {
     case 'privacy-policy': return <PrivacyPage />
     case 'terms-and-conditions': return <TermsPage />
     case 'refund-policy': return <RefundPage />
+    case 'videos': return <VideosPage />
+    case 'news': return <NewsPage />
+    case 'quiz': return <QuizPage />
+    case 'landing': return <LandingPage />
+    case 'frames': return <FramesPage />
+    case 'member': return <MemberPage />
+    case 'shop': return <ShopPage />
+    case 'thank-you': return <ThankYouPage />
     default: return <NotFound />
   }
 }
