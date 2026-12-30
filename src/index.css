@@ -826,3 +826,9 @@ footer.site{padding-top:64px;overflow:hidden}
 
 /* Floating header: four-colour border, top red, right blue, bottom green, left yellow */
 .site-header-bar{border:1px solid var(--line);background:#fff}.site-header-bar.stuck{top:10px;border-radius:10px}.to-top{bottom:92px}
+
+.prog-card{overflow:hidden}.prog-card-img{height:170px;margin:-26px -26px 4px;border-radius:10px 10px 0 0;overflow:hidden}.prog-card-img img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.fund-card-img{height:150px;margin:-24px -24px 8px;border-radius:10px 10px 0 0;overflow:hidden}.fund-card-img img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.section-photo{height:340px;border-radius:10px;object-position:center 38%}
+.band.hero-photo{background-position:center 38%}
+@media(max-width:760px){.prog-card-img{height:150px}.fund-card-img{height:140px}.band.hero-photo{background-position:center 30%}}
