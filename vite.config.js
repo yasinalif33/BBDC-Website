@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { PROGRAMMES, CAMPAIGNS, STORIES, EVENTS } from './src/data.js'
+import { PROGRAMMES, CAMPAIGNS, STORIES, EVENTS, DONATION_PAGES } from './src/data.js'
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
@@ -46,6 +46,10 @@ function routes() {
     { path: '/thank-you', title: 'Thank You - BBDC' },
     { path: '/404', title: 'Page not found - BBDC' },
   ]
+  for (const d of DONATION_PAGES) {
+    list.push({ path: `/donate/${d.slug}`, title: `${d.en} - Donate - BBDC`, desc: d.desc_en })
+    list.push({ path: `/product/${d.legacy}`, title: `${d.en} - Donate - BBDC`, desc: d.desc_en })
+  }
   for (const p of PROGRAMMES) list.push({ path: `/programmes/${p.slug}`, title: `${p.en} - BBDC`, desc: p.desc_en })
   for (const c of CAMPAIGNS) list.push({ path: `/campaigns/${c.slug}`, title: `${c.en} - BBDC`, desc: c.desc_en })
   for (const s of STORIES) list.push({ path: `/blog/${s.slug}`, title: `${s.en} - BBDC`, desc: s.ex_en })
