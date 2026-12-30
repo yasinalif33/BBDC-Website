@@ -7,6 +7,14 @@ import { PROGRAMMES, CAMPAIGNS, STORIES, EVENTS, DONATION_PAGES } from './src/da
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
+// Build-time configuration. Defaults keep the current preview working;
+// a production build sets BASE_PATH=/ (and SITE_ORIGIN if the domain ever
+// changes), for example: BASE_PATH=/ npm run build
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://bbdc.org.bd').replace(/\/$/, '')
+const BASE_PATH = process.env.BASE_PATH || '/BBDC-Website/'
+const NOINDEX_PATHS = new Set(['/member', '/thank-you', '/payment-status', '/landing', '/blog-post', '/404'])
+const canonicalFor = (routePath) => SITE_ORIGIN + (routePath === '/' ? '/' : routePath + '/')
+
 // Every route is its own HTML file (true MPA). The list is derived from the
 // same data the pages render, so a new programme/campaign/post gets its
 // page automatically. Titles are per-page.
@@ -44,11 +52,12 @@ function routes() {
     { path: '/member', title: 'Member Dashboard - BBDC' },
     { path: '/shop', title: 'Shop - BBDC' },
     { path: '/thank-you', title: 'Thank You - BBDC' },
+    { path: '/payment-status', title: 'Payment Status - BBDC' },
     { path: '/404', title: 'Page not found - BBDC' },
   ]
   for (const d of DONATION_PAGES) {
     list.push({ path: `/donate/${d.slug}`, title: `${d.en} - Donate - BBDC`, desc: d.desc_en })
-    list.push({ path: `/product/${d.legacy}`, title: `${d.en} - Donate - BBDC`, desc: d.desc_en })
+    list.push({ path: `/product/${d.legacy}`, title: `${d.en} - Donate - BBDC`, desc: d.desc_en, canonical: `/donate/${d.slug}` })
   }
   for (const p of PROGRAMMES) list.push({ path: `/programmes/${p.slug}`, title: `${p.en} - BBDC`, desc: p.desc_en })
   for (const c of CAMPAIGNS) list.push({ path: `/campaigns/${c.slug}`, title: `${c.en} - BBDC`, desc: c.desc_en })
@@ -93,6 +102,7 @@ const DESCRIPTIONS = {
   '/member': 'BBDC member login and personal dashboard.',
   '/shop': 'Shop BBDC products and support community work in Barishal.',
   '/thank-you': 'Thank you from BBDC.',
+  '/payment-status': 'Check the status of a BBDC donation payment.',
   '/404': 'This BBDC page could not be found.',
 }
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -101,11 +111,21 @@ function generatePages() {
   const input = {}
   for (const r of routes()) {
     const desc = r.desc || DESCRIPTIONS[r.path] || DESCRIPTIONS['/']
+    const canonical = canonicalFor(r.canonical || r.path)
+    const robots = NOINDEX_PATHS.has(r.path) || process.env.NOINDEX === '1' ? 'noindex, follow' : 'index, follow'
     const html = template
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(r.title)}</title>`)
       .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${esc(desc)}" />`)
+      .replace(/<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${robots}" />`)
+      .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`)
+      .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />`)
       .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${esc(r.title)}" />`)
       .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${esc(desc)}" />`)
+      .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${esc(r.title)}" />`)
+      .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${esc(desc)}" />`)
+      .replace('<!--bbdc-hero-preload-->', r.path === '/' ? '<link rel="preload" as="image" fetchpriority="high" href="https://api.bbdc.org.bd/uploads/legacy-18378-01-1.jpg" />' : '')
+      .replace(/href="[^"]*\/favicon\.png"/, `href="${BASE_PATH.replace(/\/$/, '')}/favicon.png"`)
+      .replace(/href="[^"]*\/apple-touch-icon\.png"/, `href="${BASE_PATH.replace(/\/$/, '')}/apple-touch-icon.png"`)
     const file = r.path === '/' ? 'index.html' : r.path === '/404' ? '404.html' : `${r.path.slice(1)}/index.html`
     const full = path.join(rootDir, file)
     fs.mkdirSync(path.dirname(full), { recursive: true })
@@ -118,10 +138,42 @@ function generatePages() {
 
 const input = generatePages()
 
-// base '/BBDC-Website/' so every page, at any depth, resolves the shared
-// assets and links from the same absolute prefix on GitHub Pages.
+// Sitemap and robots are emitted with the build. Canonical URLs always use
+// the production origin, so a preview deployment never competes with the
+// real domain in search results. Dynamic blog and event URLs can be added
+// after a build with scripts/generate-sitemap.mjs.
+function seoFiles() {
+  return {
+    name: 'bbdc-seo-files',
+    generateBundle() {
+      const urls = routes()
+        .filter((r) => !NOINDEX_PATHS.has(r.path) && !r.canonical)
+        .map((r) => `  <url><loc>${canonicalFor(r.path)}</loc></url>`)
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+      })
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: process.env.NOINDEX === '1'
+          ? 'User-agent: *\nDisallow: /\n'
+          : `User-agent: *\nAllow: /\nDisallow: /member/\nDisallow: /payment-status/\nDisallow: /thank-you/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react()],
-  base: '/BBDC-Website/',
-  build: { rollupOptions: { input } },
+  plugins: [react(), seoFiles()],
+  base: BASE_PATH,
+  build: {
+    rollupOptions: {
+      input,
+      output: {
+        manualChunks: { react: ['react', 'react-dom'], gsap: ['gsap', 'gsap/ScrollTrigger'] },
+      },
+    },
+  },
 })
