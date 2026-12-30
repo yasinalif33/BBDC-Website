@@ -3,7 +3,9 @@ import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, STORIES, IMG, REGISTRATION } from './data.js'
 import { SmartImage, Progress, Faq, DonateWidget, ZakatCard, ProgCard, CampaignCard, Icon, t } from './components.jsx'
 import { hrefFor, currentFund } from './site.js'
-import { formPayload, getProgrammes, getPublicBoard, getPublishedContent, getPublishedContentItem, getPublishedPost, getPublishedPosts, submitForm } from './api.js'
+import { formPayload, getProgrammes, getPublicBoard, getPublicFunds, getPublishedContent, getPublishedContentItem, getPublishedPost, getPublishedPosts, submitForm } from './api.js'
+import { CampaignBlogSection } from './pagesFeatures.jsx'
+import { FUNDS } from './data.js'
 
 export function About() {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
@@ -43,9 +45,8 @@ export function CampaignsIndex() {
   const [items, setItems] = useState([])
   const [loaded, setLoaded] = useState(false)
   useEffect(() => { getPublishedContent('campaign').then(data => setItems(data.items || [])).catch(() => setItems([])).finally(() => setLoaded(true)) }, [])
-  return <div className="section gsap-item"><h1>{u.campaigns}</h1><p className="lead">{en ? 'Current BBDC campaigns published from the backend.' : 'ব্যাকএন্ড থেকে প্রকাশিত বিবিডিসির চলমান প্রচারণা।'}</p>{items.length > 0 ? <div className="grid3" style={{ marginTop: 20 }}>{items.map(c => <div key={c.slug} className="card">{c.imageUrl && <div className="card-img"><SmartImage src={c.imageUrl} alt={pick(lang, c.titleEn, c.titleBn)} /></div>}<div className="card-body"><h3>{pick(lang, c.titleEn, c.titleBn)}</h3><p className="muted">{pick(lang, c.excerptEn, c.excerptBn)}</p>{c.goalAmount > 0 && <p><b>BDT {Number(c.raisedAmount || 0).toLocaleString('en-US')}</b> / BDT {Number(c.goalAmount).toLocaleString('en-US')}</p>}<a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a></div></div>)}</div> : <div className="card" style={{ marginTop: 20 }}><div className="card-body"><h3>{loaded ? (en ? 'No campaign is published right now.' : 'এখন কোনো প্রচারণা প্রকাশিত নেই।') : (en ? 'Loading campaigns...' : 'প্রচারণা লোড হচ্ছে...')}</h3><p className="muted">{en ? 'You can still support BBDC through a fund.' : 'আপনি এখনো একটি তহবিলের মাধ্যমে বিবিডিসিকে সহায়তা করতে পারেন।'}</p><a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a></div></div>}</div>
+  return <div className="section gsap-item"><h1>{u.campaigns}</h1><p className="lead">{en ? 'Current BBDC campaigns published from the backend.' : 'ব্যাকএন্ড থেকে প্রকাশিত বিবিডিসির চলমান প্রচারণা।'}</p>{items.length > 0 ? <div className="grid3" style={{ marginTop: 20 }}>{items.map(c => <div key={c.slug} className="card">{c.imageUrl && <div className="card-img"><SmartImage src={c.imageUrl} alt={pick(lang, c.titleEn, c.titleBn)} /></div>}<div className="card-body"><h3>{pick(lang, c.titleEn, c.titleBn)}</h3><p className="muted">{pick(lang, c.excerptEn, c.excerptBn)}</p>{c.goalAmount > 0 && <p><b>BDT {Number(c.raisedAmount || 0).toLocaleString('en-US')}</b> / BDT {Number(c.goalAmount).toLocaleString('en-US')}</p>}<a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a></div></div>)}</div> : <div className="card" style={{ marginTop: 20 }}><div className="card-body"><h3>{loaded ? (en ? 'No campaign is published right now.' : 'এখন কোনো প্রচারণা প্রকাশিত নেই।') : (en ? 'Loading campaigns...' : 'প্রচারণা লোড হচ্ছে...')}</h3><p className="muted">{en ? 'You can still support BBDC through a fund.' : 'আপনি এখনো একটি তহবিলের মাধ্যমে বিবিডিসিকে সহায়তা করতে পারেন।'}</p><a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a></div></div>}<CampaignBlogSection /></div>
 }
-
 export function CampaignDetail({ slug }) {
   const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const [item, setItem] = useState(null); const [checked, setChecked] = useState(false)
@@ -58,6 +59,12 @@ export function CampaignDetail({ slug }) {
 export function DonatePage() {
   const { lang, setDonateFund } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const fundFromState = currentFund()
+  const [backendFunds, setBackendFunds] = useState([])
+  useEffect(() => { getPublicFunds().then(data => setBackendFunds(data.items || data.funds || [])).catch(() => {}) }, [])
+  const fundCards = FUNDS.map(fund => {
+    const backend = backendFunds.find(item => item.slug === fund.id)
+    return { ...fund, name: backend ? pick(lang, backend.nameEn || backend.name, backend.nameBn) : pick(lang, fund.en, fund.bn), desc: backend ? pick(lang, backend.descriptionEn || backend.description, backend.descriptionBn) : pick(lang, fund.desc_en, fund.desc_bn) }
+  })
   useEffect(() => { if (fundFromState) setDonateFund(fundFromState) }, [fundFromState])
   const faqs = en ? [
     ['Is my payment secure?', 'Staging test payment is connected through PayStation sandbox. Live payment activates after BBDC approval and production credentials.'],
@@ -71,6 +78,9 @@ export function DonatePage() {
     ['আমি কি রসিদ পাব?', 'বিবিডিসি যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে উপহার নিশ্চিত করে। রসিদের পাতা এখনো চালু নয়।'],
   ]
   return <div className="section gsap-item"><h1>{u.donate}</h1><p className="lead">{lang === 'bn' ? 'একবার বা প্রতি মাসে দিন, আপনার পছন্দের তহবিলে।' : 'Give once or every month, to the fund you choose.'}</p>
+  <h2 style={{ marginTop: 32 }}>{en ? 'Donation categories' : 'অনুদানের বিভাগ'}</h2>
+  <p className="lead">{en ? 'Choose a category. Each link opens this page with that fund selected.' : 'একটি বিভাগ বেছে নিন। প্রতিটি লিঙ্ক সেই তহবিল নির্বাচন করে এই পাতা খুলবে।'}</p>
+  <div className="fund-grid donate-fund-grid">{fundCards.map(fund => <a key={fund.id} className={`fund-card ${fundFromState === fund.id ? 'on' : ''}`} href={hrefFor('/donate', { fund: fund.id })} aria-current={fundFromState === fund.id ? 'true' : undefined}><span className="fund-icon"><Icon name={fund.icon} size={26} /></span><h3>{fund.name}</h3><p>{fund.desc}</p><span className="view-all">{en ? 'Donate to this category' : 'এই বিভাগে দান করুন'} →</span></a>)}</div>
   <div className="trust-row"><span className="trust-badge"><Icon name="shield" size={16} /> {en ? 'Secure payment' : 'নিরাপদ পেমেন্ট'}</span><span className="trust-badge"><Icon name="mail" size={16} /> {en ? 'Gift confirmation from BBDC' : 'বিবিডিসির পক্ষ থেকে উপহারের নিশ্চয়তা'}</span><span className="trust-badge"><Icon name="heart" size={16} /> {en ? 'Choose your fund' : 'আপনার তহবিল বেছে নিন'}</span></div>
   <div className="split" style={{ marginTop: 24 }}><div><div className="card"><div className="card-body"><DonateWidget initialFund={fundFromState} /></div></div><ZakatCard /></div><aside className="sidebar"><div className="card"><div className="card-body"><h2>{u.beforeGive}</h2><ol><li>{lang === 'bn' ? 'একটি তহবিল বেছে নিন' : 'Choose a fund'}</li><li>{lang === 'bn' ? 'নিরাপদ চেকআউট' : 'Secure checkout'}</li><li>{lang === 'bn' ? 'নিশ্চয়তা পান' : 'Receive confirmation'}</li><li>{lang === 'bn' ? 'মাঠের আপডেট পান' : 'Get a field update'}</li></ol><p className="muted">{u.paymentNote}</p><p className="muted">{lang === 'bn' ? 'প্রশ্ন আছে? যোগাযোগ পাতা বা ফেসবুকের মাধ্যমে জিজ্ঞাসা করুন।' : 'Questions? Ask via the Contact page or Facebook before giving.'}</p></div></div></aside></div>
   <div className="faq-sec"><span className="eyebrow">{en ? 'FAQ' : 'সাধারণ প্রশ্ন'}</span><h2 style={{ textAlign: 'center' }}>{en ? 'Questions about giving' : 'অনুদান নিয়ে প্রশ্ন'}</h2><div className="faq-list">{faqs.map(([q, a], i) => <Faq key={q} q={q} a={a} defaultOpen={i === 0} />)}</div></div>
