@@ -6,6 +6,8 @@ import { About, ProgrammesIndex, ProgrammeDetail, CampaignsIndex, CampaignDetail
 import { VolunteerPage, TransparencyPage, ContactPage } from './pages2.jsx'
 import { WhereWeWorkPage, HowWeWorkPage, ImpactPage, EventsIndex, EventDetail, GetInvolvedPage, SdgsPage, ZakatPage, ReportsPage, FindBloodPage, LeaveReviewPage, PrivacyPage, TermsPage, RefundPage } from './pages3.jsx'
 import { VideosPage, NewsPage, QuizPage, LandingPage, FramesPage, MemberPage, ShopPage, ThankYouPage } from './pagesFeatures.jsx'
+import { DonationCategoryPage } from './pagesDonate.jsx'
+import { initAnimations } from './animations.js'
 import { currentPath, matchRoute, hrefFor } from './site.js'
 
 // True MPA: each URL is its own HTML file served by GitHub Pages, and the
@@ -33,6 +35,7 @@ function Page() {
     case 'campaigns': return <CampaignsIndex />
     case 'campaign': return <CampaignDetail slug={route.slug} />
     case 'donate': return <DonatePage />
+    case 'donation-category': return <DonationCategoryPage slug={route.slug} />
     case 'celebrate': return <CelebratePage />
     case 'blog': return <BlogIndex />
     case 'blog-post': return <PostDetail slug={new URLSearchParams(window.location.search).get('slug') || ''} />
@@ -68,28 +71,11 @@ function Page() {
 function Shell() {
   const path = currentPath()
   const isHome = path === '/'
-  // Motion: scroll-reveal only. The hidden state only exists after JS adds
-  // .js to <html> (see index.css), so content is never hidden if JS or the
-  // observer fails. The .reveal class is removed after the transition so
-  // each card's own hover transition takes over.
+  // Motion: GSAP + ScrollTrigger across the whole site. Content is never
+  // hidden in CSS, so if JS or GSAP fails the page stays fully visible.
+  // Reduced-motion users get no animation at all.
   useEffect(() => {
-    const root = document.documentElement
-    root.classList.add('js')
-    const revealAll = () => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'))
-    try {
-      if (!('IntersectionObserver' in window)) { revealAll(); return }
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (!en.isIntersecting) return
-          const el = en.target
-          el.classList.add('in-view')
-          io.unobserve(el)
-          setTimeout(() => el.classList.remove('reveal'), 850)
-        })
-      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
-      document.querySelectorAll('.band, .card, .prog-card, .camp-card, .story-card, .film-card, .side-card, .mini-card, .info-box, .fund-card, .take-option, .donate-panel, .zakat-card, .gift-card, .testi-card, .news-card, .partner-tile, .tl-item, .hero-pill, .hero-new h1, .hero-lead, .hero-cta, .newsletter-strip, .video-embed, .video-section, .video-player, .video-thumbs, .faq').forEach(el => { el.classList.add('reveal'); io.observe(el) })
-      return () => { io.disconnect() }
-    } catch { revealAll() }
+    try { return initAnimations() } catch { return undefined }
   }, [])
   return <>
     <UtilityBar />
