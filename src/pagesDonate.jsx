@@ -38,7 +38,7 @@ export function DonationCategoryPage({ slug }) {
           <span className="trust-badge"><Icon name="check" size={16} /> {REGISTRATION}</span>
         </div>
       </div>
-      <div className="donation-hero-img"><SmartImage src={page.img} alt={title} style={{ height: 420, borderRadius: 10 }} /></div>
+      <div className="donation-hero-img"><SmartImage src={page.img} alt={title} style={{ height: 420, borderRadius: 10, objectPosition: 'center 35%' }} /></div>
     </div>
 
     <div className="split donation-split">
@@ -66,7 +66,7 @@ export function DonationCategoryPage({ slug }) {
     <p className="lead">{en ? 'Each category has its own donation page.' : 'প্রতিটি বিভাগের নিজস্ব অনুদানের পাতা আছে।'}</p>
     <div className="fund-grid">
       {otherPages.map(item => <a key={item.slug} className="fund-card donation-page-card" href={hrefFor(`/donate/${item.slug}`)}>
-        <span className="fund-icon"><Icon name={item.icon} size={26} /></span>
+        <span className="fund-card-img"><SmartImage src={item.img} alt={pick(lang, item.en, item.bn)} /></span><span className="fund-icon"><Icon name={item.icon} size={26} /></span>
         <h3>{pick(lang, item.en, item.bn)}</h3>
         <p>{pick(lang, item.desc_en, item.desc_bn)}</p>
         <span className="view-all">{en ? 'Open donation page' : 'অনুদানের পাতা খুলুন'} →</span>
