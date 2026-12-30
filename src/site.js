@@ -1,7 +1,11 @@
 // MPA helpers: the site is a true multi-page app. Every route is its own
-// HTML file under the GitHub Pages base path, and every link is a plain
+// HTML file under the build base path, and every link is a plain
 // <a href> to one of those files. No hash router, no "#" in URLs.
-export const SITE_BASE = '/BBDC-Website'
+// The base comes from the Vite build (BASE_PATH), so the same code serves
+// the preview subpath and the production domain root.
+export const SITE_ORIGIN = 'https://bbdc.org.bd'
+const rawBase = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/BBDC-Website/'
+export const SITE_BASE = rawBase === '/' ? '' : rawBase.replace(/\/$/, '')
 
 export function hrefFor(path, query) {
   const clean = path === '/' ? '/' : path.replace(/\/$/, '') + '/'
@@ -29,7 +33,7 @@ const STATIC_PAGES = new Set([
   '/where-we-work', '/how-we-work', '/impact', '/events', '/get-involved',
   '/sdgs', '/zakat', '/reports', '/find-blood', '/leave-a-review',
   '/privacy-policy', '/terms-and-conditions', '/refund-policy',
-  '/videos', '/news', '/quiz', '/landing', '/frames', '/member', '/shop', '/thank-you',
+  '/videos', '/news', '/quiz', '/landing', '/frames', '/member', '/shop', '/thank-you', '/payment-status',
 ])
 
 export function matchRoute(path) {
