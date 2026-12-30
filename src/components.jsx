@@ -26,6 +26,7 @@ export function Icon({ name, size = 20 }) {
     mail: <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M22 6l-10 7L2 6" /></>,
     phone: <><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z" /></>,
     pin: <><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>,
+    whatsapp: <><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z" /><path d="M9.2 8.8c.4 2.7 3.3 5.6 6 6l1-1.6 2.6 1.1v2.1c-5 .7-10.4-4.7-9.7-9.7h2.1l1.1 2.6-1.1 1.5z" /></>,
     facebook: <><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></>,
     instagram: <><rect x="2" y="2" width="20" height="20" rx="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" /></>,
     youtube: <><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" /><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" /></>,
@@ -336,7 +337,7 @@ export function PartnersCarousel() {
   const tiles = [...partners, ...partners]
   return <div><div className="carousel partners-carousel"><div className="carousel-track fast">{tiles.map((p, i) => <div key={i} className="partner-tile" title={p.name}><img src={p.logo} alt={`${p.name} logo`} className="partner-logo" loading="lazy" decoding="async" referrerPolicy="no-referrer" /><span>{p.name}</span></div>)}</div></div><p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'UNICEF logo from UNICEF’s official brand artwork. The government partners share one official mark, the Government of Bangladesh seal, the same mark their own gov.bd sites display. Each partner’s name is shown under its mark.' : 'ইউনিসেফ লোগো ইউনিসেফের অফিসিয়াল ব্র্যান্ড আর্টওয়ার্ক থেকে। সরকারি অংশীদারদের সবার একই অফিসিয়াল চিহ্ন, গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সিল, যা তাদের নিজস্ব gov.bd সাইটেও দেখানো হয়। প্রতিটি অংশীদারের নাম তার চিহ্নের নিচে দেখানো হয়েছে।'}</p></div>
 }
-export function MobileAlerts() {
+export function WhatsAppCTA() {
   const { lang } = useSite(); const en = lang !== 'bn'
   const [form, setForm] = useState({ name: '', phone: '', bloodGroup: '' })
   const [state, setState] = useState('idle')
@@ -345,17 +346,17 @@ export function MobileAlerts() {
     e.preventDefault()
     const phone = form.phone.replace(/[\s-]/g, '')
     if (!/^01[3-9][0-9]{8}$/.test(phone)) {
-      setError(en ? 'Please enter a valid Bangladeshi mobile number, for example 01700000000.' : 'দয়া করে সঠিক বাংলাদেশি মোবাইল নম্বর দিন, যেমন 01700000000।')
+      setError(en ? 'Please enter a valid Bangladeshi WhatsApp number, for example 01700000000.' : 'দয়া করে সঠিক বাংলাদেশি হোয়াটসঅ্যাপ নম্বর দিন, যেমন 01700000000।')
       return
     }
     setState('sending'); setError('')
     try {
       await submitForm('contact', {
-        name: form.name.trim() || 'Mobile alert signup',
+        name: form.name.trim() || 'WhatsApp alert signup',
         phone,
-        subject: 'Mobile alert signup',
-        message: `Mobile alert signup${form.bloodGroup ? `, blood group ${form.bloodGroup}` : ''}. Consent to be contacted for urgent blood needs, volunteer calls and community drives.`,
-        payload: { source: 'mobile-alerts', bloodGroup: form.bloodGroup || null, consent: true },
+        subject: 'WhatsApp alert signup',
+        message: `WhatsApp alert signup${form.bloodGroup ? `, blood group ${form.bloodGroup}` : ''}. Consent to receive WhatsApp messages for urgent blood needs, volunteer calls and community drives.`,
+        payload: { source: 'whatsapp-alerts', bloodGroup: form.bloodGroup || null, consent: true },
         website: '',
       })
       setState('done')
@@ -364,20 +365,27 @@ export function MobileAlerts() {
       setError(en ? 'We could not save your number just now. Please try again, or message BBDC on Facebook.' : 'এখন আপনার নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন, অথবা ফেসবুকে বিবিডিসিকে মেসেজ করুন।')
     }
   }
-  return <div className="mobile-alert-strip">
-    <div className="mobile-alert-copy">
-      <span className="mobile-alert-kicker"><Icon name="phone" size={18} />{en ? 'Mobile alerts' : 'মোবাইল সতর্কবার্তা'}</span>
-      <h2>{en ? 'Blood request or volunteer call? Get alerts on your mobile' : 'রক্তের প্রয়োজন বা স্বেচ্ছাসেবক ডাক? মোবাইলে সতর্কবার্তা পান'}</h2>
-      <p className="lead">{en ? 'Share your mobile number and BBDC can contact you for urgent blood needs, volunteer calls and community drives in Barishal. No spam, only when help is really needed.' : 'আপনার মোবাইল নম্বর দিন, বরিশালে জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক ও কমিউনিটি ড্রাইভের জন্য বিবিডিসি আপনার সঙ্গে যোগাযোগ করতে পারবে। স্প্যাম নয়, শুধু সত্যিই সাহায্য দরকার হলে।'}</p>
-      <a className="mobile-alert-fb" href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer"><Icon name="facebook" size={18} />{en ? 'Follow or message BBDC on Facebook' : 'ফেসবুকে বিবিডিসিকে ফলো বা মেসেজ করুন'}</a>
+  return <div className="whatsapp-cta">
+    <div className="whatsapp-copy">
+      <span className="whatsapp-kicker"><Icon name="whatsapp" size={18} />{en ? 'WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তা'}</span>
+      <h2>{en ? 'Get BBDC alerts on WhatsApp' : 'হোয়াটসঅ্যাপে বিবিডিসির সতর্কবার্তা পান'}</h2>
+      <p className="lead">{en ? 'Urgent blood requests, volunteer calls and community drives in Barishal, sent only when help is really needed. No spam.' : 'বরিশালে জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক ও কমিউনিটি ড্রাইভের খবর, শুধু সত্যিই সাহায্য দরকার হলেই পাঠানো হবে। স্প্যাম নয়।'}</p>
+      <div className="whatsapp-chat" aria-hidden="true">
+        <div className="whatsapp-chat-head"><span className="whatsapp-avatar"><Icon name="whatsapp" size={20} /></span><span><b>BBDC</b><i>{en ? 'Barishal volunteers' : 'বরিশালের স্বেচ্ছাসেবকরা'}</i></span><span className="whatsapp-online" /></div>
+        <div className="whatsapp-bubble whatsapp-bubble-in"><span className="whatsapp-urgent">{en ? 'Urgent blood needed' : 'জরুরি রক্ত প্রয়োজন'}</span><p>{en ? 'A patient in Barishal needs help today. Can you respond?' : 'বরিশালে একজন রোগীর আজ সাহায্য প্রয়োজন। আপনি কি সাড়া দিতে পারবেন?'}</p><time>09:41</time></div>
+        <div className="whatsapp-bubble whatsapp-bubble-out"><p>{en ? 'Yes, I am nearby. Please share the details.' : 'হ্যাঁ, আমি কাছেই আছি। বিস্তারিত পাঠান।'}</p><time>09:42 ✓✓</time></div>
+        <div className="whatsapp-bubble whatsapp-bubble-note"><p>{en ? 'Volunteer call this Friday, community drive in Barishal.' : 'এই শুক্রবার স্বেচ্ছাসেবক ডাক, বরিশালে কমিউনিটি ড্রাইভ।'}</p><time>09:43</time></div>
+      </div>
+      <a className="whatsapp-fb" href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer"><Icon name="facebook" size={18} />{en ? 'Follow or message BBDC on Facebook' : 'ফেসবুকে বিবিডিসিকে ফলো বা মেসেজ করুন'}</a>
     </div>
-    {state === 'done' ? <p className="ok mobile-alert-ok" role="status"><b>{en ? 'Thank you.' : 'ধন্যবাদ।'}</b> {en ? 'Your mobile number is saved. The BBDC team will contact you when an urgent blood need, volunteer call or community drive matches.' : 'আপনার মোবাইল নম্বর সংরক্ষিত হয়েছে। জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক বা কমিউনিটি ড্রাইভ মিললে বিবিডিসি দল আপনার সঙ্গে যোগাযোগ করবে।'}</p> : <form className="mobile-alert-form" onSubmit={onSubmit} noValidate>
+    {state === 'done' ? <div className="whatsapp-card whatsapp-ok" role="status"><span className="whatsapp-ok-icon"><Icon name="check" size={28} /></span><h3>{en ? 'Thank you.' : 'ধন্যবাদ।'}</h3><p>{en ? 'Your WhatsApp number is saved. The BBDC team will message you on WhatsApp when an urgent blood need, volunteer call or community drive matches.' : 'আপনার হোয়াটসঅ্যাপ নম্বর সংরক্ষিত হয়েছে। জরুরি রক্তের প্রয়োজন, স্বেচ্ছাসেবক ডাক বা কমিউনিটি ড্রাইভ মিললে বিবিডিসি দল হোয়াটসঅ্যাপে আপনাকে মেসেজ করবে।'}</p></div> : <form className="whatsapp-card whatsapp-form" onSubmit={onSubmit} noValidate>
+      <div className="whatsapp-form-head"><span><Icon name="whatsapp" size={24} /></span><div><h3>{en ? 'Join WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তায় যুক্ত হোন'}</h3><p>{en ? 'Share the number you use on WhatsApp.' : 'আপনি হোয়াটসঅ্যাপে যে নম্বর ব্যবহার করেন সেটি দিন।'}</p></div></div>
       <label>{en ? 'Your name (optional)' : 'আপনার নাম (ঐচ্ছিক)'}<input name="name" autoComplete="name" className="field" placeholder={en ? 'Your name' : 'আপনার নাম'} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></label>
-      <label>{en ? 'Mobile number' : 'মোবাইল নম্বর'} *<input required name="phone" autoComplete="tel" inputMode="tel" aria-label={en ? 'Mobile number' : 'মোবাইল নম্বর'} type="tel" className="field" placeholder="01700000000" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
+      <label>{en ? 'WhatsApp number' : 'হোয়াটসঅ্যাপ নম্বর'} *<input required name="phone" autoComplete="tel" inputMode="tel" aria-label={en ? 'WhatsApp number' : 'হোয়াটসঅ্যাপ নম্বর'} type="tel" className="field" placeholder="01700000000" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /></label>
       <label>{en ? 'Blood group (optional)' : 'রক্তের গ্রুপ (ঐচ্ছিক)'}<select name="bloodGroup" className="field" value={form.bloodGroup} onChange={e => setForm({ ...form, bloodGroup: e.target.value })}><option value="">{en ? 'Select if you know it' : 'জানলে বেছে নিন'}</option>{BLOOD_GROUPS.map(g => <option key={g} value={g}>{g}</option>)}</select></label>
-      {error && <p className="mobile-alert-error" role="alert">{error}</p>}
-      <button className="btn btn-primary" disabled={state === 'sending'}>{state === 'sending' ? (en ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (en ? 'Get mobile alerts' : 'মোবাইল সতর্কবার্তা পান')}</button>
-      <p className="mobile-alert-note">{en ? 'By submitting, you agree BBDC may call or message this number for urgent help requests.' : 'জমা দিলে আপনি সম্মত হচ্ছেন যে জরুরি সাহায্যের প্রয়োজনে বিবিডিসি এই নম্বরে কল বা মেসেজ করতে পারবে।'}</p>
+      {error && <p className="whatsapp-error" role="alert">{error}</p>}
+      <button className="btn whatsapp-btn" disabled={state === 'sending'}><Icon name="whatsapp" size={20} />{state === 'sending' ? (en ? 'Saving...' : 'সংরক্ষণ হচ্ছে...') : (en ? 'Get WhatsApp alerts' : 'হোয়াটসঅ্যাপ সতর্কবার্তা পান')}</button>
+      <p className="whatsapp-note">{en ? 'By submitting, you agree BBDC may message this number on WhatsApp for urgent help requests.' : 'জমা দিলে আপনি সম্মত হচ্ছেন যে জরুরি সাহায্যের প্রয়োজনে বিবিডিসি এই নম্বরে হোয়াটসঅ্যাপে মেসেজ করতে পারবে।'}</p>
     </form>}
   </div>
 }
