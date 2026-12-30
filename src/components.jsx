@@ -39,14 +39,14 @@ export function Icon({ name, size = 20 }) {
   }
   return <svg {...p}>{paths[name] || paths.heart}</svg>
 }
-export function SmartImage({ src, alt = '', className = '', style }) {
+export function SmartImage({ src, alt = '', className = '', style, sizes = '(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 400px', priority = false }) {
   const [err, setErr] = useState(false)
   const [retry, setRetry] = useState(0)
   useEffect(() => { setErr(false); setRetry(0) }, [src])
   const imgStyle = style && style.height ? { width: '100%', objectFit: 'cover', ...style } : style
   if (err) return <div className="img-fallback" style={imgStyle}>{alt || 'BBDC'}</div>
   const imageSrc = retry && src ? `${src}${src.includes('?') ? '&' : '?'}v=${retry}` : src
-  return <img src={imageSrc} alt={alt} className={className} style={imgStyle} onError={() => { if (retry < 2) setRetry(retry + 1); else setErr(true) }} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+  return <img src={imageSrc} alt={alt} className={className} style={imgStyle} sizes={sizes} onError={() => { if (retry < 2) setRetry(retry + 1); else setErr(true) }} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" referrerPolicy="no-referrer" />
 }
 export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
@@ -169,7 +169,7 @@ export function Header({ topBarH = 40 }) {
   return (
     <div className={`site-header-bar ${stuck ? 'stuck' : ''}`} style={{ top: stuck ? 0 : topBarH + 12 }} onMouseLeave={() => setOpenMenu(null)}>
       <div className="container-x"><header className="nav-card">
-        <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
+        <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" decoding="async" fetchPriority="high" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
         <nav className="main" aria-label="Main">
           <div className="nav-pill">
             {topItems.map((item) => item.menuKey && menuLinks(item.menuKey).length ? topItem(item.menuKey, item.to, item.title) : link(item.to, item.title))}
@@ -220,7 +220,7 @@ export function Footer() {
   ]
   const footerLink = (item) => <a key={`${item.to}-${item.title}`} href={isExternalUrl(item.to) ? item.to : hrefFor(item.to)} {...(isExternalUrl(item.to) ? { target: '_blank', rel: 'noreferrer' } : {})}>{item.title}</a>
   return <footer className="site"><div className="wrap footgrid">
-    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}>{!isMenuUrlHidden(menuConfig, '/donate') && <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>}<a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
+    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}>{!isMenuUrlHidden(menuConfig, '/donate') && <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>}<a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
     {footerColumns.map(([location, heading, items]) => <div key={location}><b>{heading}</b>{applyMenuItems(menuConfig, location, items, lang).map(footerLink)}</div>)}
   </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal">{[['/privacy-policy', en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'], ['/terms-and-conditions', en ? 'Terms' : 'শর্তাবলী'], ['/refund-policy', en ? 'Refund Policy' : 'ফেরত নীতি']].filter(([to]) => !isMenuUrlHidden(menuConfig, to)).map(([to, label], i) => <span key={to}>{i > 0 ? ' · ' : ''}<a href={hrefFor(to)}>{label}</a></span>)}</span></div></div><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y, phase]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y, phase)} fill={fill} /></svg></div>)}</div></footer>
 }
@@ -240,6 +240,7 @@ export const TYPE_LABELS = { 'one-time': ['One-time', 'একবার'], monthl
 export function DonateWidget({ initialFund, lockedFund, categoryLabel, submitSignal = 0 }) {
   const { lang, donateFund, setDonateFund, donateAmount, setDonateAmount, donateCustom, setDonateCustom, donateType, setDonateType, donatePay, setDonatePay } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const [done, setDone] = useState(false)
+  const [pendingInvoice, setPendingInvoice] = useState('')
   const [donor, setDonor] = useState({ name: '', phone: '', email: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -255,10 +256,14 @@ export function DonateWidget({ initialFund, lockedFund, categoryLabel, submitSig
     setLoading(true)
     try {
       const result = await initiateDonation({ fundSlug: fund, donorName: donor.name, donorPhone: donor.phone, donorEmail: donor.email, amount: Math.round(amt), donationType: donateType === 'monthly' ? 'monthly' : 'one_time', message: categoryLabel ? `${donatePay} | ${categoryLabel}` : donatePay })
-      window.location.href = result.paymentUrl
+      if (result.paymentUrl && /^https:\/\//.test(result.paymentUrl)) { window.location.href = result.paymentUrl; return }
+      // No payment link came back: the gift is recorded as pending, never
+      // as paid, and the donor gets the invoice to check its status.
+      setPendingInvoice(result.donation?.invoiceNumber || '')
+      setDone(true); setLoading(false)
     } catch (err) { setError(err.message); setLoading(false) }
   }
-  if (done) return <div className="ok"><b>{en ? 'Thank you!' : 'ধন্যবাদ!'}</b><p>{en ? `Your donation summary for ${amt ? '৳' + amt.toLocaleString() : ''} is saved.` : `আপনার ${amt ? '৳' + amt.toLocaleString() : ''} দানের বিবরণ সংরক্ষিত হয়েছে।`} {u.paymentNote}</p><button className="btn btn-outline" onClick={() => setDone(false)}>{en ? 'Give again' : 'আবার দিন'}</button></div>
+  if (done) return <div className="ok" role="status"><b>{en ? 'Payment pending' : 'পেমেন্ট অপেক্ষমাণ'}</b><p>{en ? `Your gift of ${amt ? '৳' + amt.toLocaleString() : ''} is recorded as pending. BBDC confirms it once the payment is verified, so please do not pay again unless BBDC asks you to.` : `আপনার ${amt ? '৳' + amt.toLocaleString() : ''} উপহার অপেক্ষমাণ হিসেবে রেকর্ড হয়েছে। পেমেন্ট যাচাই হলে বিবিডিসি তা নিশ্চিত করে, তাই বিবিডিসি না বললে আবার পেমেন্ট করবেন না।`}{pendingInvoice ? ` ${en ? 'Invoice' : 'ইনভয়েস'}: ${pendingInvoice}.` : ''}</p>{pendingInvoice && <p><a className="btn btn-outline" href={hrefFor('/payment-status', { invoice: pendingInvoice })}>{en ? 'Check payment status' : 'পেমেন্টের অবস্থা দেখুন'}</a></p>}<button className="btn btn-outline" onClick={() => setDone(false)}>{en ? 'Give again' : 'আবার দিন'}</button></div>
   return <div>
     <h3 style={{ marginTop: 0 }}>{en ? 'Make a donation' : 'দান করুন'}</h3>
     <p className="muted">{en ? 'Your contribution, big or small, helps a family in Barishal.' : 'আপনার ছোট বা বড় যেকোনো অবদান বরিশালের একটি পরিবারকে সাহায্য করে।'}</p>
@@ -404,7 +409,7 @@ export function VideoSection() {
     <p className="lead">{en ? 'The BBDC Day 2024 film.' : 'বিবিডিসি ডে ২০২৪ চলচ্চিত্র।'}</p>
     <div className="video-main">
       <div className="video-player">
-        {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${active.youtubeId || VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${active.youtubeId || VIDEO_ID}/hqdefault.jpg`} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
+        {playing ? <iframe style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block', border: 0 }} src={`https://www.youtube.com/embed/${active.youtubeId || VIDEO_ID}?autoplay=1`} title={pick(lang, active.title, active.title_bn)} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen /> : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={en ? 'Play BBDC Day 2024 video' : 'বিবিডিসি ডে ২০২৪ ভিডিও চালান'}><img src={`https://i.ytimg.com/vi/${active.youtubeId || VIDEO_ID}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" sizes="(max-width: 760px) 100vw, 720px" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
       </div>
       <div className="video-info">
         <span className="pill">{pick(lang, active.cat, active.cat_bn)}</span>
