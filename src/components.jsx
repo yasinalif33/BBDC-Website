@@ -3,6 +3,7 @@ import { useSite, pick } from './context.jsx'
 import { UI, FUNDS, LOGO_URL, REGISTRATION, SOCIALS, PARTNERS, VIDEOS, VIDEO_ID, WHATSAPP_URL, donationPageForFund } from './data.js'
 import { hrefFor, currentPath } from './site.js'
 import { getPublishedContent, initiateDonation } from './api.js'
+import { applyMenuItems, isExternalUrl, isMenuUrlHidden } from './menus.js'
 
 export function Icon({ name, size = 20 }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true }
@@ -33,6 +34,7 @@ export function Icon({ name, size = 20 }) {
     x: <><path d="M4 4l16 16M20 4L4 20" /></>,
     up: <><path d="M12 19V5M5 12l7-7 7 7" /></>,
     play: <><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none" /></>,
+    link: <><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></>,
     quote: <><path d="M10 7.5C7.5 8.5 5.5 11 5.5 14v4.5h5V13H8c.3-2 1.2-3.5 2.5-4.5V7.5zm9 0c-2.5 1-4.5 3.5-4.5 6.5v4.5h5V13h-2.5c.3-2 1.2-3.5 2.5-4.5V7.5z" /></>,
   }
   return <svg {...p}>{paths[name] || paths.heart}</svg>
@@ -48,18 +50,18 @@ export function SmartImage({ src, alt = '', className = '', style }) {
 }
 export function t(ui, lang) { return UI[lang] || UI.en }
 export function UtilityBar() {
-  const { lang, setLang } = useSite()
+  const { lang, setLang, menuConfig } = useSite()
   return <div className="utility-bar"><div className="container-x">
     <div className="util-left"><b>Barishal, Bangladesh</b><span>·</span><span className="util-reg">Registered volunteer organisation · Reg. No. Bari - 1836/17</span></div>
     <div className="util-right">
       <button className="util-lang" aria-label="Toggle language" onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}>{lang === 'en' ? <><b>EN</b> / বাং</> : <>EN / <b>বাং</b></>}</button>
       <a href="https://www.facebook.com/BBDCaid" target="_blank" rel="noreferrer">Facebook</a>
-      <a href={hrefFor('/contact')}>{lang === 'bn' ? 'যোগাযোগ' : 'Contact'}</a>
+      {!isMenuUrlHidden(menuConfig, '/contact') && <a href={hrefFor('/contact')}>{lang === 'bn' ? 'যোগাযোগ' : 'Contact'}</a>}
     </div>
   </div></div>
 }
 export function Header({ topBarH = 40 }) {
-  const { lang, setLang } = useSite()
+  const { lang, setLang, menuConfig } = useSite()
   const u = t(null, lang)
   const [mobile, setMobile] = useState(false)
   const [mobileSub, setMobileSub] = useState(null)
@@ -74,7 +76,8 @@ export function Header({ topBarH = 40 }) {
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey) }
   }, [topBarH])
   const path = currentPath()
-  const link = (to, label) => <a key={to} href={hrefFor(to)} className={path === to ? 'active' : ''}>{label}</a>
+  const linkHref = (to) => isExternalUrl(to) ? to : hrefFor(to)
+  const link = (to, label) => <a key={to} href={linkHref(to)} {...(isExternalUrl(to) ? { target: '_blank', rel: 'noreferrer' } : {})} className={path === to ? 'active' : ''}>{label}</a>
   const en = lang !== 'bn'
   const ml = (to, icon, title, desc) => ({ to, icon, title, desc })
   const MENUS = {
@@ -125,6 +128,21 @@ export function Header({ topBarH = 40 }) {
       ],
     },
   }
+  // Admin menu overlay: visibility, order, label overrides and custom items.
+  const applyCols = (location, cols) => cols.map((col, i) => applyMenuItems(menuConfig, location, col, lang, { includeCustom: i === cols.length - 1 }))
+  MENUS.about.cols = applyCols('about', MENUS.about.cols)
+  MENUS.involved.cols = applyCols('involved', MENUS.involved.cols)
+  MENUS.media.cols = applyCols('media', MENUS.media.cols)
+  MENUS.programmes.focus = applyMenuItems(menuConfig, 'programmes', MENUS.programmes.focus, lang, { includeCustom: false })
+  MENUS.programmes.explore = applyMenuItems(menuConfig, 'programmes', MENUS.programmes.explore, lang)
+  const menuLinks = (key) => { const m = MENUS[key]; return m.kind === 'focus' ? [...m.focus, ...m.explore] : m.cols.flat() }
+  const topItems = applyMenuItems(menuConfig, 'header', [
+    { to: '/about', title: u.about, menuKey: 'about' },
+    { to: '/programmes', title: en ? 'What we do' : 'আমরা যা করি', menuKey: 'programmes' },
+    { to: '/get-involved', title: en ? 'Get Involved' : 'যুক্ত হোন', menuKey: 'involved' },
+    { to: '/videos', title: en ? 'Media' : 'মিডিয়া', menuKey: 'media' },
+    { to: '/contact', title: u.contact },
+  ], lang)
   const activeSection = ['/about', '/how-we-work', '/where-we-work', '/impact', '/transparency', '/reports'].includes(path) ? 'about'
     : path.startsWith('/programmes') || path.startsWith('/campaigns') || path === '/sdgs' ? 'programmes'
     : ['/get-involved', '/donate', '/volunteer', '/celebrate', '/zakat', '/leave-a-review'].includes(path) ? 'involved'
@@ -136,16 +154,16 @@ export function Header({ topBarH = 40 }) {
       <a href={hrefFor(to)} className={active ? 'active' : ''} aria-haspopup="true" aria-expanded={openMenu === key} onFocus={() => setOpenMenu(key)}>{label}<Icon name="chev" size={14} /></a>
     </div>
   }
-  const megaLinkEl = (l) => <a key={l.to} href={hrefFor(l.to)} className={`mega-link ${path === l.to || path.startsWith(l.to + '/') ? 'active' : ''}`}><span className="mega-ic"><Icon name={l.icon} size={18} /></span><span><b>{l.title}</b>{l.desc ? <i>{l.desc}</i> : null}</span></a>
+  const megaLinkEl = (l) => <a key={`${l.to}-${l.title}`} href={linkHref(l.to)} {...(isExternalUrl(l.to) ? { target: '_blank', rel: 'noreferrer' } : {})} className={`mega-link ${path === l.to || path.startsWith(l.to + '/') ? 'active' : ''}`}><span className="mega-ic"><Icon name={l.icon} size={18} /></span><span><b>{l.title}</b>{l.desc ? <i>{l.desc}</i> : null}</span></a>
   const renderMega = () => {
     if (!openMenu) return null
     const m = MENUS[openMenu]
     return <div className="mega-wrap"><div className={`mega-panel ${openMenu === 'media' ? 'mega-panel-compact' : ''}`}>
-      <div className="mega-intro"><span className="mega-label">- {m.label}</span><p>{m.desc}</p><a href={hrefFor(m.overview)} className="mega-overview">{en ? 'Overview' : 'সংক্ষেপে'} <Icon name="arrow" size={16} /></a></div>
+      <div className="mega-intro"><span className="mega-label">- {m.label}</span><p>{m.desc}</p>{!isMenuUrlHidden(menuConfig, m.overview) && <a href={hrefFor(m.overview)} className="mega-overview">{en ? 'Overview' : 'সংক্ষেপে'} <Icon name="arrow" size={16} /></a>}</div>
       {m.kind === 'focus' ? <>
         <div className="mega-focus"><span className="mega-head">{en ? 'FOCUS AREAS' : 'কর্মক্ষেত্র'}</span><div className="mega-grid2">{m.focus.map(megaLinkEl)}</div></div>
         <div className="mega-explore"><span className="mega-head">{en ? 'EXPLORE' : 'আরও দেখুন'}</span><div className="mega-list">{m.explore.map(megaLinkEl)}</div></div>
-      </> : <div className={`mega-cols mega-cols-${m.cols.length}`}>{m.cols.map((col, i) => <div key={i} className="mega-col">{col.map(megaLinkEl)}</div>)}</div>}
+      </> : <div className={`mega-cols mega-cols-${m.cols.length}`}>{m.cols.filter((col) => col.length).map((col, i) => <div key={i} className="mega-col">{col.map(megaLinkEl)}</div>)}</div>}
     </div></div>
   }
   return (
@@ -154,25 +172,24 @@ export function Header({ topBarH = 40 }) {
         <a href={hrefFor('/')} className="logo" aria-label="BBDC home"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img" onError={e => { e.currentTarget.style.display = 'none'; const t = e.currentTarget.nextSibling; if (t) t.style.display = 'inline' }} /><span className="logo-text">BBDC</span></a>
         <nav className="main" aria-label="Main">
           <div className="nav-pill">
-            {topItem('about', '/about', u.about)}
-            {topItem('programmes', '/programmes', en ? 'What we do' : 'আমরা যা করি')}
-            {topItem('involved', '/get-involved', en ? 'Get Involved' : 'যুক্ত হোন')}
-            {topItem('media', '/videos', en ? 'Media' : 'মিডিয়া')}
-            {link('/contact', u.contact)}
+            {topItems.map((item) => item.menuKey && menuLinks(item.menuKey).length ? topItem(item.menuKey, item.to, item.title) : link(item.to, item.title))}
           </div>
         </nav>
         <div className="actions">
-          <a href={hrefFor('/volunteer')} className="btn btn-secondary btn-sm">{lang === 'bn' ? 'যোগ দিন' : 'Join us'}</a>
-          <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>
+          {!isMenuUrlHidden(menuConfig, '/volunteer') && <a href={hrefFor('/volunteer')} className="btn btn-secondary btn-sm">{lang === 'bn' ? 'যোগ দিন' : 'Join us'}</a>}
+          {!isMenuUrlHidden(menuConfig, '/donate') && <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>}
           <button className="iconbtn burger" aria-label={mobile ? (en ? 'Close menu' : 'মেনু বন্ধ করুন') : (en ? 'Open menu' : 'মেনু খুলুন')} aria-expanded={mobile} aria-controls="mobile-menu" onClick={() => setMobile(!mobile)}><Icon name={mobile ? 'close' : 'menu'} /></button>
         </div>
       </header>
       <div id="mobile-menu" className={`mobile-menu ${mobile ? 'open' : ''}`}>
-        <div style={{ display: 'flex', gap: 10 }}><a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a></div>
+        <div style={{ display: 'flex', gap: 10 }}>{!isMenuUrlHidden(menuConfig, '/donate') && <a href={hrefFor('/donate')} className="btn btn-primary" style={{ flex: 1 }}>{u.donate}</a>}{!isMenuUrlHidden(menuConfig, '/volunteer') && <a href={hrefFor('/volunteer')} className="btn btn-secondary" style={{ flex: 1 }}>{u.join}</a>}</div>
         <div style={{ marginTop: 10 }}><button onClick={() => { setLang(lang === 'en' ? 'bn' : 'en') }}>{lang === 'en' ? 'বাংলা' : 'English'}</button></div>
         <a href={hrefFor('/')}>{u.home}</a>
-        {[['about', u.about], ['programmes', en ? 'What we do' : 'আমরা যা করি'], ['involved', en ? 'Get Involved' : 'যুক্ত হোন'], ['media', en ? 'Media' : 'মিডিয়া']].map(([key, label]) => { const m = MENUS[key]; const links = m.kind === 'focus' ? [...m.focus, ...m.explore] : m.cols.flat(); const open = mobileSub === key; return <div key={key} className="mobile-submenu"><button type="button" className="mobile-submenu-toggle" aria-expanded={open} onClick={() => setMobileSub(open ? null : key)}><span>{label}</span><Icon name="chev" size={16} /></button>{open && <div className="mobile-submenu-links"><a href={hrefFor(m.overview)}>{en ? 'Overview' : 'সংক্ষেপে'}</a>{links.map(l => <a key={l.to} href={hrefFor(l.to)}>{l.title}</a>)}</div>}</div> })}
-        <a href={hrefFor('/contact')}>{u.contact}</a>
+        {topItems.map((item) => {
+          if (!item.menuKey || !menuLinks(item.menuKey).length) return <a key={`${item.to}-${item.title}`} href={linkHref(item.to)} {...(isExternalUrl(item.to) ? { target: '_blank', rel: 'noreferrer' } : {})}>{item.title}</a>
+          const key = item.menuKey; const m = MENUS[key]; const links = menuLinks(key); const open = mobileSub === key
+          return <div key={key} className="mobile-submenu"><button type="button" className="mobile-submenu-toggle" aria-expanded={open} onClick={() => setMobileSub(open ? null : key)}><span>{item.title}</span><Icon name="chev" size={16} /></button>{open && <div className="mobile-submenu-links">{!isMenuUrlHidden(menuConfig, m.overview) && <a href={hrefFor(m.overview)}>{en ? 'Overview' : 'সংক্ষেপে'}</a>}{links.map(l => <a key={`${l.to}-${l.title}`} href={linkHref(l.to)} {...(isExternalUrl(l.to) ? { target: '_blank', rel: 'noreferrer' } : {})}>{l.title}</a>)}</div>}</div>
+        })}
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid #e3e8f2', fontSize: 13, color: '#5b6478', textAlign: 'center' }}><div className="social-row" style={{ justifyContent: 'center' }}>{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div><p style={{ marginTop: 12 }}>{REGISTRATION}</p></div>
       </div>
       </div>
@@ -182,7 +199,7 @@ export function Header({ topBarH = 40 }) {
 }
 
 export function Footer() {
-  const { lang } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
+  const { lang, menuConfig } = useSite(); const u = t(null, lang); const en = lang !== 'bn'
   const wavePath = (y, phase) => {
     const pts = []
     for (let x = 0; x <= 2880; x += 15) pts.push(`${x} ${(y + Math.sin((x / 720) * Math.PI * 2 + phase) * 15).toFixed(2)}`)
@@ -194,13 +211,18 @@ export function Footer() {
     ['wave-green', '#0E9877', 60, 0.9],
     ['wave-yellow', '#F4B840', 80, 1.35],
   ]
+  const fl = (to, enLabel, bnLabel, menuId) => ({ to, title: en ? enLabel : bnLabel, ...(menuId ? { menuId } : {}) })
+  const footerColumns = [
+    ['footerExplore', en ? 'Explore' : 'ঘুরে দেখুন', [fl('/about', u.about, u.about), fl('/how-we-work', 'How BBDC Works', 'বিবিডিসি কীভাবে কাজ করে'), fl('/where-we-work', 'Where BBDC Works', 'বিবিডিসি কোথায় কাজ করে'), fl('/impact', 'The Change We Make', 'আমরা যে পরিবর্তন আনি'), fl('/programmes', 'What we do', 'আমরা যা করি'), fl('/campaigns', u.campaigns, u.campaigns), fl('/blog', u.blog, u.blog), fl('/videos', 'Video Showcase', 'ভিডিও প্রদর্শনী'), fl('/news', 'News and Media Coverage', 'সংবাদ ও মিডিয়া কভারেজ'), fl('/events', 'BBDC Events', 'বিবিডিসি ইভেন্ট')]],
+    ['footerInvolved', en ? 'Get Involved' : 'যুক্ত হোন', [fl('/get-involved', 'Ways to Help', 'সাহায্যের উপায়'), fl('/donate', u.donate, u.donate), fl('/volunteer', u.volunteer, u.volunteer), fl('/celebrate', u.celebrate, u.celebrate), fl('/zakat', 'Zakat Calculator', 'যাকাত ক্যালকুলেটর'), fl('/leave-a-review', 'Share Your Experience', 'আপনার অভিজ্ঞতা শেয়ার করুন'), fl('/quiz', 'Quiz', 'কুইজ'), fl('/frames', 'Profile Frames', 'প্রোফাইল ফ্রেম'), fl('/shop', 'Shop', 'শপ'), fl('/member', 'Member Dashboard', 'সদস্য ড্যাশবোর্ড'), fl('/contact', 'Partner with us', 'অংশীদার হোন')]],
+    ['footerWork', u.ourWork, [fl('/programmes/health-camps', 'Health Camps', 'স্বাস্থ্য ক্যাম্প'), fl('/programmes/education', 'Education', 'শিক্ষা'), fl('/programmes/food-relief', 'Food & Relief', 'খাদ্য ও ত্রাণ'), fl('/programmes/livelihoods', 'Livelihoods', 'জীবিকা'), fl('/sdgs', 'Global Goals', 'বৈশ্বিক লক্ষ্য'), fl('/reports', 'Our Reports', 'আমাদের প্রতিবেদন')]],
+    ['footerContact', u.contact, [fl('https://facebook.com/BBDCaid', 'BBDC on Facebook', 'ফেসবুকে বিবিডিসি'), fl('/contact', 'Barishal, Bangladesh', 'Barishal, Bangladesh', '/contact#location'), fl('/contact', 'Send us a message', 'আমাদের বার্তা পাঠান', '/contact#message')]],
+  ]
+  const footerLink = (item) => <a key={`${item.to}-${item.title}`} href={isExternalUrl(item.to) ? item.to : hrefFor(item.to)} {...(isExternalUrl(item.to) ? { target: '_blank', rel: 'noreferrer' } : {})}>{item.title}</a>
   return <footer className="site"><div className="wrap footgrid">
-    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}><a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a><a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
-    <div><b>{en ? 'Explore' : 'ঘুরে দেখুন'}</b><a href={hrefFor('/about')}>{u.about}</a><a href={hrefFor('/how-we-work')}>{en ? 'How BBDC Works' : 'বিবিডিসি কীভাবে কাজ করে'}</a><a href={hrefFor('/where-we-work')}>{en ? 'Where BBDC Works' : 'বিবিডিসি কোথায় কাজ করে'}</a><a href={hrefFor('/impact')}>{en ? 'The Change We Make' : 'আমরা যে পরিবর্তন আনি'}</a><a href={hrefFor('/programmes')}>{en ? 'What we do' : 'আমরা যা করি'}</a><a href={hrefFor('/campaigns')}>{u.campaigns}</a><a href={hrefFor('/blog')}>{u.blog}</a><a href={hrefFor('/videos')}>{en ? 'Video Showcase' : 'ভিডিও প্রদর্শনী'}</a><a href={hrefFor('/news')}>{en ? 'News and Media Coverage' : 'সংবাদ ও মিডিয়া কভারেজ'}</a><a href={hrefFor('/events')}>{en ? 'BBDC Events' : 'বিবিডিসি ইভেন্ট'}</a></div>
-    <div><b>{en ? 'Get Involved' : 'যুক্ত হোন'}</b><a href={hrefFor('/get-involved')}>{en ? 'Ways to Help' : 'সাহায্যের উপায়'}</a><a href={hrefFor('/donate')}>{u.donate}</a><a href={hrefFor('/volunteer')}>{u.volunteer}</a><a href={hrefFor('/celebrate')}>{u.celebrate}</a><a href={hrefFor('/zakat')}>{en ? 'Zakat Calculator' : 'যাকাত ক্যালকুলেটর'}</a><a href={hrefFor('/leave-a-review')}>{en ? 'Share Your Experience' : 'আপনার অভিজ্ঞতা শেয়ার করুন'}</a><a href={hrefFor('/quiz')}>{en ? 'Quiz' : 'কুইজ'}</a><a href={hrefFor('/frames')}>{en ? 'Profile Frames' : 'প্রোফাইল ফ্রেম'}</a><a href={hrefFor('/shop')}>{en ? 'Shop' : 'শপ'}</a><a href={hrefFor('/member')}>{en ? 'Member Dashboard' : 'সদস্য ড্যাশবোর্ড'}</a><a href={hrefFor('/contact')}>{en ? 'Partner with us' : 'অংশীদার হোন'}</a></div>
-    <div><b>{u.ourWork}</b><a href={hrefFor('/programmes/health-camps')}>{en ? 'Health Camps' : 'স্বাস্থ্য ক্যাম্প'}</a><a href={hrefFor('/programmes/education')}>{en ? 'Education' : 'শিক্ষা'}</a><a href={hrefFor('/programmes/food-relief')}>{en ? 'Food & Relief' : 'খাদ্য ও ত্রাণ'}</a><a href={hrefFor('/programmes/livelihoods')}>{en ? 'Livelihoods' : 'জীবিকা'}</a><a href={hrefFor('/sdgs')}>{en ? 'Global Goals' : 'বৈশ্বিক লক্ষ্য'}</a><a href={hrefFor('/reports')}>{en ? 'Our Reports' : 'আমাদের প্রতিবেদন'}</a></div>
-    <div><b>{u.contact}</b><a href="https://facebook.com/BBDCaid" target="_blank" rel="noreferrer">{en ? 'BBDC on Facebook' : 'ফেসবুকে বিবিডিসি'}</a><a href={hrefFor('/contact')}>Barishal, Bangladesh</a><a href={hrefFor('/contact')}>{en ? 'Send us a message' : 'আমাদের বার্তা পাঠান'}</a></div>
-  </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal"><a href={hrefFor('/privacy-policy')}>{en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}</a> · <a href={hrefFor('/terms-and-conditions')}>{en ? 'Terms' : 'শর্তাবলী'}</a> · <a href={hrefFor('/refund-policy')}>{en ? 'Refund Policy' : 'ফেরত নীতি'}</a></span></div></div><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y, phase]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y, phase)} fill={fill} /></svg></div>)}</div></footer>
+    <div><div className="logo"><img src={LOGO_URL} alt="BBDC - Beyond Boundaries for Development and Change" className="logo-img foot-logo" onError={e => { e.currentTarget.style.display = 'none' }} /></div><p className="muted" style={{ marginTop: 16 }}>{en ? 'A volunteer organisation in Barishal, Bangladesh, since 2012.' : 'বরিশালের একটি স্বেচ্ছাসেবী সংগঠন, ২০১২ সাল থেকে।'}</p><div style={{ display: 'flex', gap: 10, marginTop: 8 }}>{!isMenuUrlHidden(menuConfig, '/donate') && <a href={hrefFor('/donate')} className="btn btn-primary btn-sm">{u.donate}</a>}<a href={hrefFor('/volunteer')} className="btn btn-outline-light btn-sm">{u.volunteer}</a></div><div className="social-row">{SOCIALS.map(s => <a key={s.id} href={s.url} target="_blank" rel="noreferrer" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}</div></div>
+    {footerColumns.map(([location, heading, items]) => <div key={location}><b>{heading}</b>{applyMenuItems(menuConfig, location, items, lang).map(footerLink)}</div>)}
+  </div><div className="foot-bottom"><div className="wrap"><span>© {new Date().getFullYear()} BBDC - Beyond Boundaries for Development and Change</span><span>{REGISTRATION}</span><span className="foot-legal">{[['/privacy-policy', en ? 'Privacy Policy' : 'গোপনীয়তা নীতি'], ['/terms-and-conditions', en ? 'Terms' : 'শর্তাবলী'], ['/refund-policy', en ? 'Refund Policy' : 'ফেরত নীতি']].filter(([to]) => !isMenuUrlHidden(menuConfig, to)).map(([to, label], i) => <span key={to}>{i > 0 ? ' · ' : ''}<a href={hrefFor(to)}>{label}</a></span>)}</span></div></div><div className="footer-wave" aria-hidden="true">{waves.map(([cls, fill, y, phase]) => <div key={cls} className={`footer-wave-layer ${cls}`}><svg viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false"><path d={wavePath(y, phase)} fill={fill} /></svg></div>)}</div></footer>
 }
 export function Progress({ raised, goal }) {
   const pct = Math.min(100, Math.round(raised / goal * 100))
