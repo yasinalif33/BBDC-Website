@@ -902,3 +902,4 @@ html[lang="bn"] h3{line-height:1.45;letter-spacing:0}
   .grid3 h3,.grid4 h3,.fund-card h3{font-size:17px}
   .grid3 .card-body,.grid4 .card-body,.fund-card{padding:14px}
 }
+@media(max-width:760px){.fund-card .view-all{font-size:13px;line-height:1.4;overflow-wrap:anywhere}}
