@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSite, pick } from './context.jsx'
 import { VIDEO_ID, VIDEOS, IMG, IMG_ALT } from './data.js'
 import { SmartImage, DonateWidget, Icon, t } from './components.jsx'
+import { orderStatusCopy } from './payment.js'
 import { hrefFor } from './site.js'
 import {
   getPublishedContent, getPublishedContentItem, getPublishedPosts,
@@ -82,7 +83,7 @@ export function VideosPage() {
     {active && <div className="video-player feature-video-player">
       {playing && active.youtubeId
         ? <iframe title={active.title} src={`https://www.youtube.com/embed/${active.youtubeId}?autoplay=1`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
-        : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={`${en ? 'Play' : 'চালান'} ${active.title}`}><img src={active.imageUrl} alt="" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
+        : <button type="button" className="video-poster-button" onClick={() => setPlaying(true)} aria-label={`${en ? 'Play' : 'চালান'} ${active.title}`}><img src={active.imageUrl} alt="" loading="lazy" decoding="async" /><span className="film-play"><Icon name="play" size={28} /></span></button>}
     </div>}
     {active && <div className="detail-meta" style={{ marginTop: 16 }}><span className="tag">BBDC</span><strong>{active.title}</strong>{active.url && <a className="text-link" href={active.url} target="_blank" rel="noreferrer">{en ? 'Watch on YouTube' : 'ইউটিউবে দেখুন'}</a>}</div>}
     <h2 style={{ marginTop: 36 }}>{en ? 'All videos' : 'সব ভিডিও'}</h2>
@@ -239,7 +240,17 @@ export function LandingPage() {
 }
 
 export function ThankYouPage() {
+  const { lang } = useSite(); const en = lang !== 'bn'
   const slug = new URLSearchParams(window.location.search).get('slug') || ''
+  if (!slug) return <div className="section gsap-item" style={{ textAlign: 'center', paddingBlock: 72 }}>
+    <span className="eyebrow">{en ? 'Thank you' : 'ধন্যবাদ'}</span>
+    <h1>{en ? 'Thank you for standing with BBDC.' : 'বিবিডিসির পাশে থাকার জন্য ধন্যবাদ।'}</h1>
+    <p className="lead" style={{ marginInline: 'auto' }}>{en ? 'Your support helps neighbours in Barishal. If you have just made a payment, BBDC confirms it once the payment is verified.' : 'আপনার সহায়তা বরিশালের প্রতিবেশীদের সাহায্য করে। সদ্য পেমেন্ট করে থাকলে, পেমেন্ট যাচাই হলে বিবিডিসি তা নিশ্চিত করে।'}</p>
+    <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginTop: 24 }}>
+      <a className="btn btn-primary" href={hrefFor('/payment-status')}>{en ? 'Check a payment' : 'পেমেন্ট যাচাই করুন'}</a>
+      <a className="btn btn-outline" href={hrefFor('/')}>{en ? 'Go to home' : 'হোমে যান'}</a>
+    </div>
+  </div>
   return <ContentDetail type="thankyou" slug={slug} eyebrowEn="Thank you" eyebrowBn="ধন্যবাদ">
     {() => <div className="card"><div className="card-body"><h3>BBDC</h3><p className="muted">Barishal, Bangladesh</p><a className="btn btn-primary" href={hrefFor('/')}>BBDC</a></div></div>}
   </ContentDetail>
@@ -287,8 +298,8 @@ export function FramesPage() {
       <aside className="sidebar"><div className="card"><div className="card-body">
         <h2>{en ? 'Your photo' : 'আপনার ছবি'}</h2>
         <div className="feature-frame-preview">
-          {photoUrl ? <img src={photoUrl} alt={en ? 'Your uploaded profile' : 'আপনার আপলোড করা প্রোফাইল'} /> : <span>{en ? 'Upload a photo to preview' : 'প্রিভিউয়ের জন্য ছবি আপলোড করুন'}</span>}
-          {frameUrl && <img className="feature-frame-overlay" src={frameUrl} alt="" />}
+          {photoUrl ? <img decoding="async" src={photoUrl} alt={en ? 'Your uploaded profile' : 'আপনার আপলোড করা প্রোফাইল'} /> : <span>{en ? 'Upload a photo to preview' : 'প্রিভিউয়ের জন্য ছবি আপলোড করুন'}</span>}
+          {frameUrl && <img className="feature-frame-overlay" src={frameUrl} alt="" loading="lazy" decoding="async" />}
         </div>
         <label>{en ? 'Upload photo' : 'ছবি আপলোড করুন'}</label>
         <input className="field" type="file" accept="image/*" onChange={onPhoto} />
@@ -373,7 +384,7 @@ export function ShopPage() {
   const { lang } = useSite(); const en = lang !== 'bn'; const u = t(null, lang)
   const { items, loaded } = useContent('product')
   const [cart, setCart] = useState({})
-  const [done, setDone] = useState(null)
+  const [done, setDone] = useState([])
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const products = items.map(item => ({ ...item, price: Number(meta(item).price || item.price || 0), stock: meta(item).stock ?? item.stock }))
@@ -384,16 +395,41 @@ export function ShopPage() {
     if (!cartItems.length) { setError(en ? 'Add at least one product first.' : 'প্রথমে কমপক্ষে একটি পণ্য যোগ করুন।'); return }
     const values = Object.fromEntries(new FormData(event.currentTarget).entries())
     setSubmitting(true)
-    try {
-      const result = await createShopOrder({ customer: { name: values.name, phone: values.phone, email: values.email || null, address: values.address }, items: cartItems, total, note: values.note || null })
-      setDone(result.order || result); setCart({})
-    } catch (err) { setError(err.message) } finally { setSubmitting(false) }
+    // The order endpoint records one product per order, so a cart with
+    // several products becomes one order each. Only orders BBDC returns
+    // are shown as received, with the status BBDC returned for them.
+    const placed = []
+    const remaining = { ...cart }
+    let failure = ''
+    for (const item of cartItems) {
+      try {
+        const result = await createShopOrder({
+          customerName: values.name,
+          customerPhone: values.phone,
+          customerEmail: values.email || null,
+          customerAddress: values.address || null,
+          productSlug: item.productSlug,
+          quantity: item.quantity,
+          paymentMethod: values.paymentMethod || null,
+          notes: values.note || null,
+        })
+        const order = result.item || result.order || result
+        if (order.paymentUrl || order.checkoutUrl) { window.location.href = order.paymentUrl || order.checkoutUrl; return }
+        placed.push({ ...order, title: item.title })
+        delete remaining[item.productSlug]
+      } catch (err) { failure = err.message }
+    }
+    setDone(placed); setCart(remaining)
+    if (failure) setError(placed.length
+      ? (en ? `Some items could not be ordered: ${failure}` : `কিছু পণ্য অর্ডার করা যায়নি: ${failure}`)
+      : failure)
+    setSubmitting(false)
   }
   return <div className="section gsap-item">
     <span className="eyebrow">{en ? 'BBDC Shop' : 'বিবিডিসি শপ'}</span>
     <h1>{en ? 'Shop and support BBDC.' : 'কিনুন এবং বিবিডিসিকে সহায়তা করুন।'}</h1>
-    <p className="lead">{en ? 'Products published by BBDC. Place an order and BBDC will confirm delivery and payment.' : 'বিবিডিসির প্রকাশিত পণ্য। অর্ডার করুন, বিবিডিসি ডেলিভারি ও পেমেন্ট নিশ্চিত করবে।'}</p>
-    {done && <div className="ok feature-result"><h2>{en ? 'Order received.' : 'অর্ডার পাওয়া গেছে।'}</h2><p>{done.id || done.orderId ? `${en ? 'Order reference' : 'অর্ডার রেফারেন্স'}: ${done.id || done.orderId}` : (en ? 'BBDC will contact you to confirm.' : 'নিশ্চিত করতে বিবিডিসি আপনার সঙ্গে যোগাযোগ করবে।')}</p></div>}
+    <p className="lead">{en ? 'Products from BBDC. Place an order and BBDC will contact you to confirm delivery and payment before anything is charged.' : 'বিবিডিসির পণ্য। অর্ডার করুন, কোনো অর্থ নেওয়ার আগে ডেলিভারি ও পেমেন্ট নিশ্চিত করতে বিবিডিসি আপনার সঙ্গে যোগাযোগ করবে।'}</p>
+    {done.length > 0 && <div className="ok feature-result"><h2>{en ? 'Order received.' : 'অর্ডার পাওয়া গেছে।'}</h2>{done.map(order => <p key={order.orderNumber || order.id}>{order.title ? `${order.title} - ` : ''}{order.orderNumber ? `${en ? 'Order reference' : 'অর্ডার রেফারেন্স'}: ${order.orderNumber} - ` : ''}{orderStatusCopy(lang, order).label}{order.totalAmount !== undefined ? ` - ${money(order.totalAmount)}` : ''}</p>)}<p className="muted">{en ? 'Please keep your order reference. BBDC will contact you to confirm delivery and payment.' : 'অর্ডার রেফারেন্সটি রেখে দিন। ডেলিভারি ও পেমেন্ট নিশ্চিত করতে বিবিডিসি আপনার সঙ্গে যোগাযোগ করবে।'}</p></div>}
     {products.length ? <div className="split" style={{ marginTop: 24 }}>
       <div className="grid3 feature-shop-grid">{products.map(product => <article key={product.slug} className="card">
         {product.imageUrl && <div className="card-img"><SmartImage src={product.imageUrl} alt={titleOf(lang, product)} /></div>}
@@ -409,10 +445,18 @@ export function ShopPage() {
         <label>{en ? 'Phone' : 'ফোন'} *</label><input required name="phone" className="field" autoComplete="tel" type="tel" />
         <label>Email</label><input name="email" className="field" autoComplete="email" type="email" />
         <label>{en ? 'Delivery address' : 'ডেলিভারি ঠিকানা'} *</label><textarea required name="address" className="field feature-textarea" rows="3" />
+        <label>{en ? 'Preferred payment' : 'পছন্দের পেমেন্ট'}</label>
+        <select name="paymentMethod" className="field" defaultValue="cash-on-delivery">
+          <option value="cash-on-delivery">{en ? 'Cash on delivery' : 'ডেলিভারিতে নগদ'}</option>
+          <option value="bkash">bKash</option>
+          <option value="nagad">Nagad</option>
+          <option value="rocket">Rocket</option>
+          <option value="card">{en ? 'Card' : 'কার্ড'}</option>
+        </select>
         <label>{en ? 'Order note' : 'অর্ডার নোট'}</label><textarea name="note" className="field feature-textarea" rows="2" />
         {error && <p role="alert" className="feature-error">{error}</p>}
         <button className="btn btn-primary" style={{ width: '100%', marginTop: 16 }} disabled={submitting}>{submitting ? (en ? 'Placing order...' : 'অর্ডার হচ্ছে...') : (en ? 'Place order' : 'অর্ডার করুন')}</button>
-        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{u.paymentNote}</p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>{en ? 'No payment is taken on this page. BBDC confirms your order, delivery and payment with you first.' : 'এই পাতায় কোনো পেমেন্ট নেওয়া হয় না। বিবিডিসি প্রথমে আপনার অর্ডার, ডেলিভারি ও পেমেন্ট আপনার সঙ্গে নিশ্চিত করে।'}</p>
       </div></form></aside>
     </div> : <EmptyState en={en} image={IMG.shop} altEn={IMG_ALT.livelihood[0]} altBn={IMG_ALT.livelihood[1]} titleEn={loaded ? 'No product is published right now.' : 'Loading products...'} titleBn={loaded ? 'এখন কোনো পণ্য প্রকাশিত নেই।' : 'পণ্য লোড হচ্ছে...'} textEn="BBDC products will appear here when they are published." textBn="বিবিডিসি পণ্য প্রকাশিত হলে এখানে দেখা যাবে।" />}
   </div>
