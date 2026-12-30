@@ -1,0 +1,30 @@
+# BBDC production redirects (Apache / cPanel). Inert on static preview hosts.
+# Apply only when this build serves the production domain root.
+RewriteEngine On
+
+# Donation product URLs from the previous site
+RewriteRule ^product/bbdc-d-1/?$ /donate/general-welfare/ [R=301,L]
+RewriteRule ^product/bbdc-d-2/?$ /donate/humanitarian-ramadan/ [R=301,L]
+RewriteRule ^product/bbdc-d-3/?$ /donate/eid-joy/ [R=301,L]
+RewriteRule ^product/bbdc-d-4/?$ /donate/research-development/ [R=301,L]
+RewriteRule ^product/bbdc-d-5/?$ /donate/healthcare-support/ [R=301,L]
+RewriteRule ^product/bbdc-d-6/?$ /donate/zakat-education/ [R=301,L]
+RewriteRule ^product/bbdc-d-7/?$ /donate/self-reliance/ [R=301,L]
+RewriteRule ^product-category/.*$ /donate/ [R=301,L]
+RewriteRule ^cart/?$ /shop/ [R=301,L]
+RewriteRule ^checkout/?$ /shop/ [R=301,L]
+RewriteRule ^my-account/?$ /member/ [R=301,L]
+RewriteRule ^about-us/?$ /about/ [R=301,L]
+RewriteRule ^contact-us/?$ /contact/ [R=301,L]
+RewriteRule ^donate-now/?$ /donate/ [R=301,L]
+RewriteRule ^category/.*$ /blog/ [R=301,L]
+RewriteRule ^tag/.*$ /blog/ [R=301,L]
+RewriteRule ^author/.*$ /blog/ [R=301,L]
+
+# Long-lived caching for hashed build assets; HTML stays revalidated.
+<FilesMatch "\.(js|css|png|jpg|jpeg|webp|svg|woff2)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
