@@ -39,5 +39,7 @@ export function matchRoute(path) {
   if (parts.length === 2 && parts[0] === 'campaigns') return { page: 'campaign', slug: parts[1] }
   if (parts.length === 2 && parts[0] === 'blog') return { page: 'post', slug: parts[1] }
   if (parts.length === 2 && parts[0] === 'events') return { page: 'event', slug: parts[1] }
+  if (parts.length === 2 && parts[0] === 'donate') return { page: 'donation-category', slug: parts[1] }
+  if (parts.length === 2 && parts[0] === 'product') return { page: 'donation-category', slug: parts[1] }
   return { page: 'not-found' }
 }
