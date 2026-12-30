@@ -15,14 +15,14 @@ export function DonationCategoryPage({ slug }) {
   const otherPages = DONATION_PAGES.filter(item => item.slug !== page.slug)
   const faqs = en ? [
     ['Where does my gift go?', `Your gift on this page is recorded for ${page.en} and submitted to the matching BBDC fund.`],
-    ['Is my payment secure?', 'Staging test payment is connected through PayStation sandbox. Live payment activates after BBDC approval and production credentials.'],
+    ['Is my payment secure?', 'Payment is handled by PayStation, a secure payment provider. BBDC does not see or store your card or mobile banking details, and your gift is confirmed once the payment is verified.'],
     ['Can I give every month?', 'Yes. Choose monthly giving in the donation form on this page.'],
-    ['Can I choose another category?', 'Yes. Use the other donation categories below. Each category has its own page, like the current WordPress donation products.'],
+    ['Can I choose another category?', 'Yes. Use the other donation categories below. Each category has its own donation page.'],
   ] : [
     ['আমার উপহার কোথায় যাবে?', `এই পাতায় আপনার উপহার ${page.bn} এর জন্য রেকর্ড করা হবে এবং মিল থাকা বিবিডিসি তহবিলে জমা হবে।`],
-    ['আমার পেমেন্ট কি নিরাপদ?', 'PayStation sandbox দিয়ে স্টেজিং টেস্ট পেমেন্ট যুক্ত আছে। বিবিডিসির অনুমোদন ও প্রোডাকশন ক্রেডেনশিয়ালের পর লাইভ পেমেন্ট চালু হবে।'],
+    ['আমার পেমেন্ট কি নিরাপদ?', 'পেমেন্ট পরিচালনা করে PayStation, একটি নিরাপদ পেমেন্ট প্রদানকারী। বিবিডিসি আপনার কার্ড বা মোবাইল ব্যাংকিংয়ের তথ্য দেখে না বা সংরক্ষণ করে না, এবং পেমেন্ট যাচাই হলে আপনার উপহার নিশ্চিত করা হয়।'],
     ['আমি কি প্রতি মাসে দিতে পারি?', 'হ্যাঁ। এই পাতার অনুদান ফর্মে মাসিক অনুদান বেছে নিন।'],
-    ['আমি কি অন্য বিভাগ বেছে নিতে পারি?', 'হ্যাঁ। নিচের অন্য অনুদানের বিভাগগুলো ব্যবহার করুন। প্রতিটি বিভাগের নিজস্ব পাতা আছে, বর্তমান WordPress অনুদান পণ্যের মতো।'],
+    ['আমি কি অন্য বিভাগ বেছে নিতে পারি?', 'হ্যাঁ। নিচের অন্য অনুদানের বিভাগগুলো ব্যবহার করুন। প্রতিটি বিভাগের নিজস্ব অনুদানের পাতা আছে।'],
   ]
   return <div className="section donation-page">
     <div className="detail-meta"><a href={hrefFor('/donate')}>← {u.donate}</a><span className="tag">BBDC</span></div>
@@ -38,7 +38,7 @@ export function DonationCategoryPage({ slug }) {
           <span className="trust-badge"><Icon name="check" size={16} /> {REGISTRATION}</span>
         </div>
       </div>
-      <div className="donation-hero-img"><SmartImage src={page.img} alt={title} style={{ height: 420, borderRadius: 10, objectPosition: 'center 35%' }} /></div>
+      <div className="donation-hero-img"><SmartImage priority sizes="(max-width: 900px) 100vw, 560px" src={page.img} alt={title} style={{ height: 420, borderRadius: 10, objectPosition: 'center 35%' }} /></div>
     </div>
 
     <div className="split donation-split">
@@ -47,7 +47,7 @@ export function DonationCategoryPage({ slug }) {
           <h2>{en ? 'What your gift supports' : 'আপনার উপহার যা সহায়তা করে'}</h2>
           <ul className="tick-list">{(en ? page.bullets_en : page.bullets_bn).map(item => <li key={item}>{item}</li>)}</ul>
           <h2 style={{ marginTop: 28 }}>{en ? 'Transparency' : 'স্বচ্ছতা'}</h2>
-          <p className="muted">{en ? 'BBDC records donations in its backend by fund and publishes programme and campaign updates on this site. No raised total is shown on this page unless BBDC has verified it for publication.' : 'বিবিডিসি তহবিল অনুযায়ী ব্যাকএন্ডে অনুদান রেকর্ড করে এবং এই সাইটে কর্মসূচি ও প্রচারণার আপডেট প্রকাশ করে। বিবিডিসি প্রকাশের জন্য যাচাই না করলে এই পাতায় কোনো সংগৃহীত মোট দেখানো হয় না।'}</p>
+          <p className="muted">{en ? 'BBDC records every donation by fund and publishes programme and campaign updates on this site. A raised total is shown only when BBDC has verified it.' : 'বিবিডিসি প্রতিটি অনুদান তহবিল অনুযায়ী রেকর্ড করে এবং এই সাইটে কর্মসূচি ও প্রচারণার আপডেট প্রকাশ করে। বিবিডিসি যাচাই করলেই কেবল সংগৃহীত মোট দেখানো হয়।'}</p>
           <p className="muted">{u.paymentNote}</p>
         </div></div>
         <div className="faq-sec">
