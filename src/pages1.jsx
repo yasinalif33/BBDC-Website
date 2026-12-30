@@ -3,7 +3,7 @@ import { useSite, pick } from './context.jsx'
 import { PROGRAMMES, CAMPAIGNS, STORIES, IMG, IMG_ALT, REGISTRATION } from './data.js'
 import { SmartImage, Progress, Faq, DonateWidget, ZakatCard, ProgCard, CampaignCard, Icon, t } from './components.jsx'
 import { hrefFor, currentFund } from './site.js'
-import { formPayload, getProgrammes, getPublicFunds, getPublishedContent, getPublishedContentItem, getPublishedPost, getPublishedPosts, submitForm } from './api.js'
+import { formPayload, getProgrammes, getPublicFunds, getPublishedContent, getPublishedContentItem, getPublishedPost, getPublishedPosts, submitForm, getPostComments, postPostComment } from './api.js'
 import { CampaignBlogSection } from './pagesFeatures.jsx'
 import { FUNDS, DONATION_PAGES, donationPageForFund } from './data.js'
 
