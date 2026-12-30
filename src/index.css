@@ -850,3 +850,15 @@ footer.site{padding-top:64px;overflow:hidden}
   .hero-photo-lead{font-size:16px;line-height:1.6}
 }
 @media(max-width:760px){.band.hero-photo{padding-top:196px;background-position:center 16%!important}}
+
+/* Volunteer role cards: colourful, two columns on mobile */
+.volunteer-role-card{border-top:5px solid var(--red);background:rgba(180,35,24,.07)}
+.volunteer-role-card:nth-child(4n+2){border-top-color:var(--blue);background:rgba(37,99,235,.08)}
+.volunteer-role-card:nth-child(4n+3){border-top-color:#0E9877;background:rgba(14,152,119,.09)}
+.volunteer-role-card:nth-child(4n+4){border-top-color:#F4B840;background:rgba(244,184,64,.14)}
+@media(max-width:760px){
+  .volunteer-roles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .volunteer-role-card .card-body{padding:18px 16px}
+  .volunteer-role-card h3{font-size:20px;line-height:1.2;margin-bottom:10px}
+  .volunteer-role-card p{font-size:14px;line-height:1.55}
+}
