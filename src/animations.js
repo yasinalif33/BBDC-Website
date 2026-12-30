@@ -205,7 +205,7 @@ export function initAnimations() {
     progressBar.className = 'gsap-progress'
     progressBar.setAttribute('aria-hidden', 'true')
     document.body.appendChild(progressBar)
-    gsap.to(progressBar, {
+    gsap.fromTo(progressBar, { scaleX: 0.04 }, {
       scaleX: 1,
       ease: 'none',
       scrollTrigger: { start: 0, end: 'max', scrub: 0.25 },
@@ -289,19 +289,10 @@ export function initAnimations() {
 
     const whatsappCta = document.querySelector('.whatsapp-cta')
     if (whatsappCta) {
-      gsap.from('.whatsapp-copy > *:not(.whatsapp-chat), .whatsapp-card > *', {
-        opacity: 0, y: 26, duration: 0.82, stagger: 0.06, ease: 'expo.out',
+      gsap.from('.whatsapp-cta > *', {
+        opacity: 0, y: 24, scale: 0.98, duration: 0.82, stagger: 0.1, ease: 'expo.out',
         clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: whatsappCta, start: 'top 84%', once: true },
-      })
-      gsap.from('.whatsapp-chat-head, .whatsapp-bubble', {
-        opacity: 0, y: 22, scale: 0.96, duration: 0.68, stagger: 0.16, ease: 'back.out(1.55)',
-        clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: whatsappCta, start: 'top 80%', once: true },
-      })
-      gsap.to('.whatsapp-chat', {
-        y: smallScreen() ? 0 : -10, ease: 'none',
-        scrollTrigger: { trigger: whatsappCta, start: 'top bottom', end: 'bottom top', scrub: true },
+        scrollTrigger: { trigger: whatsappCta, start: 'top 86%', once: true },
       })
     }
 
