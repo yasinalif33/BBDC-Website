@@ -6,7 +6,7 @@ import { Icon, DonateWidget, DonateSummary, ZakatCard, Newsletter, PartnersCarou
 import { hrefFor } from './site.js'
 
 const AREA_COLORS = [
-  { bg: '#fde8e4', fg: '#b42318' },
+  { bg: '#fbe4e6', fg: '#b42318' },
   { bg: '#dce8fb', fg: '#1d4ed8' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
   { bg: '#d9f2e3', fg: '#0f5c50' },
