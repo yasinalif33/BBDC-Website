@@ -94,7 +94,41 @@ export function PostDetail({ slug }) {
   useEffect(() => { if (!slug) { setApiChecked(true); return } let active = true; getPublishedPost(slug).then(data => { if (active) setApiPost(data.item || null) }).catch(() => {}).finally(() => { if (active) setApiChecked(true) }); return () => { active = false } }, [slug])
   if (!apiPost) return <div className="section gsap-item"><h1>{apiChecked ? (en ? 'Post not found' : 'পোস্ট পাওয়া যায়নি') : (en ? 'Loading...' : 'লোড হচ্ছে...')}</h1><a className="text-link" href={hrefFor('/blog')}>{u.blog}</a></div>
   const title = pick(lang, apiPost.titleEn, apiPost.titleBn); const body = pick(lang, apiPost.bodyEn, apiPost.bodyBn) || ''
-  return <div className="section gsap-item"><div className="detail-meta"><a href={hrefFor('/blog')}>← {u.blog}</a><span className="tag">BBDC</span></div><h1>{title}</h1>{apiPost.imageUrl && <SmartImage src={apiPost.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}<div className="split"><div>{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><div className="card"><div className="card-body"><h3>{u.donate}</h3><a className="btn btn-primary" href={hrefFor('/donate')}>{u.donateNow}</a><p style={{ marginTop: 12 }}><a className="btn btn-outline" href={hrefFor('/volunteer')}>{u.join}</a></p></div></div></aside></div></div>
+  return <div className="section gsap-item"><div className="detail-meta"><a href={hrefFor('/blog')}>← {u.blog}</a><span className="tag">BBDC</span></div><h1>{title}</h1>{apiPost.imageUrl && <SmartImage src={apiPost.imageUrl} alt={title} style={{ height: 340, borderRadius: 10 }} />}<div className="split"><div>{body.split(/\n\n+/).map((x, i) => <p key={i}>{x}</p>)}</div><aside className="sidebar"><ShareComment post={apiPost} title={title} en={en} /></aside></div></div>
+}
+
+function ShareComment({ post, title, en }) {
+  const legacyPostId = post.metadata?.legacyWordpressId
+  const [comments, setComments] = useState([])
+  const [done, setDone] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [error, setError] = useState(false)
+  useEffect(() => { if (legacyPostId) getPostComments(legacyPostId).then(d => setComments(d.items || [])).catch(() => {}) }, [legacyPostId])
+  const url = typeof window !== 'undefined' ? window.location.href : ''
+  const text = encodeURIComponent(title)
+  const link = encodeURIComponent(url)
+  const shares = [
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${link}`],
+    ['WhatsApp', `https://wa.me/?text=${text}%20${link}`],
+    ['X', `https://twitter.com/intent/tweet?text=${text}&url=${link}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${link}`],
+  ]
+  return <div className="card share-comment"><div className="card-body">
+    <h3>{en ? 'Share this post' : 'পোস্টটি শেয়ার করুন'}</h3>
+    <div className="share-grid">{shares.map(([label, href]) => <a key={label} className="share-btn" href={href} target="_blank" rel="noreferrer">{label}</a>)}
+      <button type="button" className="share-btn" onClick={async () => { try { await navigator.clipboard.writeText(url); setCopied(true) } catch {} }}>{copied ? (en ? 'Link copied' : 'লিঙ্ক কপি হয়েছে') : (en ? 'Copy link' : 'লিঙ্ক কপি করুন')}</button>
+    </div>
+    <h3 style={{ marginTop: 28 }}>{en ? 'Leave a comment' : 'মন্তব্য করুন'}</h3>
+    {comments.length > 0 && <div className="comment-list">{comments.map(c => <div key={c.id} className="comment-item"><b>{c.authorName}</b><p>{c.body}</p></div>)}</div>}
+    {done ? <p className="ok">{en ? 'Thank you. Your comment is waiting for BBDC approval.' : 'ধন্যবাদ। আপনার মন্তব্য বিবিডিসির অনুমোদনের অপেক্ষায় আছে।'}</p> : <form onSubmit={async e => { e.preventDefault(); setError(false); const data = formPayload(e.currentTarget); try { await postPostComment({ legacyPostId, authorName: data.name, authorEmail: data.email, body: data.comment }); setDone(true) } catch { setError(true) } }}>
+      <label>{en ? 'Your name' : 'আপনার নাম'} *</label><input required name="name" autoComplete="name" className="field" />
+      <label>Email *</label><input required type="email" name="email" autoComplete="email" className="field" />
+      <label>{en ? 'Comment' : 'মন্তব্য'} *</label><textarea required name="comment" rows="4" className="field" />
+      {error && <p role="alert" style={{ color: '#b42318' }}>{en ? 'Comment could not be saved. Please try again.' : 'মন্তব্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'}</p>}
+      <button className="btn btn-primary" style={{ marginTop: 14 }}>{en ? 'Post comment' : 'মন্তব্য পাঠান'}</button>
+      <p className="muted" style={{ fontSize: 13 }}>{en ? 'Comments appear after BBDC approval.' : 'বিবিডিসির অনুমোদনের পর মন্তব্য দেখা যাবে।'}</p>
+    </form>}
+  </div></div>
 }
 
 export function CelebratePage() {
